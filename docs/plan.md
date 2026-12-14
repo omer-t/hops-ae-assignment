@@ -84,7 +84,7 @@ In plain words: every number has one agreed definition, people and AI assistants
 | **Switch to another event tool (Mixpanel, PostHog Cloud)** | Replace one closed store with another | Familiar UI, fast to start | Same silo problem; PostHog is better on SQL access but still a second copy of the data | Rejected as the core; PostHog worth noting if session replay is needed |
 | **Self-hosted event analytics (PostHog self-hosted, ClickHouse + custom)** | Run the store ourselves | Cheapest per event at large scale | Someone has to run ClickHouse, upgrades, backups, on-call; for a team of one or two AEs this is the wrong trade | Rejected at this scale (A5, A6) |
 | **Warehouse-native product analytics app (Mitzu, Kubit, Amplitude's warehouse-native mode, etc.)** | Product analytics UI that queries our warehouse | PMs keep a funnel/retention UI with no copy of data | Another licence; still need the warehouse and models first | **Optional add-on** after cutover, only if PMs need click-through funnels the BI tool can't give |
-| **Warehouse + dbt + semantic layer + BI + agent interface** | RudderStack writes to the warehouse; dbt models; metrics defined once; BI and agents read them | Joins with any data; one source of truth; agents get governed metrics; all managed services, nobody runs servers | PMs lose some point-and-click exploration; metric changes go through code review | **Chosen** |
+| **Warehouse + dbt + semantic layer + BI + agent interface** | RudderStack writes to the warehouse; dbt models; metrics defined once; BI and agents read them | Joins with any data; one source of truth; agents get governed metrics; all managed services, nobody runs servers | PMs' point-and-click charts move to agents and dashboards (warehouse-native app if a PM trial shows the need) | **Chosen** |
 
 ### Warehouse
 
@@ -94,7 +94,7 @@ Hops already runs BigQuery on GCP ([context](context.md)), so that is the wareho
 
 - PMs' drag-and-drop funnel and retention UI, until (if ever) a warehouse-native app is added.
 - Amplitude's out-of-the-box identity merge: we own the logic, which is more work and also more control.
-- Instant metric creation: a new governed metric is a pull request, not a click. Ad hoc exploration stays possible in the BI tool and via the agent's SQL tool.
+- Instant metric creation by clicks. A new governed metric is a pull request: reviewed, tested and defined once, which we see as a benefit. The real cost is a short wait for a new governed metric; ad hoc questions need no pull request, because they go through the BI tool and the agent's SQL tool.
 - Real-time data: the default is hourly or daily builds. Fine for the stated use cases; ask (question 4).
 
 ### Managed or self-hosted, part by part, and who runs it
