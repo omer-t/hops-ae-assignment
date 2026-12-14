@@ -18,7 +18,7 @@ WAU is only useful if "active" means using the product. This is a product decisi
 
 ## Decision
 
-A user is active in a week if they perform at least one event flagged `is_meaningful` in the `event_catalog` seed (shared with the generator) in that ISO week: collaboration actions (message sent, doc edited, table edited, teammate invited) or AI actions (agent run, skill run), with "AI-active" reported as a breakdown (Monday to Sunday, UTC). Internal users, test workspaces, bots and anonymous-only visitors are excluded. We also publish a "broad WAU" (any non-lifecycle event, so logins and app opens count) so the difference is visible.
+A user is active in a week if they perform at least one event flagged `is_meaningful` in the `event_catalog` seed (shared with the generator) in that ISO week: collaboration actions (message sent, doc edited, teammate invited) or AI actions (agent run, skill run), Monday to Sunday, UTC. An "AI-active" breakdown is the natural next column; it is described, not built in `metric_wau`. Internal users, test workspaces, bots and anonymous-only visitors are excluded. We also publish a "broad WAU" (any non-lifecycle event, so logins and app opens count) so the difference is visible.
 
 ## Why
 

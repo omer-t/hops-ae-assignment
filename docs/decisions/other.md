@@ -69,10 +69,10 @@ The lesser decisions, one short entry each. The seven "learn first" decisions ha
 
 ## 0017: Data quality gates and few alerts
 
-*Proposed.* **Choice:** four layers (freshness, schema, business rules, reconciliations and volume) run inside every `dbt build`. Errors block downstream models so the last good data keeps being served, with an "as of" time on every answer; warnings and errors go to one channel with a named owner. Volume: today's count per event name against the trailing four-week same-weekday median, warn at ±25 percent, error at ±40. Detail in [operations.md](../operations.md#1-data-quality-and-monitoring).
+*Proposed.* **Choice:** four layers (freshness, schema, business rules, reconciliations and volume) run inside every `dbt build`. An error skips every model downstream of the failed test. The model that failed is already written, though, so in production the build writes to a staging dataset and publishes (swaps into the dataset people and agents read) only when every test passes ("write, audit, publish"); readers keep the last good data, with an "as of" time on every answer. In the prototype only the agent's database is protected this way: `make` stops before writing it; warnings and errors go to one channel with a named owner. Volume: today's count per event name against the trailing four-week same-weekday median, warn at ±25 percent, error at ±40. Detail in [operations.md](../operations.md#1-data-quality-and-monitoring).
 **Why:** stale with a timestamp is recoverable, wrong but plausible is not; reconciliation to billing and `app.users` is exact, not statistical; a same-weekday median handles weekend dips without a model.
 **Give up:** detection of subtle drift. Thresholds are guesses until real traffic; we plan a tuning pass after four weeks.
-**Challenge:** "40 percent misses a 20 percent drop." For one day, yes; the 25 percent warning, a weekly view and the exact reconciliation catch it.
+**Challenge:** "A test fails at 6 AM. What does BI see?" In production, yesterday's published data, because the failed build never swapped in; in the prototype the warehouse holds the failed table but the agent's database does not. "40 percent misses a 20 percent drop." For one day, yes; the 25 percent warning, a weekly view and the exact reconciliation catch it.
 **If our assumptions are wrong:**
 - Many sources and teams (beyond A6): an observability tool and per-owner routing.
 - Under 1M events a month: weekly volume checks, daily counts are too noisy.
