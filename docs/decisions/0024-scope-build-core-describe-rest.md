@@ -19,7 +19,7 @@ Four limits shape the work: the Claude usage budget, the time to build, the time
 
 The prototype demonstrates five things, and nothing else is built:
 
-1. RudderStack-shaped events plus a credit ledger, with five planted problems: duplicates, anonymous-to-user stitching (incl. two devices), internal users, a dropped client purchase event, a refunded first top-up.
+1. RudderStack-shaped events plus a credit ledger, with six planted problems: duplicates, anonymous browsing before signup, one user on two devices, internal users, a dropped client purchase event, a refunded first top-up.
 2. dbt models for the three metrics, with tests against an answer key.
 3. Agents reading the metrics through an existing MCP server (0025) and a short analytics skill.
 4. Five golden questions with known answers.
