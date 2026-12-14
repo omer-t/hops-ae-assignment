@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "hops-analytics": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-motherduck==1.1.1",
+        "--db-path", "data/agent.duckdb",
+        "--init-sql", "SET enable_external_access = false; SET lock_configuration = true;"
+      ]
+    }
+  }
+}

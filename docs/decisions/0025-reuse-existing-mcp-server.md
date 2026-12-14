@@ -13,36 +13,51 @@ The role says the job includes maintaining "AI-agent skills for self-service ana
 | Option | For | Against |
 |---|---|---|
 | Custom MCP server with typed tools | Exactly the tools we want | Code to write, test and explain |
-| **Existing DuckDB MCP server (`mcp-server-motherduck`, read-only) on an agent-only database file + a SKILL.md** | No server code; read-only by default; same pattern as Google's BigQuery MCP tools in production | Generic SQL tool, so governance comes from what the database contains and from the skill |
+| **Existing DuckDB MCP server (`mcp-server-motherduck`, read-only) on an agent-only database file + a SKILL.md** | No server code; read-only by default; same pattern as Google's BigQuery MCP tools in production | Generic SQL tool, so governance comes from what the database contains, the server's settings and the skill |
+
+And for what the agent's database holds:
+
+| Option | For | Against |
+|---|---|---|
+| Only the three metric tables | Smallest surface; the agent can't recompute a metric wrongly | Can't answer any follow-up ("which features do paying users use?"), which is half of what Amplitude is used for |
+| **Metric tables plus two non-PII marts (`dim_users`, `fct_events`)** | Follow-ups work; the planted wrong answer can actually happen, so the skill and golden question are tested for real | The agent can write wrong SQL on the marts; the skill and golden questions have to catch it |
+| The whole warehouse | Nothing to maintain | Raw PII, staging, the answer key: no governance at all |
 
 ## Decision
 
-- The build writes `agent.duckdb`, containing only the metric tables and non-PII marts. The agent's MCP server opens that file read-only. This is the prototype's version of an agent service account that can only see the `metrics` and `marts` datasets.
-- `agent/SKILL.md` tells the agent which metric table answers which question, how to cite definition, dates and caveats, and when to say it doesn't know.
-- Five golden questions are SQL queries with expected answers, run as tests.
-- **Wrong-answer loop:** each reported wrong answer is traced to its root cause (metric definition, model, data, skill text or agent reasoning), fixed there, and added as a golden question so it can't recur. The demo includes one: counting paid teams from the client `credits_purchased` event, which ad blockers drop, instead of the ledger.
-- Production: Google's MCP tools for BigQuery with an agent service account limited by IAM to `metrics` and `marts` (0022), plus the same skill.
+- After `dbt build` passes, `make agent` writes `data/agent.duckdb` from [`agent/export.sql`](../../agent/export.sql): the three metric tables, plus `dim_users` and `fct_events` without internal users and without the device id. This is the prototype's version of an agent service account that IAM limits to the `metrics` and `marts` datasets.
+- [`.mcp.json`](../../.mcp.json) runs `mcp-server-motherduck` 1.1.1 (pinned) on that file. It is read-only by default, and `--init-sql` turns off file access (`enable_external_access = false`) and locks the configuration. Tested on 2026-12-14: writes, `read_csv` on the answer key and `ATTACH` of the raw database are all refused, and the agent can't switch the setting back. Without the init SQL, the agent could read any CSV on disk.
+- [`agent/SKILL.md`](../../agent/SKILL.md) tells the agent which table answers which question, the definitions to quote, six rules (metrics first, paid never from events, check cohort completeness, sum then divide, small cells, say what you don't know), and the wrong-answer loop.
+- [`agent/golden_questions.yml`](../../agent/golden_questions.yml) has five questions, each with the answer an agent should give, the SQL, the expected result copied from the answer key, and the pitfall it guards. [`agent/golden.py`](../../agent/golden.py) runs them read-only against `agent.duckdb`, after checking that the file holds only the five allowed tables and no PII column. `make demo` and `make test` run it.
+- **Wrong-answer loop:** each reported wrong answer is traced to its root cause (metric definition, model, data, skill text or agent reasoning), fixed there, and added as a golden question. The demo includes one: "How many teams have paid us?" is 61 from the ledger, but counting `credits_purchased` events gives 57. That is two errors that partly cancel: 8 paying teams whose event an ad blocker dropped are missing, and 4 teams whose only top-up was refunded are counted.
+- Production: Google's MCP tools for BigQuery with an agent service account limited by IAM to `metrics` and `marts` (0022), plus the same skill and golden questions.
 
 ## Why
 
 - Zero server code; we configure, not build.
 - The restriction is enforced by what the agent can reach, which is stronger than a tool's parameter checks.
+- The agent database is written only after every test passes (`make` stops on a failed `dbt build`), so agents never see numbers that failed a check.
 - It mirrors production directly: restricted dataset + standard MCP tool + skill.
 
 ## What we give up
 
-No LLM-in-the-loop evaluation in the prototype (golden questions test the data, not the agent's reasoning). A `query_metric` tool with typed parameters. The agent writes SQL against metric tables, guided by the skill.
+- No LLM-in-the-loop evaluation in the prototype: the golden questions test the data and the SQL an agent should write, not whether a given agent writes it. Section 9 check 6 (an agent answers them, plus real staff questions) covers that before committing.
+- A `query_metric` tool with typed parameters. The agent writes SQL, guided by the skill.
+- The skill's dates ("now is 27 April 2026") are fixed because the data is synthetic. In production the agent reads the build time.
+- `agent.duckdb` is a full copy. At production size it is a dataset with IAM, not a copy.
 
 ## Likely challenges and our answers
 
-- **"Walk us through a wrong answer."** The planted case above: the golden question fails, the root cause is the agent choosing an event instead of the paid metric, and the fix is a line in the skill.
-
-- **"The agent can write any SQL. How is that governed?"** It can only see pre-computed metric tables and non-PII marts, read-only. The definitions live in those tables, so it can slice them but not redefine them. The skill and golden questions catch misuse.
+- **"Walk us through a wrong answer."** The planted case above: someone asks how many teams paid, the agent counts purchase events and says 57. We trace it: the definition and the model are right (61, reconciled to billing), the data is incomplete by design (client events get blocked), so the root cause is the agent choosing an event over the paid column. The fix is rule 2 in the skill and the golden question, which now fails if the gap ever disappears or changes.
+- **"The agent can write any SQL. How is that governed?"** It can only see pre-computed metric tables and two non-PII marts, read-only, with file access off. The definitions live in the metric tables, so it can slice them but not redefine them. The skill and golden questions catch misuse of the marts, and the answer must say when it left the metric tables.
+- **"Why not only the metric tables?"** Then the agent can't answer the follow-up questions people use Amplitude for, and we would be testing a guard against a mistake it cannot make. Two marts with no PII is the smallest useful step.
 - **"Why not your own tool with fixed parameters?"** It adds code to maintain for little gain at this size. If agents keep writing wrong SQL, that is the trigger to add a semantic layer (MetricFlow, 0006).
+- **"How do you know the server is really read-only?"** We tried: a `create table`, `read_csv` on another file, `attach` of the raw database and turning the setting back on all fail with permission errors.
 
 ## If our assumptions are wrong
 
 | Alternative assumption | Best choice then | Why |
 |---|---|---|
-| Agents often misuse the metric tables | MetricFlow or a typed `query_metric` tool | Constrain what they can ask |
+| Agents often misuse the marts or the metric tables | MetricFlow or a typed `query_metric` tool | Constrain what they can ask |
+| Agent users need different access (support sees one customer, GTM sees all) | One service account per role, with BigQuery row access policies; the server passes through the asking user's identity | Access follows the person, not the agent |
 | Hops' agents can't use MCP | Expose the same tables through a Hops integration | Transport changes, governance doesn't |
