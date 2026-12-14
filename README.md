@@ -49,7 +49,15 @@ To ask questions yourself, open [Claude Code](https://claude.com/claude-code) in
 |---|---|---|---|
 | Weekly active users | A stitched, non-internal user with at least one meaningful action (message, doc edit, agent or skill run, invite) in the ISO week, UTC. Logins and page views don't count ([0008](docs/decisions/0008-definition-of-active.md)) | 118 in the week of 20 April 2026 (137 if logins count) | [`metric_wau`](dbt/models/metrics/metric_wau.sql) |
 | Signup → first AI action → paid | Signup from the app table; first agent or skill run within 14 days; team's first credit top-up not refunded within 14 days, within 30 days of signup, from the ledger ([0020](docs/decisions/0020-metrics-for-credit-pricing.md)) | 503 → 105 (20.9%) → 34 (6.8%) for complete cohorts; recent cohorts flagged incomplete | [`metric_signup_funnel`](dbt/models/metrics/metric_signup_funnel.sql) |
-| Week-4 retention and revenue by channel (our choice) | Channel from the first page view across all of a user's devices; retained = active on days 22 to 28; usage revenue = credits consumed × price paid ([0010](docs/decisions/0010-third-metric-retention-by-channel.md)) | Partner 25.4%, direct 17.7%, organic 13.5%, paid search 10.0% | [`metric_retention_by_channel`](dbt/models/metrics/metric_retention_by_channel.sql) |
+| Week-4 retention and revenue by channel (our choice) | Channel from the first page view across all of a user's devices; retained = active on days 22 to 28; usage revenue = credits consumed × price paid ([0010](docs/decisions/0010-third-metric-retention-by-channel.md)) | Partner 25.4%, direct 17.7%, organic 13.5%, paid search 10.0%. The ranking is planted by the generator; the point is that the pipeline recovers it | [`metric_retention_by_channel`](dbt/models/metrics/metric_retention_by_channel.sql) |
+
+**Metric card.** What each metric is for, and what it can't tell you.
+
+| Metric | Question and decision | Edge cases handled | Limits to say out loud | How it is checked |
+|---|---|---|---|---|
+| WAU | Is the product used each week? Product and GTM health | Logins don't count (strict 118 vs broad 137); internal users removed; devices stitched | Changes if Hops' own definition of active differs; UTC weeks | Diffed week by week with the answer key; production: parallel run with Amplitude |
+| Funnel | Do signups reach AI and pay? Onboarding and pricing work | Incomplete cohorts flagged, not shown as 0%; refunded top-ups don't count; paid from the ledger, not events; payers without an AI action counted apart | Paid is a team fact, tested only with one-member teams | Diffed per cohort and per user; production: paid users reconciled to billing |
+| Retention by channel | Which channels bring users who stay and spend? Marketing budget | First touch across devices; small cells (under 20) flagged; rates as sum then divide | First touch over-credits awareness channels; synthetic ranking is planted | Diffed per cohort and channel, and every page view's owner checked |
 
 **Matching anonymous and signed-in users:** every device id that ever identified as a user belongs to that user, and that device's earlier anonymous events are credited to them, so first touch on a phone counts for a signup on a laptop ([0007](docs/decisions/0007-identity-stitching.md)).
 
@@ -89,6 +97,12 @@ To ask questions yourself, open [Claude Code](https://claude.com/claude-code) in
 | Agent users need different access (support versus GTM) | [0025](docs/decisions/0025-reuse-existing-mcp-server.md) | One agent service account per role, with row access policies |
 | Amplitude costs above about $60k a year, or below about $25k | [0016](docs/decisions/other.md#0016-honest-estimates) | Above: lead with cost. Below: argue on joins and agents, and cut scope |
 | A real-time product need | [0014](docs/decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming) | A stream for that one use case, batch for the rest |
+
+## Known limits
+
+- **One user per team in the synthetic data.** Paid and revenue are team facts, so with bigger teams `dim_users` would count a team's top-up once per member. The fix is a `dim_teams` model at team grain, with the channel from the first member's first touch; user metrics stay at user grain.
+- **Channel effects are planted.** The generator sets each channel's signup and AI-use rates, so metric 3 shows the pipeline recovering a known effect, not an insight about Hops.
+- **The prototype runs on DuckDB.** The SQL is standard apart from a few date and aggregate functions; the BigQuery port has not been run.
 
 ## What is not built
 

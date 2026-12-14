@@ -9,7 +9,7 @@ PASS wau_last_week: How many weekly active users did we have last week?
      118 users were active in the week of 20 April 2026 (Monday to Sunday, UTC), meaning they sent a message, edited a doc, ran an agent or skill, or invited a teammate. Counting logins and app opens too gives 137.
 
 PASS funnel_complete_cohorts: What share of signups reach the first AI action and what share pay?
-     Of 503 users who signed up from 5 January to 22 March 2026 (the cohorts that have had their full 30 days), 105 (20.9%) ran an agent or skill within 14 days and 34 (6.8%) were on a team that paid within 30 days. 3 of those 34 paid before their first AI action.
+     Of 503 users who signed up from 5 January to 22 March 2026 (the cohorts that have had their full 30 days), 105 (20.9%) ran an agent or skill within 14 days and 34 (6.8%) were on a team that paid within 30 days. 3 of those 34 paid without an AI action in their first 14 days.
 
 PASS latest_cohort_too_early: What share of last week's signups paid?
      Too early to say. 68 users signed up in the week of 20 April 2026 and none has paid yet, but they have up to 30 days to pay, so this cohort is not complete until late May. Use the complete cohorts instead.

@@ -25,7 +25,7 @@ We assumed seats with a trial, then a subscription. Hops actually charges per us
 - **Churn (for the role's MRR/churn question):** a paying team with no credit consumption for 60 days, or whose balance expired unused.
 - **WAU:** the rule in 0008, with the allowlist above. The AI-active breakdown is described, not built.
 
-**In the prototype** (`int_consumption_valued`): each team's credits form one queue. The free grant and each top-up cover a range of it in purchase order, each consumption takes the next range in time order, and the overlap of the two ranges is the credits it used from that lot, valued at the lot's price. Plain window sums, no loops. Enterprise deals and churn are described, not built ([0024](0024-scope-build-core-describe-rest.md)).
+**In the prototype** (`int_consumption_valued`): each team's credits form one queue. The free grant and each top-up cover a range of it in purchase order, each consumption takes the next range in time order, and the overlap of the two ranges is the credits it used from that lot, valued at the lot's price. Plain window sums, no loops. Example: 5,000 free credits, then a $20 top-up of 20,000. A first use of 4,000 credits is all free, so $0. A second use of 3,000 takes the last 1,000 free credits and 2,000 paid ones at $0.001, so $2. Enterprise deals and churn are described, not built ([0024](0024-scope-build-core-describe-rest.md)).
 
 ## Why
 
