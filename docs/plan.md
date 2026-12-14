@@ -6,18 +6,36 @@ This plan follows the Ponytail principles ([source](https://github.com/DietrichG
 
 Each non-trivial decision has its own record in the [decision log](decisions/README.md), with the options, the trade-offs and the challenges we expect in the interview.
 
+## 0. Scope and budget
+
+> **The prototype builds only what the three metrics need end to end; everything else is described, not built ([0024](decisions/0024-scope-build-core-describe-rest.md)).** Four limits drive this: Claude usage, build time, the candidate's time to learn every detail, and the interviewers' attention.
+
+| Built and demoed | Described only (decision record or operations doc) |
+|---|---|
+| RudderStack-shaped events + credit ledger with 5 planted problems: duplicates, anonymous → user stitching (incl. two devices), internal users, a dropped client purchase event, a refunded first top-up | Clock skew, late events, bots, event renames, shared devices (0007, 0017, 0018) |
+| dbt models for WAU, the funnel and week-4 retention by channel, tested against an answer key | CDC updates and deletes (0021), CRM and enterprise deals (0020) |
+| Agent access through an existing read-only DuckDB MCP server + `agent/SKILL.md` (0025) | BigQuery access controls, policy tags, audit logs (0022) |
+| 5 golden questions with known answers | Monitoring and alerting (0017), cost (estimates.md) |
+| `make demo` | Migration and parallel run (section 9) |
+
+**Reuse, don't build:** dbt's built-in tests (plus `dbt_utils` if needed), DuckDB, `mcp-server-motherduck` for agents, the RudderStack schema as published. The only custom code is the data generator.
+
+**Work plan:** generator (in progress), then one thread for the dbt models and metrics, then one thread for the agent setup and the README. Each lands as one PR.
+
+**What the candidate must know cold** (learn these first): decisions [0002](decisions/0002-retire-amplitude-warehouse-centric.md) (architecture), [0007](decisions/0007-identity-stitching.md) (identity), [0008](decisions/0008-definition-of-active.md) (active), [0020](decisions/0020-metrics-for-credit-pricing.md) (paid and revenue on credits), [0010](decisions/0010-third-metric-retention-by-channel.md) (third metric), [0025](decisions/0025-reuse-existing-mcp-server.md) (agents), [0024](decisions/0024-scope-build-core-describe-rest.md) (scope). The rest can be read on demand.
+
 ## 1. What we will hand in
 
 | Brief asks for | Deliverable | Where |
 |---|---|---|
 | Short design overview | README: the problem, the architecture, the decisions, the trade-offs, in about two pages | `README.md` |
-| Assumptions and questions | A list, each with why it matters and what changes if it is wrong | `docs/assumptions.md` |
+| Assumptions and questions | Assumptions and questions, with what changes if each is wrong | README, from plan sections 2 and 3 and `docs/context.md` |
 | Checks before committing to a design | A pre-commit checklist with pass/fail criteria | section 9, copied into the README |
 | Estimates with method | Volume and cost estimates with the arithmetic shown | `docs/estimates.md` |
 | Alternatives | A comparison table and why we chose ours, what we give up | README + section 5 |
-| Prototype, three metrics end to end | Synthetic data, dbt models, metric definitions, an agent interface, tests | `generator/`, `dbt/`, `agent/` |
+| Prototype, three metrics end to end | Synthetic data, dbt models, metric definitions, agent setup, tests | `generator/`, `dbt/`, `agent/` |
 | Ongoing ownership | Data quality, schema change, sensitive data, failure risks and their detection | `docs/operations.md` |
-| Interview prep | Weak points, likely challenges and how the design changes under them | `docs/defense.md` (for us, optional to share) |
+| Interview prep | Likely challenges and answers | Each decision record's "Likely challenges" section; no separate doc |
 
 One command (`make demo`) runs the whole thing from nothing: generate data, build models, run tests, ask the three questions.
 
@@ -131,7 +149,7 @@ All managed services: RudderStack (already paid for), a managed warehouse, dbt C
  └────────────────────────────────────────────────────────────┘
             |                                   |
        BI tool (humans)                  MCP server (agents)
-                                   list_metrics / query_metric / run_sql (read-only, marts only)
+                                   existing MCP server, read-only, metrics + marts only
 ```
 
 Orchestration: `dbt build` on a schedule in CI (GitHub Actions or dbt Cloud). No Airflow until there is more than one pipeline to orchestrate.
@@ -231,17 +249,13 @@ Each model gets `unique` / `not_null` / `relationships` / `accepted_values` test
 
 ### 7.5 Agent access
 
-An MCP server with three tools:
+Decision [0025](decisions/0025-reuse-existing-mcp-server.md) (replaces the custom server first planned in 0012):
 
-| Tool | Does | Guardrails |
-|---|---|---|
-| `list_metrics()` | Returns the catalog: each metric's definition, grain, dimensions, caveats, freshness | none needed |
-| `query_metric(name, start, end, group_by?)` | Reads the metric table with validated filters | Only known metric names and dimensions; parameterised queries |
-| `run_sql(query)` | Read-only SQL for questions the metrics do not cover | Read-only connection; only `marts` and `metrics` schemas; no PII columns; row limit; timeout; result marked "ungoverned" |
-
-The demo asks the three brief questions in plain English and shows the agent's tool calls and its answer, with definitions and caveats cited.
-
-**Golden questions**: about ten questions with known answers from the answer key (for example "What was WAU in week 10?", "Which channel had the best week-4 retention for March cohorts?", "How many users paid without doing the key action first?"). A test runs the tools for each and checks the numbers. A full LLM-in-the-loop eval is named as the next step, not built.
+- `make demo` writes `agent.duckdb` with only the metric tables and non-PII marts.
+- The agent connects through the existing open-source DuckDB MCP server (`uvx mcp-server-motherduck --db-path agent.duckdb`, read-only by default).
+- `agent/SKILL.md` says which metric table answers which question, what to cite (definition, dates, caveats) and when to say "I don't know" ([0023](decisions/0023-agent-skill-and-wrong-answer-loop.md)).
+- **Golden questions**: five questions with SQL and expected answers from the answer key, run as tests. One of them is the planted wrong-answer case (counting paid teams from the client purchase event instead of the ledger).
+- Production equivalent: Google's MCP tools for BigQuery with an agent service account limited to `metrics` and `marts`.
 
 ### 7.6 Repository layout
 
@@ -252,7 +266,7 @@ Makefile           make demo / make test
 generator/         generate.py, test_generate.py
 dbt/               the dbt project
 agent/             mcp_server.py, test_tools.py, demo transcript
-docs/              plan.md, assumptions.md, estimates.md, operations.md, defense.md
+docs/              plan.md, context.md, estimates.md, operations.md, decisions/
 ```
 
 ## 8. Ongoing ownership
@@ -328,15 +342,13 @@ Named so the omission is a choice, not a gap. Each can be added if a requirement
 
 ## 12. Build order
 
-Small pull requests, each one green on its own:
+One PR per step, each green on its own:
 
-1. This plan (review and agree).
-2. Generator + answer key + its tests.
-3. dbt staging + identity graph + tests for each messy case.
-4. Marts + the three metric models + answer-key tests.
-5. MCP server + golden-question tests + demo transcript.
-6. Docs: README design overview, assumptions, estimates (with prices looked up), operations, defense notes.
-7. Final pass: `make demo` from a clean checkout, read everything as an interviewer would.
+1. Plan and decisions (done).
+2. Generator + answer key + its test (in progress).
+3. dbt models: staging, identity, marts, the three metrics, answer-key tests.
+4. Agent setup (`agent.duckdb`, MCP config, `SKILL.md`, golden questions) and the README with the highlighted alternatives table.
+5. Final pass by the candidate: run `make demo`, read the README and the must-know decisions.
 
 ## 13. Decisions to confirm
 
@@ -346,7 +358,8 @@ These are proposals; changing any of them changes the plan above.
 - Production warehouse: BigQuery, which Hops already runs ([0019](decisions/0019-bigquery.md), settled).
 - Revenue and "paid" on prepaid credits: usage revenue and first top-up ([0020](decisions/0020-metrics-for-credit-pricing.md)).
 - Semantic layer in the prototype: dbt metric models + catalog, not MetricFlow ([0006](decisions/0006-semantic-layer-metric-models.md)).
-- Agent interface: MCP server with three tools ([0012](decisions/0012-agent-access-mcp.md)).
+- Agent interface: existing DuckDB MCP server on a restricted database, plus a skill ([0025](decisions/0025-reuse-existing-mcp-server.md)).
+- Scope: build the core, describe the rest ([0024](decisions/0024-scope-build-core-describe-rest.md)).
 - "Active" means meaningful actions, not logins or page views ([0008](decisions/0008-definition-of-active.md)).
 
 The full list is in the [decision log](decisions/README.md).
@@ -371,8 +384,9 @@ The full list is in the [decision log](decisions/README.md).
 | Many shared devices (B2C) | [0007](decisions/0007-identity-stitching.md) | Don't backfill anonymous events to users |
 | Hops already has a definition of active (question 3) | [0008](decisions/0008-definition-of-active.md) | Use theirs |
 | Mostly sales-led deals | [0020](decisions/0020-metrics-for-credit-pricing.md), [0010](decisions/0010-third-metric-retention-by-channel.md) | Paid from CRM closed-won; channel from CRM lead source |
-| More than about ten metrics, or many ad hoc slices | [0006](decisions/0006-semantic-layer-metric-models.md), [0012](decisions/0012-agent-access-mcp.md) | MetricFlow behind the MCP server |
-| Hops standardises on an agent platform with its own connector | [0012](decisions/0012-agent-access-mcp.md) | Expose the same metrics there |
+| More than about ten metrics, or many ad hoc slices | [0006](decisions/0006-semantic-layer-metric-models.md), [0025](decisions/0025-reuse-existing-mcp-server.md) | MetricFlow, or a typed metric tool for agents |
+| Hops standardises on an agent platform with its own connector | [0025](decisions/0025-reuse-existing-mcp-server.md) | Expose the same metrics there |
+| Interviewers expect a broad, production-like build | [0024](decisions/0024-scope-build-core-describe-rest.md) | Add CDC deletes, then CRM, then monitoring, in that order |
 | Regulated data (question 5) | [0022](decisions/0022-bigquery-native-access-controls.md) | Column encryption, region-pinned storage, stricter audit |
 | Amplitude contract above about $60k a year, or below about $25k | [0016](decisions/0016-estimate-method-and-honest-savings-claim.md) | Above: lead with cost and payback. Below: argue on flexibility and agents, and cut scope |
 | Many sources, several teams, or an on-call rota | [0017](decisions/0017-data-quality-gates-and-alerting.md) | Observability tool, per-owner alert routing, out-of-hours paging |

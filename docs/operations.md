@@ -57,7 +57,7 @@ Controls:
 
 - **No PII in marts.** Emails are lower-cased and trimmed in staging, used for joins, then replaced by a salted hash. Free text properties are dropped in staging unless allowlisted.
 - **PII scan test:** fails the build if a regular expression for email addresses (and for phone-like numbers) matches any string column in marts or metrics. Catches the common leak, an engineer adding `email` to an event property.
-- **The agent's `run_sql` tool** is read-only, limited to the `marts` and `metrics` schemas, with a row limit, timeout and a per-query bytes-scanned cap. Its results are labelled ungoverned. See [0012](decisions/0012-agent-access-mcp.md).
+- **The agent's SQL access** is read-only and can only reach the `metrics` and non-PII `marts` (a separate database file in the prototype, an IAM-limited service account in BigQuery), with a per-query bytes-billed cap in production. See [0025](decisions/0025-reuse-existing-mcp-server.md).
 - **Audit log:** every MCP tool call is logged with the asking user, tool, arguments and rows returned. The owner reviews unusual use monthly (volume, `run_sql` share, repeated failures). Warehouse access logs cover direct access.
 - **Deletion requests (GDPR or similar):** (1) look up the `user_id` and all `anonymous_id`s in the identity graph; (2) delete those rows from raw RudderStack tables, `app`, `billing` (where retention rules allow), and `crm`; (3) add them to the RudderStack suppression list so new events are dropped; (4) rebuild models; (5) record who, when and what in a request log. Fixture test: after the procedure, a search of every table by the user's ids and hashed email returns nothing. Backups and time-travel retention delay full removal; the policy states how long.
 - **Secrets:** loader and service-account credentials live in the CI secret store and the warehouse's role system, rotated at least yearly. None in the repo.
@@ -75,7 +75,7 @@ Likelihood and impact are our judgement for a team of one. "Detect" is what fire
 | 5 | Ad blockers drop client events | High, constant | Event-based counts low | Signup events vs `app.users` reconciliation reports the gap | The app DB and credit ledger are the source of truth for signup and paid ([0020](decisions/0020-metrics-for-credit-pricing.md)); consider server-side tracking for key events |
 | 6 | Billing or CRM schema or semantics change | Medium | Paid counts wrong | Billing reconciliation (exact); explicit-column staging fails on drops | Update staging; re-run reconciliation |
 | 7 | Metric definition drift: BI and agent give different answers | Medium | Loss of trust | Both read the same metric tables; golden-question tests; no metric logic in BI | Move the logic into dbt; delete the BI copy |
-| 8 | Agent answers from wrong ad hoc SQL | Medium | Bad decisions | "Ungoverned" label; `run_sql` share in the audit log; golden questions on the governed path | Add the question as a governed metric if it recurs |
+| 8 | Agent answers from wrong ad hoc SQL | Medium | Bad decisions | Skill tells the agent to prefer metric tables; share of queries outside metric tables in the audit log; golden questions on the governed path | Add the question as a governed metric if it recurs |
 | 9 | PII leaks into events or a mart | Low to medium | Compliance incident | PII scan test; role grants reviewed quarterly | Purge, rotate, notify per policy; fix tracking plan |
 | 10 | Runaway query cost (agent or BI) | Medium | Surprise bill | Per-project bytes cap (BigQuery) or resource monitor (Snowflake); daily spend alert at 3× average | Cap, kill query, tighten tool limits |
 | 11 | dbt build fails and nobody notices | Medium | Everyone reads yesterday's data | CI failure notification; "data as of" time in every answer; freshness on marts | Fix and re-run; the as-of time stops silent staleness |
@@ -86,6 +86,6 @@ Likelihood and impact are our judgement for a team of one. "Detect" is what fire
 
 1. Review warnings of the last month; tune or remove checks that were noise.
 2. Review new-event-names report and the tracking-plan pull requests merged.
-3. Review agent audit log: top users, top `run_sql` queries, failures; promote recurring queries into metrics.
+3. Review agent audit log: top users, top queries outside metric tables, failures; promote recurring queries into metrics.
 4. Check spend against the estimate ([estimates](estimates.md)); revisit if above 3× expected.
 5. Re-run the golden questions and the Amplitude comparison (while Amplitude still runs).
