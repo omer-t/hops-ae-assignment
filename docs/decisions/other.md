@@ -57,14 +57,14 @@ The lesser decisions, one short entry each. The "learn first" decisions have the
 
 ## 0016: Honest estimates
 
-*Proposed.* **Choice:** estimate bottom-up from stated inputs (users, events, bytes), public list prices and people cost, with a table of what flips the answer ([estimates.md](../estimates.md)). Say plainly that at the assumed 30M events a month the cost is about break-even against Amplitude Plus list price, so the case rests on flexibility and agent access.
-**Why:** an interviewer will change an input and a model with visible inputs survives that. People cost (about $30k a year upkeep) dwarfs warehouse cost (about $0.3k), and leaving it out would flatter the design. "Not mainly a cost play at our volume" is more credible than a number that collapses on the first question.
-**Give up:** a "saves X%" headline; and list prices come from cached pages, so Hops' real prices differ.
-**Challenge:** "The brief says Amplitude is expensive; where is the saving?" It depends on the contract: below about $25k the cost case is negative, above about $60k it is strong ([estimates section 5](../estimates.md#5-does-it-save-money-an-honest-answer)). Question 6 asks for the contract.
+*Proposed.* **Choice:** estimate bottom-up from stated inputs (users, events, bytes), public list prices and people cost, with a table of what flips the answer ([estimates.md](../estimates.md)). Count only the extra people time the move causes (Hops already runs BigQuery and dbt and is hiring this role), which gives: break-even in year 1, then about $20k a year saved against Amplitude Plus list price, more on a bigger contract. Cost is one of three reasons, beside joins and agents.
+**Why:** an interviewer will change an input and a model with visible inputs survives that. People cost dwarfs warehouse cost (about $0.3k a year), so it must be in; but only the extra time counts, because the role exists anyway. A saving shown from the cheapest public price is a floor that holds up when an interviewer pushes on it.
+**Give up:** a precise saving, because Hops' real contract is unknown; and list prices come from cached pages, so Hops' real prices differ.
+**Challenge:** "Where is the saving?" About $20k a year from year 2 at Plus list price, the cheapest plan that fits; more on Growth or Enterprise. It turns negative only below about $8k a year plus the BI tool ([estimates section 5](../estimates.md#5-does-it-save-money)). "Isn't your time a cost?" Yes, the extra 0.1 FTE is counted; the rest of the role exists anyway. Question 6 asks for the contract.
 **If our assumptions are wrong:**
-- Amplitude on Growth or Enterprise (above about $60k a year): lead with cost and payback.
+- Amplitude on Growth or Enterprise (above about $60k a year): the build pays back within months.
+- No existing data work to share the role with, so the move takes the full 0.2 FTE: about break-even; lead with joins and agents.
 - Under 10M events a month (A5): argue flexibility only; consider PostHog Cloud or Amplitude Free.
-- Hops already has a warehouse and a data person (A6): count only the marginal upkeep (about 0.1 FTE).
 - Loaded engineer cost differs: rerun the table; the method does not change.
 
 ## 0017: Data quality gates and few alerts

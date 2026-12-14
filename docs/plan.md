@@ -189,7 +189,7 @@ Named so the omission is a choice, not a gap. Each can be added if a requirement
 | Hops standardises on an agent platform with its own connector | [0025](decisions/0025-reuse-existing-mcp-server.md) | Expose the same metrics there |
 | Interviewers expect a broad, production-like build | [0024](decisions/0024-scope-build-core-describe-rest.md) | Add CDC deletes, then CRM, then monitoring, in that order |
 | Regulated data (question 5) | [0022](decisions/0022-bigquery-native-access-controls.md) | Column encryption, region-pinned storage, stricter audit |
-| Amplitude contract above about $60k a year, or below about $25k | [0016](decisions/other.md#0016-honest-estimates) | Above: lead with cost and payback. Below: argue on flexibility and agents, and cut scope |
+| Amplitude contract above about $60k a year, or below about $8k | [0016](decisions/other.md#0016-honest-estimates) | Above: payback within months. Below: argue on joins and agents, and cut scope |
 | Many sources, several teams, or an on-call rota | [0017](decisions/0017-data-quality-gates-and-few-alerts.md) | Observability tool, per-owner alert routing, out-of-hours paging |
 | No tracking plan culture, or one central instrumentation team | [0018](decisions/0018-event-changes-through-git.md) | No tracking plan: rely on the unknown-event report. Central team: block unplanned events |
 
