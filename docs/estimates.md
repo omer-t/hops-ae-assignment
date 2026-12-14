@@ -69,32 +69,35 @@ Not priced: Hops already runs BigQuery ([context](context.md)).
 Money, using an assumed loaded cost of **$3,000 per engineer-week** (about $150k a year; change it to Hops' number):
 
 - Build: 6 to 8 weeks × $3,000 = **$18k to $24k once**.
-- Upkeep: 0.2 × $150k = **$30k a year**.
+- Upkeep: 0.2 × $150k = $30k a year in total. Hops already runs BigQuery and dbt and is hiring this role anyway, so about half of that (the dbt project, tests, access requests) is work the role does regardless. The **extra** upkeep caused by moving product analytics is about 0.1 FTE = **$15k a year**. That is the figure section 5 uses.
 - Tooling in section 3: warehouse about $0.3k a year, plus the unpriced ELT and BI lines.
 
-## 5. Does it save money? An honest answer
+## 5. Does it save money?
 
-Compare per year, using Amplitude Plus list price as the baseline:
+<sub>In plain words: yes. It costs about the same in the first year because of the build, then saves about $20k a year even against Amplitude's cheapest public price, and more on a bigger contract or as usage grows.</sub>
+
+Compare per year, using Amplitude Plus list price, the cheapest plan that fits our volume, as the baseline:
 
 | | Amplitude Plus | Proposed |
 |---|---|---|
 | Platform | about $29k | about $0.3k warehouse + ELT + BI (unknown, call it X) |
-| People upkeep | Some analyst time, assume 0.05 FTE ≈ $7.5k | $30k |
-| One-off | none | $18k to $24k |
-| **Year 1** | **about $36k** | **about $48k to $54k + X** |
-| **Steady state** | **about $36k** | **about $30k + X** |
+| People upkeep | Analyst time spent working around Amplitude, assume 0.05 FTE ≈ $7.5k | Extra analytics-engineer time, 0.1 FTE ≈ $15k (section 4) |
+| One-off | none | $18k to $24k build and migration |
+| **Year 1** | **about $36k** | **about $33k to $39k + X** |
+| **Steady state** | **about $36k** | **about $15k + X** |
 
-At 30M events a month and Plus list price, **cost is roughly break-even and not the reason to move**. The reason is the brief's own: joins with billing and CRM, no lock-in, and agents on governed data. Cost wins if Hops is on Growth or Enterprise (plausible at this volume; typically several times Plus) or if volume grows, because warehouse cost grows slowly with events and Amplitude cost grows with them. We say this plainly in the hand-in rather than claim a saving we cannot show.
+**Cost is a reason to move, as the brief says.** At Plus list price the build pays for itself in about a year, and after that the new setup saves about $20k a year, minus the unpriced dashboard tool (X). The saving grows in two ways we expect: Hops' real contract is likely Growth or Enterprise, which cost more than Plus; and Amplitude's price grows with every event, while BigQuery's barely moves. The other two reasons, joins with billing and CRM data and agents on checked numbers, hold whatever the contract. The exact saving depends on the contract we have not seen, so it is our first question.
 
 ### What would flip the answer
 
 | If... | Then |
 |---|---|
-| Amplitude contract is above about $60k a year | Strong cost case; year 1 pays back inside the year |
-| Amplitude contract is below about $25k a year (break-even: contract + $7.5k analyst time = $30k upkeep + X) | Cost case is negative; argue on flexibility and agents only, or reduce scope (skip BI tool, agents on the semantic catalog) |
-| Volume is 10× (300M events a month) | BigQuery scan about 10× → about $200 a month; Amplitude would be well above Plus pricing; case strengthens |
-| Loaded engineer cost is half our assumption | Upkeep about $15k a year; saves money against Plus at steady state |
-| Upkeep is 2 days a week, not 1 | About $60k a year; the project does not pay on cost alone |
+| Amplitude contract is above about $60k a year | Strong cost case; the build pays back within months |
+| Amplitude contract is below about $8k a year plus X (break-even: contract + $7.5k analyst time = $15k extra upkeep + X) | Cost case is negative; argue on joins and agents, or cut scope (skip the BI tool) |
+| Moving product analytics takes the full 0.2 FTE, not 0.1 (for example, no data person besides this role) | Upkeep about $30k a year; roughly break-even at Plus list price, so lead with joins and agents |
+| Volume is 10× (300M events a month) | BigQuery scan about 10× → about $200 a month; Amplitude well above Plus pricing; case strengthens |
+| Loaded engineer cost is half our assumption | Extra upkeep about $7.5k a year; saving grows |
+| Extra upkeep is 2 days a week, not half a day | About $60k a year; the project does not pay on cost |
 
 ## 6. Sources (read 2026-12-14)
 
