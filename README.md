@@ -84,7 +84,7 @@ To ask questions yourself, open [Claude Code](https://claude.com/claude-code) in
 | Assumptions and questions for Hops | [Plan sections 2 and 3](docs/plan.md#2-assumptions-to-state-in-the-hand-in), [what we know about Hops](docs/context.md) |
 | Checks before committing to the design | [Plan section 9](docs/plan.md#9-checks-before-committing-to-the-design) |
 | Estimates and how we got them | [estimates.md](docs/estimates.md) |
-| Data quality, schema changes, sensitive data, failure risks | [operations.md](docs/operations.md), [0017](docs/decisions/other.md#0017-data-quality-gates-and-few-alerts), [0018](docs/decisions/other.md#0018-event-changes-through-git), [0022](docs/decisions/other.md#0022-bigquery-native-access-controls) |
+| Data quality, schema changes, sensitive data, failure risks | [operations.md](docs/operations.md), [0017](docs/decisions/0017-data-quality-gates-and-few-alerts.md), [0018](docs/decisions/0018-event-changes-through-git.md), [0022](docs/decisions/0022-bigquery-native-access-controls.md) |
 | Built versus only described | [Plan section 0](docs/plan.md#0-scope-and-budget), [0024](docs/decisions/0024-scope-build-core-describe-rest.md) |
 
 ## If our assumptions are wrong

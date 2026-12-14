@@ -1,6 +1,6 @@
 # Operations: running it after launch
 
-Covers the brief's "ongoing ownership": data quality and monitoring, schema and event changes, sensitive-data access, and failure risks with detection. Owner: one analytics engineer (about one day a week, see [estimates](estimates.md)). Decisions: [0022](decisions/other.md#0022-bigquery-native-access-controls), [0021](decisions/other.md#0021-cdc-for-app-data), [0014](decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming), [0017](decisions/other.md#0017-data-quality-gates-and-few-alerts), [0018](decisions/other.md#0018-event-changes-through-git).
+Covers the brief's "ongoing ownership": data quality and monitoring, schema and event changes, sensitive-data access, and failure risks with detection. Owner: one analytics engineer (about one day a week, see [estimates](estimates.md)). Decisions: [0022](decisions/0022-bigquery-native-access-controls.md), [0021](decisions/other.md#0021-cdc-for-app-data), [0014](decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming), [0017](decisions/0017-data-quality-gates-and-few-alerts.md), [0018](decisions/0018-event-changes-through-git.md).
 
 ## 1. Data quality and monitoring
 
@@ -43,7 +43,7 @@ Two kinds: events from the product (instrumentation) and tables from other syste
 
 ## 3. Sensitive-data access
 
-Principle: PII stays in staging and one restricted model; everything else, including every agent, sees none. Enforced with BigQuery policy tags, masking and row access policies; customer content is never ingested ([0022](decisions/other.md#0022-bigquery-native-access-controls)).
+Principle: PII stays in staging and one restricted model; everything else, including every agent, sees none. Enforced with BigQuery policy tags, masking and row access policies; customer content is never ingested ([0022](decisions/0022-bigquery-native-access-controls.md)).
 
 | Role | Can read | Cannot read |
 |---|---|---|

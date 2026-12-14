@@ -6,7 +6,16 @@ Status: built. The prototype in this repository follows this plan, and the [READ
 
 The prototype builds only what the three metrics need end to end; everything else is described, not built ([0024](decisions/0024-scope-build-core-describe-rest.md)). Four limits drive this: Claude usage, build time, the candidate's time to learn every detail, and the interviewers' attention. What is built is in the [README](../README.md); what is only described is in section 7 below, [operations.md](operations.md) and the [decision log](decisions/README.md).
 
-Learn first: [0002](decisions/0002-retire-amplitude-warehouse-centric.md) (architecture), [0007](decisions/0007-identity-stitching.md) (identity), [0008](decisions/0008-definition-of-active.md) (active), [0020](decisions/0020-metrics-for-credit-pricing.md) (paid and revenue on credits), [0010](decisions/0010-third-metric-retention-by-channel.md) (third metric), [0025](decisions/0025-reuse-existing-mcp-server.md) (agents), [0024](decisions/0024-scope-build-core-describe-rest.md) (scope), [0027](decisions/0027-dbt-models-tested-against-answer-key.md) (tests against the answer key). The rest is in [other.md](decisions/other.md), on demand.
+**Where each part of the brief is decided:**
+
+| Brief | Plan | Decisions |
+|---|---|---|
+| Requirements and scope | Section 4 | [0002](decisions/0002-retire-amplitude-warehouse-centric.md), [0003](decisions/other.md#0003-keep-rudderstack), [0024](decisions/0024-scope-build-core-describe-rest.md) |
+| Alternatives, managed or self-hosted, who runs it | Section 5 | [0002](decisions/0002-retire-amplitude-warehouse-centric.md), [0005](decisions/other.md#0005-prototype-on-duckdb-and-dbt), [0014](decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming), [0016](decisions/other.md#0016-honest-estimates) |
+| Example metrics: definitions, active, identity, checking the numbers | Sections 7 and 9 | [0008](decisions/0008-definition-of-active.md), [0007](decisions/0007-identity-stitching.md), [0020](decisions/0020-metrics-for-credit-pricing.md), [0010](decisions/0010-third-metric-retention-by-channel.md), [0027](decisions/0027-dbt-models-tested-against-answer-key.md), [0025](decisions/0025-reuse-existing-mcp-server.md), [0026](decisions/other.md#0026-generator-shape-and-scope) |
+| Ongoing ownership: quality, changes, sensitive data, failure risks | [operations.md](operations.md) | [0017](decisions/0017-data-quality-gates-and-few-alerts.md), [0018](decisions/0018-event-changes-through-git.md), [0022](decisions/0022-bigquery-native-access-controls.md), [0021](decisions/other.md#0021-cdc-for-app-data) |
+
+Learn first: [0002](decisions/0002-retire-amplitude-warehouse-centric.md) (architecture), [0007](decisions/0007-identity-stitching.md) (identity), [0008](decisions/0008-definition-of-active.md) (active), [0020](decisions/0020-metrics-for-credit-pricing.md) (paid and revenue on credits), [0010](decisions/0010-third-metric-retention-by-channel.md) (third metric), [0025](decisions/0025-reuse-existing-mcp-server.md) (agents), [0024](decisions/0024-scope-build-core-describe-rest.md) (scope), [0027](decisions/0027-dbt-models-tested-against-answer-key.md) (tests against the answer key), [0017](decisions/0017-data-quality-gates-and-few-alerts.md) (data quality), [0018](decisions/0018-event-changes-through-git.md) (event changes), [0022](decisions/0022-bigquery-native-access-controls.md) (sensitive data). The rest is in [other.md](decisions/other.md), on demand.
 
 ## 2. Assumptions (to state in the hand-in)
 
@@ -88,9 +97,21 @@ Hops already runs BigQuery on GCP ([context](context.md)), so that is the wareho
 - Instant metric creation: a new governed metric is a pull request, not a click. Ad hoc exploration stays possible in the BI tool and via the agent's SQL tool.
 - Real-time data: the default is hourly or daily builds. Fine for the stated use cases; ask (question 4).
 
-### Who runs it
+### Managed or self-hosted, part by part, and who runs it
 
-All managed services: RudderStack (already paid for), a managed warehouse, dbt Core in CI (or dbt Cloud), a hosted BI tool, the MCP server as one small stateless service. Ownership is one analytics engineer, with about 20 percent of their time on upkeep once migrated (estimate in section 10). No servers to patch, no on-call beyond "the daily build failed", which pages the AE in working hours.
+<sub>In plain words: we rent every part as a service instead of running our own servers, because a data team of one or two can't also be on call for infrastructure.</sub>
+
+| Part | Managed option | Self-hosted option | Our choice | Who runs it |
+|---|---|---|---|---|
+| Collecting app events | RudderStack Cloud (today) | RudderStack open source on our servers | Managed, as today | RudderStack; we own the tracking plan |
+| Warehouse | BigQuery (Hops has it) | ClickHouse or Postgres on our servers | BigQuery | Google; we own datasets and access |
+| Copying the app database (CDC) | Datastream (GCP), Fivetran | Debezium with Kafka | Datastream, or what Hops already uses ([0021](decisions/other.md#0021-cdc-for-app-data)) | Google or the vendor; we watch freshness |
+| Transformation and tests | dbt Cloud | dbt Core run by a scheduled GitHub Action | dbt Core in GitHub Actions; dbt Cloud if the team grows ([0014](decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming)) | GitHub runs the job; the analytics engineer owns the code |
+| Dashboards (BI) | Looker Studio, Looker, Metabase Cloud | Metabase or Superset on our servers | Whatever Hops already uses; otherwise Looker Studio to start (free, built for BigQuery) | The vendor; we own the metric tables it reads |
+| Agent access (MCP) | Google's MCP tools for BigQuery | MCP Toolbox as our own small container | Google's tools if they support the controls we need; otherwise one Toolbox container ([0025](decisions/0025-reuse-existing-mcp-server.md)) | Google, or the analytics engineer for one stateless container |
+| Scheduling | Cloud Composer (managed Airflow) | Airflow or Dagster on our servers | None: one scheduled job | Not needed |
+
+Everything is managed. The one thing we might run ourselves is the agent's MCP container: it holds no data and keeps no state, so restarting it is the whole runbook. Ownership is one analytics engineer, about 20 percent of their time on upkeep once migrated ([estimates](estimates.md#4-people)). No servers to patch, no on-call beyond "the daily build failed", which pages the owner in working hours. Self-hosting only pays at a scale Hops does not have (billions of events a month) and would need a platform engineer on call; see [0002](decisions/0002-retire-amplitude-warehouse-centric.md).
 
 ## 6. Target architecture
 
@@ -112,7 +133,7 @@ The generator plants six problems, each with a test ([0026](decisions/other.md#0
 | Late events | Event arrives days later | incremental model with a lookback window | described |
 | Shared device | One `anonymous_id` identifies as two users | anonymous events go to the first user; flagged ([0007](decisions/0007-identity-stitching.md)) | described |
 | Bots | Page-view bursts with no identify | excluded by an events-per-minute rule, counted separately | described |
-| Event renamed | `Signed Up` becomes `signup_completed` | `event_aliases` seed ([0018](decisions/other.md#0018-event-changes-through-git)) | described |
+| Event renamed | `Signed Up` becomes `signup_completed` | `event_aliases` seed ([0018](decisions/0018-event-changes-through-git.md)) | described |
 | Email casing and whitespace | `Ana@X.com ` vs `ana@x.com` | normalised before joining the CRM | described |
 | Credit edge cases | Expiry, non-USD, top-ups used over months | ledger rules and a currency seed ([0020](decisions/0020-metrics-for-credit-pricing.md)) | described |
 | CDC updates and deletes | Email change, deleted user | current-state staging, delete handling ([0021](decisions/other.md#0021-cdc-for-app-data)) | described |
@@ -156,7 +177,7 @@ Named so the omission is a choice, not a gap. Each can be added if a requirement
 | Interviewers care more about robustness than speed | [0026](decisions/other.md#0026-generator-shape-and-scope) | Add clock skew, late events and a rename to the generator (about 60 lines, three tests) |
 | Real Hops data is available | [0026](decisions/other.md#0026-generator-shape-and-scope) | Validate against a trusted reference report; keep the key for edge cases |
 | Teams have many members | [0027](decisions/0027-dbt-models-tested-against-answer-key.md) | Add `dim_teams` for paid and revenue, so a team's top-up is not counted once per member |
-| Enterprise customers require full data separation | [0022](decisions/other.md#0022-bigquery-native-access-controls) | Per-customer row access policies or datasets |
+| Enterprise customers require full data separation | [0022](decisions/0022-bigquery-native-access-controls.md) | Per-customer row access policies or datasets |
 | A real-time product need (question 4) | [0003](decisions/other.md#0003-keep-rudderstack), [0014](decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming) | A stream for that one use case, batch for the rest |
 | Hops already relies on RudderStack Profiles | [0003](decisions/other.md#0003-keep-rudderstack), [0007](decisions/0007-identity-stitching.md) | Use Profiles, validated against our identity rules |
 | The app supports account merges (question 7) | [0007](decisions/0007-identity-stitching.md) | Add a merge table from the app before stitching |
@@ -167,10 +188,10 @@ Named so the omission is a choice, not a gap. Each can be added if a requirement
 | Agent users need different access (support sees one customer, GTM sees all) | [0025](decisions/0025-reuse-existing-mcp-server.md) | One agent service account per role, with row access policies |
 | Hops standardises on an agent platform with its own connector | [0025](decisions/0025-reuse-existing-mcp-server.md) | Expose the same metrics there |
 | Interviewers expect a broad, production-like build | [0024](decisions/0024-scope-build-core-describe-rest.md) | Add CDC deletes, then CRM, then monitoring, in that order |
-| Regulated data (question 5) | [0022](decisions/other.md#0022-bigquery-native-access-controls) | Column encryption, region-pinned storage, stricter audit |
+| Regulated data (question 5) | [0022](decisions/0022-bigquery-native-access-controls.md) | Column encryption, region-pinned storage, stricter audit |
 | Amplitude contract above about $60k a year, or below about $25k | [0016](decisions/other.md#0016-honest-estimates) | Above: lead with cost and payback. Below: argue on flexibility and agents, and cut scope |
-| Many sources, several teams, or an on-call rota | [0017](decisions/other.md#0017-data-quality-gates-and-few-alerts) | Observability tool, per-owner alert routing, out-of-hours paging |
-| No tracking plan culture, or one central instrumentation team | [0018](decisions/other.md#0018-event-changes-through-git) | No tracking plan: rely on the unknown-event report. Central team: block unplanned events |
+| Many sources, several teams, or an on-call rota | [0017](decisions/0017-data-quality-gates-and-few-alerts.md) | Observability tool, per-owner alert routing, out-of-hours paging |
+| No tracking plan culture, or one central instrumentation team | [0018](decisions/0018-event-changes-through-git.md) | No tracking plan: rely on the unknown-event report. Central team: block unplanned events |
 
 The [README](../README.md) carries this table, highlighted the same way.
 
