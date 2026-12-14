@@ -367,9 +367,12 @@ The full list is in the [decision log](decisions/README.md).
 | More than about ten metrics, or many ad hoc slices | [0006](decisions/0006-semantic-layer-metric-models.md), [0012](decisions/0012-agent-access-mcp.md) | MetricFlow behind the MCP server |
 | Hops standardises on an agent platform with its own connector | [0012](decisions/0012-agent-access-mcp.md) | Expose the same metrics there |
 | Regulated data (question 5) | [0013](decisions/0013-pii-and-access.md) | Column encryption, region-pinned storage, stricter audit |
+| Amplitude contract above about $60k a year, or below about $25k | [0016](decisions/0016-estimate-method-and-honest-savings-claim.md) | Above: lead with cost and payback. Below: argue on flexibility and agents, and cut scope |
+| Many sources, several teams, or an on-call rota | [0017](decisions/0017-data-quality-gates-and-alerting.md) | Observability tool, per-owner alert routing, out-of-hours paging |
+| No tracking plan culture, or one central instrumentation team | [0018](decisions/0018-event-change-control.md) | No tracking plan: rely on the unknown-event report. Central team: block unplanned events |
 
 The final README will carry this table, highlighted the same way.
 
 ---
 
-Not checked yet: current list prices for Amplitude and the warehouses, and whether dbt-duckdb and MetricFlow versions install cleanly here. Main risk: the whole design rests on assumption A4 (Experiment, replay and Audiences unused); if they are used, scope grows.
+Prices for Amplitude, BigQuery, Snowflake and RudderStack are now in [estimates.md](estimates.md); ELT and BI tool prices are still unpriced. Not checked yet: whether dbt-duckdb and MetricFlow versions install cleanly here. Main risk: the whole design rests on assumption A4 (Experiment, replay and Audiences unused); if they are used, scope grows.

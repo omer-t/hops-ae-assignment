@@ -21,5 +21,8 @@ New decisions copy [0000-template.md](0000-template.md) and take the next number
 | [0013](0013-pii-and-access.md) | PII stays in staging and one restricted model; role-based access | Proposed |
 | [0014](0014-batch-orchestration-no-streaming.md) | Scheduled dbt builds in CI; no orchestrator, no streaming | Proposed |
 | [0015](0015-show-alternatives-under-other-assumptions.md) | Every decision shows the best choice under other assumptions | Accepted |
+| [0016](0016-estimate-method-and-honest-savings-claim.md) | Estimate from list prices and stated inputs; do not claim a saving we cannot show | Proposed |
+| [0017](0017-data-quality-gates-and-alerting.md) | Data quality gates in the build, volume checks, few alerts with an owner | Proposed |
+| [0018](0018-event-change-control.md) | Event and schema changes go through git: tracking plan, alias seed, model contracts | Proposed |
 
 "Proposed" means it is in the plan and not yet confirmed by the person; it becomes "Accepted" once confirmed or once the prototype is built on it.
