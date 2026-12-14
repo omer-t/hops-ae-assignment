@@ -37,6 +37,12 @@ A single confident answer. We accept that, because a confident pick without know
 - **"Just pick one."** With no other information: BigQuery, because on-demand pricing at this volume costs little and needs no sizing. We would protect it with per-user query cost limits, mostly for agent queries.
 - **"Agents will run expensive queries."** The agent reads small metric tables first; `run_sql` has a row limit, a timeout and only modeled schemas, and BigQuery/Snowflake both support per-role cost or resource caps.
 
-## What would change our mind
+## If our assumptions are wrong
 
-Event volume growing by 100x with interactive exploration needs (consider ClickHouse for events only), or an existing warehouse that can't handle the load.
+| Alternative assumption | Best choice then | Why |
+|---|---|---|
+| Hops already runs a warehouse (A6) | That warehouse, whichever it is | No new vendor, data and skills already there |
+| No warehouse, Hops runs on Google Cloud | BigQuery | Same cloud, on-demand pricing, no sizing |
+| No warehouse, Hops runs on AWS or Azure, or needs strong column masking | Snowflake | Cloud-neutral, mature access control |
+| Billions of events a month and sub-second exploration (A5) | BigQuery or Snowflake for joins, ClickHouse Cloud for event exploration | Each does what it is best at |
+| Very small team and data, cost above all | MotherDuck | Same SQL as the prototype, lowest cost; check its RudderStack support first |

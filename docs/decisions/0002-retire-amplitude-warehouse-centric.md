@@ -42,8 +42,12 @@ RudderStack loads events into a managed warehouse next to billing, CRM and app d
 - **"Isn't the warehouse more expensive than you think?"** At about 30 GB a month raw, storage is small and compute is driven by our own builds. Check 5 measures one real month before committing.
 - **"Why not just PostHog?"** It solves the cost but not the join: billing and CRM data would still live elsewhere. If session replay turns out to be needed, PostHog is a good candidate for that one job.
 
-## What would change our mind
+## If our assumptions are wrong
 
-- Heavy use of Amplitude Experiment or Audiences (question 1): scope grows, and keeping or replacing those features needs its own decision.
-- Event volume in the billions a month with sub-second exploration needs: reconsider ClickHouse (decision 0004).
-- No one available to own dbt: a managed tool like PostHog becomes more attractive despite the join problem.
+| Alternative assumption | Best choice then | Why |
+|---|---|---|
+| Amplitude Experiment or Audiences are heavily used (A4) | Warehouse stack for analytics, but keep Amplitude Experiment (or move to a warehouse-native experimentation tool such as Eppo or Statsig) until a separate migration | Experimentation is a second product; replacing it at the same time doubles the risk |
+| No one can own dbt and the warehouse (A6) | PostHog Cloud as the single product analytics tool, with its data warehouse sync for billing and CRM | Managed end to end; the join problem is reduced, not solved, but nothing needs an owner |
+| Very large scale: billions of events a month with sub-second exploration needs (A5) | Warehouse for joins and governed metrics, ClickHouse (or PostHog self-hosted on it) for interactive event exploration | Scan-heavy exploration at that volume is ClickHouse's strength |
+| PMs' daily work depends on point-and-click funnels | Chosen stack plus a warehouse-native analytics app (Mitzu, Kubit or Amplitude warehouse-native) from day one | Keeps the UI without a second copy of the data |
+| Cost is the only problem and joins don't matter | Renegotiate Amplitude or move to Mixpanel / PostHog | Cheapest migration if the join problem isn't real |

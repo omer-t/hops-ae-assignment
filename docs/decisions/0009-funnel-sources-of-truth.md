@@ -39,6 +39,11 @@ Simplicity: three sources and two time windows. The windows (14 and 30 days) are
 - **"What about a workspace where a colleague pays?"** Paid is at workspace level, so the signup user counts as converted if their workspace pays. We'd state this, and could show a user-level variant.
 - **"How do you check it?"** Answer-key test; steps never increase down the funnel; paid count reconciles exactly to billing.
 
-## What would change our mind
+## If our assumptions are wrong
 
-Sales-led deals where payment happens outside self-serve: the paid step would come from the CRM's closed-won instead.
+| Alternative assumption | Best choice then | Why |
+|---|---|---|
+| Sales-led motion where deals close outside self-serve | Paid from CRM closed-won, matched to the workspace | Billing may lag or not exist per user |
+| No free trial, pay at signup | Funnel becomes visit, signup and paid, then key action | Order of steps changes |
+| Trial length differs from 14 days | Windows set to the real trial length | Windows must match the product |
+| Client events are reliable (server-side tracking, no ad blockers) | Events can be used for every step, with billing as a check | Fewer joins |

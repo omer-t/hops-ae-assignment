@@ -36,6 +36,11 @@ Multi-touch attribution. First touch over-credits awareness channels.
 - **"Why first touch?"** It's simple and explainable, and the question is about acquisition. Last touch or multi-touch are alternative models on the same data; we'd show the counts falling to each fallback so people see how much rests on the rule.
 - **"Why days 22 to 28?"** It's the fourth week after signup, using the same definition of active as WAU, so the two metrics agree.
 
-## What would change our mind
+## If our assumptions are wrong
 
-Hops' GTM team already using a specific attribution model; we would match it.
+| Alternative assumption | Best choice then | Why |
+|---|---|---|
+| GTM already uses an attribution model | Use their model | Comparability with existing reports |
+| Sales-led acquisition | Retention and revenue by CRM lead source and segment | UTMs don't capture outbound deals |
+| Retention is already well tracked and the pain is revenue | Net revenue retention by plan and signup cohort | Answers the open question |
+| No UTM tagging discipline | Channel from CRM lead source only, plus a fix-tagging recommendation | First touch would be mostly "unknown" |

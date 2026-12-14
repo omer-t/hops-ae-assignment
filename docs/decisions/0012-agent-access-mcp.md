@@ -37,6 +37,11 @@ No LLM-in-the-loop evaluation in the prototype (only the tools are tested). No n
 - **"Can the agent see emails?"** No. Its database role has no access to the PII model (decision 0013).
 - **"Why not a CLI?"** A CLI fallback is one extra function over the same code; MCP is the primary surface because agents use it directly.
 
-## What would change our mind
+## If our assumptions are wrong
 
-Hops standardising on an agent platform with its own data connector, in which case we expose the same metrics through that.
+| Alternative assumption | Best choice then | Why |
+|---|---|---|
+| Hops standardises on an agent platform with its own data connector | Expose the same metrics through that connector | Meet agents where they are |
+| Most questions need ad hoc slices, not fixed metrics | MetricFlow behind the MCP server (decision 0006) | Governed slicing instead of falling back to SQL |
+| Only analysts will use agents, and they know SQL | Read-only SQL tool on marts plus the catalog | Governance matters less for experts |
+| Hops already uses a BI tool with a built-in AI assistant | Use it for humans, keep MCP for other agents | No duplicate build |

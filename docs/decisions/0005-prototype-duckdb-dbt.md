@@ -35,6 +35,9 @@ Proof that it runs on the production warehouse. We will list the SQL functions t
 - **"DuckDB isn't production."** Correct, and we don't propose it for production (decision 0004). The dbt project is the deliverable; the engine underneath is swappable.
 - **"How do you know it ports?"** The models use standard SQL plus a short list of dialect differences, which we document.
 
-## What would change our mind
+## If our assumptions are wrong
 
-If Hops wants to see the prototype in their own warehouse, we would add a dbt target for it; the models don't change.
+| Alternative assumption | Best choice then | Why |
+|---|---|---|
+| Interviewers want to see it in a cloud warehouse | Add a dbt target for BigQuery or Snowflake; models unchanged | The engine is swappable, the project isn't |
+| Hops shares a real sample of RudderStack data | Same stack, run on the sample instead of synthetic data | Real data beats synthetic for validation |

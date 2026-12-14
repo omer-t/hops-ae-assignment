@@ -35,6 +35,11 @@ Direct comparability with Amplitude's default active-user count. The parallel ru
 - **"Why UTC?"** It's a single macro to change. For a company whose users are mostly in one region, local time is better; we'd ask (assumption A7).
 - **"A new feature launches and its events aren't in the list."** The daily new-event-name report (plan section 8) flags it, and adding a line to the seed is the fix.
 
-## What would change our mind
+## If our assumptions are wrong
 
-Hops having an existing definition of active that teams already use.
+| Alternative assumption | Best choice then | Why |
+|---|---|---|
+| Hops already has a definition of active that teams use (question 3) | Use theirs | Agreement beats a better definition nobody uses |
+| A product where opening the app is the value (a dashboard people check) | Any identified session counts as active | Viewing is the use |
+| Users mostly in one region (A7) | Weeks in that local time zone | Weeks match how people work |
+| Activity is about accounts, not people (B2B buying decisions) | Add weekly active accounts alongside WAU | Revenue follows accounts |
