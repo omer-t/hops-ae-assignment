@@ -4,11 +4,15 @@ Answer to the [Analytics Engineer assignment](ASSIGNMENT.md). Interview slides a
 
 ## Summary
 
-- **Proposal.** Keep RudderStack for collection and point it at BigQuery, next to the app database (credit ledger, by CDC) and the CRM. dbt models and tests everything; each metric is defined once in a dbt model. People read it through a BI tool, agents through a standard MCP server that can only see the metric tables and non-PII marts, guided by a short skill. Amplitude is switched off after a four-week parallel run ([0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md), [0003](docs/decisions/other.md#0003-keep-rudderstack)).
-- **Why.** It removes the join problem at the root, gives agents governed definitions instead of raw events, and every part is a managed service a team of one or two can own. It is **not** clearly cheaper at Hops' likely size; we say so and show the arithmetic ([estimates](docs/estimates.md#5-does-it-save-money-an-honest-answer)).
-- **Prototype.** Synthetic RudderStack events and a credit ledger with six planted problems, dbt models for three metrics, tested against an answer key, and an agent setup built from existing tools. `make demo` runs it from nothing in seconds.
+<sub>In plain words: move product data out of Amplitude into Hops' own database, next to billing and sales data, so people and AI assistants get the same checked numbers.</sub>
+
+- **Proposal.** Keep RudderStack <sub>(the pipe that collects app actions)</sub> for collection and point it at BigQuery <sub>(Hops' data warehouse: one database for analysis)</sub>, next to the app database (credit ledger, by CDC <sub>(copying every change as it happens)</sub>) and the CRM <sub>(sales system)</sub>. dbt <sub>(turns raw data into clean, tested tables)</sub> models and tests everything; each metric is defined once in a dbt model. People read it through a BI tool <sub>(dashboards)</sub>, agents <sub>(AI assistants)</sub> through a standard MCP server <sub>(a read-only plug into the database)</sub> that can only see the metric tables and non-PII marts <sub>(tidy tables without personal data)</sub>, guided by a short skill <sub>(an instruction sheet)</sub>. Amplitude is switched off after a four-week parallel run <sub>(both systems side by side, numbers compared)</sub> ([0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md), [0003](docs/decisions/other.md#0003-keep-rudderstack)).
+- **Why.** It removes the join problem <sub>(today product data can't easily be combined with billing or sales data)</sub> at the root, gives agents governed definitions instead of raw events, and every part is a managed service a team of one or two can own. It is **not** clearly cheaper at Hops' likely size; we say so and show the arithmetic ([estimates](docs/estimates.md#5-does-it-save-money-an-honest-answer)).
+- **Prototype.** Synthetic <sub>(made-up but realistic)</sub> RudderStack events and a credit ledger with six planted problems <sub>(mess added on purpose)</sub>, dbt models for three metrics, tested against an answer key <sub>(the true numbers, known in advance)</sub>, and an agent setup built from existing tools. `make demo` <sub>(one command)</sub> runs it from nothing in seconds.
 
 ## Architecture
+
+<sub>In plain words: app actions, app data and sales data all land in one database; dbt cleans and checks them in steps (raw, then cleaned, then working steps, then tidy tables, then finished numbers); dashboards and AI assistants read only the finished, checked tables.</sub>
 
 ```mermaid
 flowchart LR
@@ -25,6 +29,8 @@ flowchart LR
     MARTS --> MCP
 ```
 
+The prototype is a small, free copy of the production design that runs on a laptop:
+
 | Production | Prototype in this repo |
 |---|---|
 | BigQuery, dbt on a schedule in CI | DuckDB file, `dbt build` ([0005](docs/decisions/other.md#0005-prototype-on-duckdb-and-dbt)) |
@@ -33,6 +39,8 @@ flowchart LR
 | Google's MCP tools for BigQuery | Open-source `mcp-server-motherduck`, read-only, file access off ([0025](docs/decisions/0025-reuse-existing-mcp-server.md)) |
 
 ## Run it
+
+<sub>In plain words: two commands install the tools and run everything, from making the data to checking the answers.</sub>
 
 Needs Python 3.10+ and `make`; [uv](https://docs.astral.sh/uv/) only for the agent.
 
@@ -44,6 +52,8 @@ make demo    # generate data, dbt build with its 53 tests, write the agent's dat
 To ask questions yourself, open [Claude Code](https://claude.com/claude-code) in this folder after `make demo`. It picks up the read-only MCP server from [`.mcp.json`](.mcp.json) and the skill [`agent/SKILL.md`](agent/SKILL.md) (linked from `.claude/skills/`). Try "Which acquisition channel brings users who stay?" Any other MCP client can use the same server command.
 
 ## The three metrics
+
+<sub>In plain words: how many people use Hops each week; how many sign up, try the AI and pay; and which marketing sources bring people who stay and spend.</sub>
 
 | Metric | Definition (decision) | Answer from the prototype | Where it lives |
 |---|---|---|---|
@@ -59,11 +69,11 @@ To ask questions yourself, open [Claude Code](https://claude.com/claude-code) in
 | Funnel | Do signups reach AI and pay? Onboarding and pricing work | Incomplete cohorts flagged, not shown as 0%; refunded top-ups don't count; paid from the ledger, not events; payers without an AI action counted apart | Paid is a team fact, tested only with one-member teams | Diffed per cohort and per user; production: paid users reconciled to billing |
 | Retention by channel | Which channels bring users who stay and spend? Marketing budget | First touch across devices; small cells (under 20) flagged; rates as sum then divide | First touch over-credits awareness channels; synthetic ranking is planted | Diffed per cohort and channel, and every page view's owner checked |
 
-**Matching anonymous and signed-in users:** every device id that ever identified as a user belongs to that user, and that device's earlier anonymous events are credited to them, so first touch on a phone counts for a signup on a laptop ([0007](docs/decisions/0007-identity-stitching.md)).
+**Matching anonymous and signed-in users:** <sub>(knowing a phone and a laptop are the same person)</sub> every device id that ever identified as a user belongs to that user, and that device's earlier anonymous events are credited to them, so first touch on a phone counts for a signup on a laptop ([0007](docs/decisions/0007-identity-stitching.md)).
 
-**How we know the numbers are right:** the generator simulates a clean world, writes the true answers, then adds the mess (duplicates, anonymous browsing, two devices, internal users, dropped purchase events, refunds). dbt tests diff every user and every metric with that key in both directions, and each planted problem has a test that fails if its rule is removed ([0027](docs/decisions/0027-dbt-models-tested-against-answer-key.md)). On real data these become reconciliations against billing and the app database plus the Amplitude parallel run ([plan section 9](docs/plan.md#9-checks-before-committing-to-the-design)).
+**How we know the numbers are right:** <sub>(like an exam with an answer key)</sub> the generator simulates a clean world, writes the true answers, then adds the mess (duplicates, anonymous browsing, two devices, internal users, dropped purchase events, refunds). dbt tests diff every user and every metric with that key in both directions, and each planted problem has a test that fails if its rule is removed ([0027](docs/decisions/0027-dbt-models-tested-against-answer-key.md)). On real data these become reconciliations against billing and the app database plus the Amplitude parallel run ([plan section 9](docs/plan.md#9-checks-before-committing-to-the-design)).
 
-**How agents get reliable answers:** the agent sees only tested tables, read-only. The skill says which table answers what and how to state caveats. Five [golden questions](agent/golden_questions.yml) with known answers run on every build. One is a planted wrong answer: counting `credits_purchased` events says 57 teams paid; the ledger says 61, because ad blockers drop some events and refunded top-ups still fire one.
+**How agents get reliable answers:** <sub>(AI assistants can only read checked tables, and are tested with questions whose answers we know)</sub> the agent sees only tested tables, read-only. The skill says which table answers what and how to state caveats. Five [golden questions](agent/golden_questions.yml) with known answers run on every build. One is a planted wrong answer: counting `credits_purchased` events says 57 teams paid; the ledger says 61, because ad blockers drop some events and refunded top-ups still fire one.
 
 ## Where each part of the brief is answered
 
@@ -78,6 +88,8 @@ To ask questions yourself, open [Claude Code](https://claude.com/claude-code) in
 | Built versus only described | [Plan section 0](docs/plan.md#0-scope-and-budget), [0024](docs/decisions/0024-scope-build-core-describe-rest.md) |
 
 ## If our assumptions are wrong
+
+<sub>In plain words: we had to guess some things about Hops; here is what we would do differently if a guess is wrong.</sub>
 
 > [!IMPORTANT]
 > **Every choice above rests on assumptions we could not check. These are the ones that would change the design, and what we would choose instead.** The questions in [plan section 3](docs/plan.md#3-questions-for-hops) and the checks in section 9 are how we would find out. The full table is in [plan section 14](docs/plan.md#14-if-our-assumptions-are-wrong); each decision record has its own.
@@ -100,10 +112,14 @@ To ask questions yourself, open [Claude Code](https://claude.com/claude-code) in
 
 ## Known limits
 
+<sub>In plain words: where the prototype is simpler than real life, said up front.</sub>
+
 - **One user per team in the synthetic data.** Paid and revenue are team facts, so with bigger teams `dim_users` would count a team's top-up once per member. The fix is a `dim_teams` model at team grain, with the channel from the first member's first touch; user metrics stay at user grain.
 - **Channel effects are planted.** The generator sets each channel's signup and AI-use rates, so metric 3 shows the pipeline recovering a known effect, not an insight about Hops.
 - **The prototype runs on DuckDB.** The SQL is standard apart from a few date and aggregate functions; the BigQuery port has not been run.
 
 ## What is not built
+
+<sub>In plain words: problems we describe how to handle but did not build, to keep the prototype small.</sub>
 
 By choice, to keep the prototype small enough to understand fully ([0024](docs/decisions/0024-scope-build-core-describe-rest.md)): clock skew, late events, bots, event renames, CDC deletes, CRM and enterprise deals, BigQuery access controls, monitoring and a live LLM evaluation. Each has its production approach in a decision record or [operations.md](docs/operations.md).
