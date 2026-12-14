@@ -37,7 +37,7 @@ We compared the usual ways to replace or work around Amplitude. Each tool is nam
 | Keep Amplitude and import billing and CRM data into it | Amplitude can load extra data from other systems | Keeps the cost and the inflexibility; joins stay limited; agents can't query it well |
 | Switch to Mixpanel or PostHog Cloud | Product analytics tools like Amplitude, run as a service. Mixpanel is its closest rival; PostHog also lets you query with SQL and adds session replay | Still a separate copy of the data, so the join problem remains |
 | Self-host PostHog or ClickHouse | Run the analytics tool on our own servers. ClickHouse is a very fast open-source database for event data (PostHog runs on it) | Cheapest only at billions of events a month, and someone must run servers, upgrades, backups and on-call |
-| A warehouse-native analytics app (Mitzu, Kubit) | Apps that draw Amplitude-style funnels and retention charts directly on our own warehouse, without copying the data | Another licence, and it still needs the warehouse and models first; kept as an add-on if PMs need it |
+| A warehouse-native analytics app (Mitzu, Kubit) | Apps that draw Amplitude-style funnels and retention charts directly on our own warehouse, without copying the data | Another licence, and it still needs the warehouse and models first. **Named add-on: added if the PM trial shows PMs still need drag-and-drop funnels** |
 | **Chosen: BigQuery + dbt + dashboards + agents** | Hops' own data warehouse, with dbt to turn raw data into checked tables | PMs' point-and-click charts move to AI assistants and dashboards; a warehouse-native app is added if a PM trial shows the need. A new metric goes through review (a pull request), which we count as a benefit, not a loss |
 
 **Managed or self-hosted, and who runs it.** Every part is a managed service (someone else runs the servers):
@@ -162,7 +162,7 @@ In the prototype, the build tests and the agent's publish-on-pass database are b
 |---|---|---|
 | Amplitude Experiment or Audiences are heavily used | [0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md) | Same warehouse plan for analytics; migrate experiments separately |
 | Nobody can own dbt and a warehouse | [0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md) | PostHog Cloud with its warehouse sync for billing and CRM |
-| PMs depend daily on point-and-click funnels | [0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md) | Add a warehouse-native analytics app from day one |
+| **PMs depend daily on point-and-click funnels** | [0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md) | Add a warehouse-native analytics app from day one |
 | Finance defines MRR as top-up bookings, not credits consumed | [0020](docs/decisions/0020-metrics-for-credit-pricing.md) | Bookings as MRR, usage revenue as a health metric |
 | Most revenue is sales-led enterprise contracts | [0020](docs/decisions/0020-metrics-for-credit-pricing.md), [0010](docs/decisions/0010-third-metric-retention-by-channel.md) | Contract MRR and CRM closed-won as "paid"; channel from CRM lead source |
 | Teams have many members | [0027](docs/decisions/0027-dbt-models-tested-against-answer-key.md) | Add `dim_teams`, so a team's top-up is not counted once per member |
