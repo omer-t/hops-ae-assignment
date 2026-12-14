@@ -1,0 +1,73 @@
+# Glossary in plain words
+
+Short, everyday explanations of the terms used in this project. Each line is what you could say to someone outside data.
+
+## The tools
+
+| Term | In plain words |
+|---|---|
+| **Amplitude** | A product analytics tool: it stores what users do in the app and draws charts of it. This is what we propose to switch off. |
+| **RudderStack** | The pipe that collects what users do in the app (clicks, actions) and sends it to other tools. It stays. |
+| **BigQuery** | Google's data warehouse, which Hops already uses. |
+| **Data warehouse** | One large database built for analysis, where data from every system (app, billing, sales) sits side by side so it can be combined. |
+| **dbt** | A tool that turns raw data into clean, agreed tables using SQL files, and checks them with tests every time it runs. |
+| **DuckDB** | A small database that runs on a laptop. The prototype uses it instead of BigQuery so anyone can run it for free. |
+| **BI tool** | A dashboard tool (for example Looker or Metabase) where people view charts. |
+| **CDC (change data capture)** | Copying a database by sending every change (new row, edit, delete) as it happens, so the copy stays in step. |
+| **CRM** | The system where sales and customer relationships are tracked. |
+
+## How the data is shaped
+
+| Term | In plain words |
+|---|---|
+| **Event** | One recorded action by a user, such as "sent a message" or "ran an agent". |
+| **Tracking plan** | The agreed list of events: their names and what each one carries. |
+| **Raw / staging / intermediate / marts / metrics** | The steps from messy to finished: raw is as it arrived; staging is cleaned (duplicates removed, personal data dropped); intermediate holds working steps; marts are tidy tables, one row per user or per event; metrics are the finished numbers. |
+| **Identity stitching** | Working out that several devices (a phone, a laptop) belong to one person, so they are counted once. |
+| **anonymous_id / user_id** | The id a device gets before someone signs in, and the id of the signed-in person. |
+| **First touch** | The first page a person ever visited, which tells us how they found Hops (search, partner, ad). |
+| **Seed** | A small reference list kept in the project as a file, such as "which events count as activity". |
+
+## The metrics
+
+| Term | In plain words |
+|---|---|
+| **WAU (weekly active users)** | How many people did something meaningful in the app in a week. Logging in alone doesn't count. |
+| **Funnel** | How many people get from one step to the next: signed up, then tried AI, then paid. |
+| **Cohort** | A group of people who signed up in the same week, followed over time. |
+| **Complete cohort** | A cohort that has had its full 30 days to pay, so its numbers won't change any more. |
+| **Week-4 retention** | The share of people still active 22 to 28 days after they signed up. |
+| **Bookings** | Cash received from credit top-ups. |
+| **Usage revenue** | The value of credits actually used, at the price paid for them. Free credits are worth $0. |
+| **MRR and churn** | Monthly recurring revenue, and customers who stop. On prepaid credits both need a definition (decision 0020). |
+| **Small cell** | A group too small (under 20 people) to compare fairly. |
+
+## Checking and trust
+
+| Term | In plain words |
+|---|---|
+| **Synthetic data** | Made-up data that looks like the real thing, so the prototype can run without customer data. |
+| **Answer key** | The true numbers, written by the data generator before it adds the mess, so we can check our results against them. |
+| **Planted problem** | Mess added on purpose (duplicates, lost events, refunds) to prove the models clean it up. |
+| **Test** | An automatic check that runs on every build and fails loudly if a number is wrong. |
+| **Reconciliation** | Comparing our number with the system that owns it, such as paid customers against billing. |
+| **Write, audit, publish** | Build new tables out of sight, check them, and only then swap them in, so nobody ever sees numbers that failed a check. |
+| **Parallel run** | Running the new setup next to Amplitude for four weeks and comparing the numbers before switching Amplitude off. |
+
+## AI assistants
+
+| Term | In plain words |
+|---|---|
+| **Agent** | An AI assistant that can look things up and answer questions on its own. |
+| **MCP server** | A standard plug that lets an AI assistant read a database. Ours can only read, and only the checked tables. |
+| **Skill** | A short instruction sheet for the assistant: which table answers which question, and the rules to follow. |
+| **Golden question** | A question with a known correct answer, re-checked on every build, so we notice if answers go wrong. |
+
+## Access and privacy
+
+| Term | In plain words |
+|---|---|
+| **PII** | Personal data that identifies someone, such as an email address or name. |
+| **Policy tags, masking** | BigQuery labels on sensitive columns, so people without permission see a hidden value instead. |
+| **Row access policy** | A rule that lets someone see only some rows, such as one customer's data. |
+| **Service account** | A login for a program rather than a person, such as the AI assistant's access. |
