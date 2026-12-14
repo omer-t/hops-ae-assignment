@@ -41,23 +41,25 @@ Asked in the hand-in, ordered by how much the answer could change the design.
 
 ### Capability map
 
-| Capability | Today | Keep / replace / retire | Replacement |
+In plain words: RudderStack is the pipe that collects what people do in the app, and it stays. Amplitude is where those actions are stored and turned into charts; that moves into BigQuery, Hops' data warehouse (one large database built for analysis), next to billing and customer data.
+
+| What it does, in plain words | Done by today | Plan | Instead |
 |---|---|---|---|
-| Event collection SDKs (web, mobile, server) | RudderStack | **Keep** | No change |
-| Routing events to tools | RudderStack | **Keep** | Drop the Amplitude destination at cutover |
-| Tracking plan / event validation | RudderStack Tracking Plans or Amplitude Data (assumed one of them) | **Keep in RudderStack** | RudderStack tracking plans, versioned in git |
-| Event storage | Amplitude (closed) | **Replace** | Warehouse tables written by RudderStack's warehouse destination |
-| Identity stitching (anonymous to user) | Amplitude's merge, RudderStack identify | **Replace** | A dbt identity model we own and can test |
-| Charts, segmentation | Amplitude UI | **Replace** | BI tool on a semantic layer, plus agents |
-| Funnels, retention, cohorts | Amplitude UI | **Replace** | Metric models in dbt, exposed through the semantic layer |
-| User lookup / event stream for support | Amplitude user lookup | **Replace (thin)** | One BI view over the event table, PII-restricted |
-| Joining product data with billing / CRM | Hard (Amplitude imports) | **New** | Same warehouse, plain SQL joins |
-| AI agent self-serve | Not possible on Amplitude data | **New** | MCP server over governed metrics |
-| Experiment, session replay, Audiences | Assumed unused (A4) | **Retire or ask** | If used: experiment analysis in the warehouse; replay via a dedicated tool; Audiences via RudderStack reverse ETL |
+| Collects clicks and actions from the web, desktop and mobile apps | RudderStack | **Keep** | Same as today |
+| Sends those actions on to other tools | RudderStack | **Keep** | Stop sending to Amplitude once it is switched off |
+| Keeps the agreed list of what each action is called and what it carries (the "tracking plan") | RudderStack or Amplitude (assumed one of them) | **Keep in RudderStack** | Same list, kept in git, so every change is reviewed before release |
+| Stores every action | Amplitude | **Replace** | Tables in BigQuery, filled by RudderStack |
+| Knows that a phone and a laptop belong to one person ("identity stitching") | Amplitude, with RudderStack's identify call | **Replace** | Our own written rules in dbt, which we can test |
+| Charts and breakdowns | Amplitude | **Replace** | A dashboard (BI) tool reading agreed metrics, plus AI assistants |
+| Funnels, retention, cohorts | Amplitude | **Replace** | Each metric defined once in dbt, read by the dashboard tool and assistants alike |
+| Shows one customer's history to support | Amplitude user lookup | **Replace (thin)** | One dashboard view, with personal data restricted |
+| Combines product use with billing and sales data | Hard (Amplitude imports) | **New** | Easy: everything sits in the same warehouse |
+| Lets AI assistants answer questions | Not possible on Amplitude data | **New** | Assistants read the same checked numbers through a read-only connection (an MCP server) |
+| A/B tests, screen recordings, ad audiences (Experiment, session replay, Audiences) | Assumed unused (A4) | **Retire or ask** | If used: test analysis in the warehouse, a dedicated replay tool, audiences through RudderStack |
 
 ### How people and agents get reliable answers
 
-Reliability comes from three rules, not from tooling:
+In plain words: every number has one agreed definition, people and AI assistants read the same checked tables, and every answer says what it counted and how fresh the data is. Three rules make that work:
 
 1. **One definition per metric, in code.** WAU, the funnel and retention are defined once in dbt and the semantic layer. The BI tool and the agent both read that definition. Nobody, human or agent, writes their own WAU query.
 2. **Agents query metrics first, raw SQL second.** The agent's primary tool returns a governed metric for given dimensions and dates. A read-only SQL tool exists for questions the metrics do not cover, restricted to modeled tables, and the answer must say it is off the governed path.
