@@ -1,6 +1,6 @@
 # Other decisions
 
-The lesser decisions, one short entry each. The seven "learn first" decisions have their own full records (see the [index](README.md)); these are read on demand. Their numbers are IDs and stay as they were, so gaps in the numbering are fine. Each entry gives the choice, why, what we give up, the challenge to expect, and what we would choose if an assumption is wrong. Assumption ids (A1 to A7) and question numbers refer to the [plan](../plan.md).
+The lesser decisions, one short entry each. The "learn first" decisions have their own full records (see the [index](README.md)); these are read on demand. Their numbers are IDs and stay as they were, so gaps in the numbering are fine. Each entry gives the choice, why, what we give up, the challenge to expect, and what we would choose if an assumption is wrong. Assumption ids (A1 to A7) and question numbers refer to the [plan](../plan.md).
 
 ## 0003: Keep RudderStack
 
@@ -69,26 +69,11 @@ The lesser decisions, one short entry each. The seven "learn first" decisions ha
 
 ## 0017: Data quality gates and few alerts
 
-*Proposed.* **Choice:** four layers (freshness, schema, business rules, reconciliations and volume) run inside every `dbt build`. An error skips every model downstream of the failed test. The model that failed is already written, though, so in production the build writes to a staging dataset and publishes (swaps into the dataset people and agents read) only when every test passes ("write, audit, publish"); readers keep the last good data, with an "as of" time on every answer. In the prototype only the agent's database is protected this way: `make` stops before writing it; warnings and errors go to one channel with a named owner. Volume: today's count per event name against the trailing four-week same-weekday median, warn at ±25 percent, error at ±40. Detail in [operations.md](../operations.md#1-data-quality-and-monitoring).
-**Why:** stale with a timestamp is recoverable, wrong but plausible is not; reconciliation to billing and `app.users` is exact, not statistical; a same-weekday median handles weekend dips without a model.
-**Give up:** detection of subtle drift. Thresholds are guesses until real traffic; we plan a tuning pass after four weeks.
-**Challenge:** "A test fails at 6 AM. What does BI see?" In production, yesterday's published data, because the failed build never swapped in; in the prototype the warehouse holds the failed table but the agent's database does not. "40 percent misses a 20 percent drop." For one day, yes; the 25 percent warning, a weekly view and the exact reconciliation catch it.
-**If our assumptions are wrong:**
-- Many sources and teams (beyond A6): an observability tool and per-owner routing.
-- Under 1M events a month: weekly volume checks, daily counts are too noisy.
-- Hops has an on-call rota: page on errors out of hours too.
+Moved to its own record: [0017](0017-data-quality-gates-and-few-alerts.md).
 
 ## 0018: Event changes through git
 
-*Proposed.* **Choice:** the tracking plan lives in git and changes need review; renames go through the `event_aliases` seed with an effective date; unknown events are stored but excluded from metrics, with a daily new-event report; marts carry dbt model contracts. Detail in [operations.md](../operations.md#2-schema-and-event-changes).
-**Why:** review at the source is cheapest and the report catches what skips it; aliases stop a rename looking like a drop to zero; contracts turn a silent downstream break into a CI failure.
-**Give up:** speed of instrumentation (a pull request per change); some bad events reach raw while enforcement is flag-and-forward.
-**Challenge:** "Engineers will bypass the tracking plan." The report and exclusion from metrics make bypassing visible and useless.
-**If our assumptions are wrong:**
-- No tracking plan culture: rely on the unknown-event report and allowlist, skip enforcement.
-- One central instrumentation team: block unplanned events outright.
-- Events generated server-side from a typed schema: generate the plan from it.
-- Many teams change sources at once: data contracts owned by the producers.
+Moved to its own record: [0018](0018-event-changes-through-git.md).
 
 ## 0021: CDC for app data
 
@@ -103,14 +88,7 @@ The lesser decisions, one short entry each. The seven "learn first" decisions ha
 
 ## 0022: BigQuery native access controls
 
-*Proposed.* **Choice:** never ingest customer content (message or document text); events carry ids, types and counts, enforced by the tracking plan and a scan test. Datasets by sensitivity (`raw`, `staging`, `marts`, `metrics`, `pii`), policy tags with masking on PII columns, row access policies where needed, IAM groups (the agent's service account sees `metrics` and `marts` only), audit logs exported, EU region. Detail in [operations.md](../operations.md).
-**Why:** controls enforced by the warehouse hold even when a model is wrong, and not ingesting content is the simplest strong protection, matching Hops' public privacy promises and the GDPR context.
-**Give up:** some support-lookup convenience and policy-tag setup work. Not built in the prototype.
-**Challenge:** "How do you prove who saw what?" BigQuery audit logs, plus the agent's tool-call log that ties each query to a person.
-**If our assumptions are wrong:**
-- Enterprise customers require full data separation: per-customer row access policies or datasets.
-- Analytics needs content signals: classify in the product and send only the label.
-- Strict per-customer residency: regional datasets.
+Moved to its own record: [0022](0022-bigquery-native-access-controls.md).
 
 ## 0026: Generator shape and scope
 

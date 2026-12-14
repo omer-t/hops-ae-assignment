@@ -39,7 +39,7 @@ Layers: staging (rename, type, deduplicate, drop PII) → intermediate (`int_ide
 - **"You wrote the data and the tests. Of course they pass."** The key comes from the clean world, the models from the noisy tables, and the tests fail when a rule is broken (see Why). What they cannot catch is a business rule both sides got wrong the same way; that is what the written definitions and the parallel run are for.
 - **"Why not dbt_utils?"** It would work. Two `except` queries are simpler than a dependency, and the production tests we would add next (reconciliation, freshness, volume) are built in or one line of SQL.
 - **"Why is `dim_users` so wide?"** It is the one place each per-user rule lives. Metrics become counts, an agent can answer follow-ups from it, and new metrics reuse the same facts.
-- **"What happens on real data with no answer key?"** The generic tests stay; the singular tests are replaced by reconciliations against billing and the app database, plus week-over-week volume checks ([0017](other.md#0017-data-quality-gates-and-few-alerts)).
+- **"What happens on real data with no answer key?"** The generic tests stay; the singular tests are replaced by reconciliations against billing and the app database, plus week-over-week volume checks ([0017](0017-data-quality-gates-and-few-alerts.md)).
 
 ## If our assumptions are wrong
 

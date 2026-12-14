@@ -32,7 +32,7 @@ Collected on 2026-12-14 from public sources (listed at the end). It replaces sev
 | Account grain | Workspace | Team (shared credit balance) is the paying unit | 0020 |
 | Active | Generic "create, edit, share" | Collaboration actions and AI actions, reported apart | [0008](decisions/0008-definition-of-active.md) |
 | App data ingestion | Managed ELT | CDC, with updates and deletes handled explicitly | [0021](decisions/other.md#0021-cdc-for-app-data) |
-| Sensitive data | Generic roles and hashing | BigQuery policy tags, masking, row access policies, audit logs, EU region | [0022](decisions/other.md#0022-bigquery-native-access-controls) |
+| Sensitive data | Generic roles and hashing | BigQuery policy tags, masking, row access policies, audit logs, EU region | [0022](decisions/0022-bigquery-native-access-controls.md) |
 | Agent access | MCP server | MCP server plus an analytics skill for Hops' own agents, and a wrong-answer loop | [0025](decisions/0025-reuse-existing-mcp-server.md) |
 | Scale | 50k MAU assumed | Early: 2,500 teams before launch. A5 stays as an upper planning figure | none |
 

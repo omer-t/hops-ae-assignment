@@ -18,6 +18,20 @@ The brief names three pains: Amplitude is expensive, inflexible, and hard to joi
 | Warehouse-native analytics app (Mitzu, Kubit, Amplitude warehouse-native) | PM-friendly UI, no data copy | Another licence, and still needs the warehouse and models first |
 | **Warehouse + dbt + semantic layer + BI + agent interface** | One copy of all data; any join; governed metrics for humans and agents; fully managed | PMs lose some point-and-click exploration; metric changes go through code review |
 
+### Managed or self-hosted, part by part
+
+| Part | Managed option | Self-hosted option | Our choice | Who runs it |
+|---|---|---|---|---|
+| Collecting app events | RudderStack Cloud (today) | RudderStack open source on our servers | Managed, as today | RudderStack; we own the tracking plan |
+| Warehouse | BigQuery (Hops has it) | ClickHouse or Postgres on our servers | BigQuery | Google; we own datasets and access |
+| Copying the app database (CDC) | Datastream (GCP), Fivetran | Debezium with Kafka | Datastream, or what Hops already uses ([0021](other.md#0021-cdc-for-app-data)) | Google or the vendor; we watch freshness |
+| Transformation and tests | dbt Cloud | dbt Core run by a scheduled GitHub Action | dbt Core in GitHub Actions; dbt Cloud if the team grows ([0014](other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming)) | GitHub runs the job; the analytics engineer owns the code |
+| Dashboards (BI) | Looker Studio, Looker, Metabase Cloud | Metabase or Superset on our servers | Whatever Hops already uses; otherwise Looker Studio to start (free, built for BigQuery) | The vendor; we own the metric tables it reads |
+| Agent access (MCP) | Google's MCP tools for BigQuery | MCP Toolbox as our own small container | Google's tools if they support the controls we need; otherwise one Toolbox container ([0025](0025-reuse-existing-mcp-server.md)) | Google, or the analytics engineer for one stateless container |
+| Scheduling | Cloud Composer (managed Airflow) | Airflow or Dagster on our servers | None: one scheduled job | Not needed |
+
+Self-hosting any part would save licence fees only at a scale Hops does not have, and would need someone on call for servers. With a data team of one or two (A6), that person would be the analytics engineer, taking time from metrics and models. So every part is managed; the only thing we might run is a stateless MCP container.
+
 ## Decision
 
 RudderStack loads events into a managed warehouse next to billing, CRM and app data. dbt models and tests them. Metrics are defined once and read by both a BI tool and an MCP server for agents. A warehouse-native analytics app is an optional add-on after cutover, only if PMs need it.
@@ -40,6 +54,7 @@ RudderStack loads events into a managed warehouse next to billing, CRM and app d
 
 - **"PMs will hate losing Amplitude."** That is why check 7 in plan section 9 is a PM trial before cancelling, and why a warehouse-native app is a named add-on. We would rather add a UI on top of one source of truth than keep a second source of truth.
 - **"Isn't the warehouse more expensive than you think?"** At about 30 GB a month raw, storage is small and compute is driven by our own builds. Check 5 measures one real month before committing.
+- **"Why not self-host to save money?"** At about 30M events a month the warehouse costs about $20 a month ([estimates](../estimates.md)); the expensive line is people. Self-hosting adds servers, upgrades, backups and on-call for a team of one or two. It pays only at billions of events a month, and then we would hire a platform engineer to run it.
 - **"Why not just PostHog?"** It solves the cost but not the join: billing and CRM data would still live elsewhere. If session replay turns out to be needed, PostHog is a good candidate for that one job.
 
 ## If our assumptions are wrong
