@@ -1,0 +1,347 @@
+# Plan: retiring Amplitude without losing product analytics
+
+Status: draft for review. Nothing here is built yet. The brief is in [ASSIGNMENT.md](../ASSIGNMENT.md).
+
+This plan follows the Ponytail principles ([source](https://github.com/DietrichGebert/ponytail)): build the smallest thing that fully answers the brief, reuse what already exists before writing anything new, and never cut validation, security or tests. Every component below has to answer "does this need to exist?" and anything left out is named in [What we deliberately skip](#11-what-we-deliberately-skip).
+
+## 1. What we will hand in
+
+| Brief asks for | Deliverable | Where |
+|---|---|---|
+| Short design overview | README: the problem, the architecture, the decisions, the trade-offs, in about two pages | `README.md` |
+| Assumptions and questions | A list, each with why it matters and what changes if it is wrong | `docs/assumptions.md` |
+| Checks before committing to a design | A pre-commit checklist with pass/fail criteria | section 9, copied into the README |
+| Estimates with method | Volume and cost estimates with the arithmetic shown | `docs/estimates.md` |
+| Alternatives | A comparison table and why we chose ours, what we give up | README + section 5 |
+| Prototype, three metrics end to end | Synthetic data, dbt models, metric definitions, an agent interface, tests | `generator/`, `dbt/`, `agent/` |
+| Ongoing ownership | Data quality, schema change, sensitive data, failure risks and their detection | `docs/operations.md` |
+| Interview prep | Weak points, likely challenges and how the design changes under them | `docs/defense.md` (for us, optional to share) |
+
+One command (`make demo`) runs the whole thing from nothing: generate data, build models, run tests, ask the three questions.
+
+## 2. Assumptions (to state in the hand-in)
+
+We know nothing about Hops' product, so we pick a shape that is common and say so. Each assumption names what would change if it is wrong.
+
+| # | Assumption | If wrong |
+|---|---|---|
+| A1 | B2B SaaS, self-serve signup with a free trial, then a paid plan. Users belong to workspaces (accounts). | B2C changes "account" metrics and billing joins, not the architecture. |
+| A2 | Billing is Stripe-like (customers, subscriptions, invoices), CRM is HubSpot or Salesforce, the app has a Postgres database. | Only the ingestion connector changes. |
+| A3 | RudderStack already sends events to Amplitude and can send to a warehouse destination. | If RudderStack is client-only with no warehouse destination, add one; it is a config change, not a build. |
+| A4 | Amplitude is used for charts, funnels, retention, cohorts and user lookup. Not for Experiment, session replay or Audiences syncs. | If Experiment or Audiences are used, they need their own replacement (section 4). This is the first question to ask. |
+| A5 | Scale: about 50k monthly active users, about 30M events a month (derivation in section 10). | Above roughly 1B events a month, warehouse choice and partitioning matter more; the design still holds. |
+| A6 | No warehouse yet, or a small one. A data team of one or two analytics engineers. | An existing warehouse is reused (ladder rung 2), which makes the case stronger. |
+| A7 | Weeks are ISO weeks, Monday to Sunday, in UTC. | A different time zone is one macro change; we will show where. |
+
+## 3. Questions for Hops
+
+Asked in the hand-in, ordered by how much the answer could change the design.
+
+1. Which Amplitude features are actually used, and by how many people? (Query the Amplitude usage report, or ask.) Experiment, session replay, Audiences and the Amplitude SDK's own autocapture each change scope.
+2. Is there a warehouse today, and which? Reusing it beats picking a new one.
+3. What is "active" for Hops' product, and what is the key action? We will propose definitions, but these are product decisions.
+4. Who asks analytics questions today, how often, and how fresh do answers need to be? Daily freshness is far cheaper than real time.
+5. What sensitive data flows through events today (emails in properties, free text)? Any regulatory needs (GDPR, SOC 2, HIPAA)?
+6. When does the Amplitude contract renew? That sets the migration deadline.
+7. How is identity handled in the app: does `user_id` exist before email verification, can users merge or change email, are there shared devices?
+8. Which agent surface do GTM, product and engineering already use (Claude, Slack, an internal tool)?
+
+## 4. Requirements and scope: what each tool does today
+
+### Capability map
+
+| Capability | Today | Keep / replace / retire | Replacement |
+|---|---|---|---|
+| Event collection SDKs (web, mobile, server) | RudderStack | **Keep** | No change |
+| Routing events to tools | RudderStack | **Keep** | Drop the Amplitude destination at cutover |
+| Tracking plan / event validation | RudderStack Tracking Plans or Amplitude Data (assumed one of them) | **Keep in RudderStack** | RudderStack tracking plans, versioned in git |
+| Event storage | Amplitude (closed) | **Replace** | Warehouse tables written by RudderStack's warehouse destination |
+| Identity stitching (anonymous to user) | Amplitude's merge, RudderStack identify | **Replace** | A dbt identity model we own and can test |
+| Charts, segmentation | Amplitude UI | **Replace** | BI tool on a semantic layer, plus agents |
+| Funnels, retention, cohorts | Amplitude UI | **Replace** | Metric models in dbt, exposed through the semantic layer |
+| User lookup / event stream for support | Amplitude user lookup | **Replace (thin)** | One BI view over the event table, PII-restricted |
+| Joining product data with billing / CRM | Hard (Amplitude imports) | **New** | Same warehouse, plain SQL joins |
+| AI agent self-serve | Not possible on Amplitude data | **New** | MCP server over governed metrics |
+| Experiment, session replay, Audiences | Assumed unused (A4) | **Retire or ask** | If used: experiment analysis in the warehouse; replay via a dedicated tool; Audiences via RudderStack reverse ETL |
+
+### How people and agents get reliable answers
+
+Reliability comes from three rules, not from tooling:
+
+1. **One definition per metric, in code.** WAU, the funnel and retention are defined once in dbt and the semantic layer. The BI tool and the agent both read that definition. Nobody, human or agent, writes their own WAU query.
+2. **Agents query metrics first, raw SQL second.** The agent's primary tool returns a governed metric for given dimensions and dates. A read-only SQL tool exists for questions the metrics do not cover, restricted to modeled tables, and the answer must say it is off the governed path.
+3. **Every answer shows its working.** The agent cites the metric definition, the filters, the date range and the data freshness. A tested set of golden questions (section 7.5) catches regressions.
+
+## 5. Alternatives
+
+### Options considered
+
+| Option | What it is | Pros | Cons | Verdict |
+|---|---|---|---|---|
+| **Keep Amplitude, import operational data into it** | Amplitude's warehouse imports / cohort syncs | No migration, PMs keep the UI | Keeps the cost and the inflexibility named in the brief; joins stay limited; agents can't reach it well | Rejected: does not fix the stated problem |
+| **Switch to another event tool (Mixpanel, PostHog Cloud)** | Replace one closed store with another | Familiar UI, fast to start | Same silo problem; PostHog is better on SQL access but still a second copy of the data | Rejected as the core; PostHog worth noting if session replay is needed |
+| **Self-hosted event analytics (PostHog self-hosted, ClickHouse + custom)** | Run the store ourselves | Cheapest per event at large scale | Someone has to run ClickHouse, upgrades, backups, on-call; for a team of one or two AEs this is the wrong trade | Rejected at this scale (A5, A6) |
+| **Warehouse-native product analytics app (Mitzu, Kubit, Amplitude's warehouse-native mode, etc.)** | Product analytics UI that queries our warehouse | PMs keep a funnel/retention UI with no copy of data | Another licence; still need the warehouse and models first | **Optional add-on** after cutover, only if PMs need click-through funnels the BI tool can't give |
+| **Warehouse + dbt + semantic layer + BI + agent interface** | RudderStack writes to the warehouse; dbt models; metrics defined once; BI and agents read them | Joins with any data; one source of truth; agents get governed metrics; all managed services, nobody runs servers | PMs lose some point-and-click exploration; metric changes go through code review | **Chosen** |
+
+### Warehouse choice (for production, not the prototype)
+
+| | BigQuery | Snowflake | ClickHouse Cloud | MotherDuck |
+|---|---|---|---|---|
+| Ops burden | None | None | Low | None |
+| RudderStack destination | Yes | Yes | Yes | Check |
+| dbt adapter | Mature | Mature | Good | Good (dbt-duckdb) |
+| Fit at 30M events/month | Good, cheap on-demand | Good | Very fast, more modelling care | Good, younger product |
+
+Recommendation: whichever warehouse Hops already has. If none, BigQuery or Snowflake, decided by the cloud Hops runs on. ClickHouse only if sub-second interactive exploration over billions of events becomes a requirement. The prototype runs on DuckDB because it is free, local and speaks the same SQL; the dbt project moves to BigQuery or Snowflake with an adapter change and a few function renames (we will list them).
+
+### What we give up by choosing this
+
+- PMs' drag-and-drop funnel and retention UI, until (if ever) a warehouse-native app is added.
+- Amplitude's out-of-the-box identity merge: we own the logic, which is more work and also more control.
+- Instant metric creation: a new governed metric is a pull request, not a click. Ad hoc exploration stays possible in the BI tool and via the agent's SQL tool.
+- Real-time data: the default is hourly or daily builds. Fine for the stated use cases; ask (question 4).
+
+### Who runs it
+
+All managed services: RudderStack (already paid for), a managed warehouse, dbt Core in CI (or dbt Cloud), a hosted BI tool, the MCP server as one small stateless service. Ownership is one analytics engineer, with about 20 percent of their time on upkeep once migrated (estimate in section 10). No servers to patch, no on-call beyond "the daily build failed", which pages the AE in working hours.
+
+## 6. Target architecture
+
+```
+ Web / mobile / server SDKs
+            |
+       RudderStack  ── tracking plan (git) validates events
+            |
+            |  warehouse destination (raw tables: tracks, identifies, pages, one table per event)
+            v
+ ┌──────────────────────── Warehouse ─────────────────────────┐
+ │  raw.rudderstack.*   raw.billing.*   raw.crm.*   raw.app.*  │  <- Stripe / CRM / app DB via
+ │            \             |              |          /       │     managed ELT (Fivetran or
+ │             v            v              v         v        │     Airbyte), or RudderStack
+ │  staging:   clean, dedupe, rename, cast, mask PII          │     sources if already licensed
+ │  intermediate: identity graph (anonymous_id -> user_id)    │
+ │  marts:     dim_users, dim_accounts, fct_events,           │
+ │             fct_subscriptions, fct_invoices                │
+ │  metrics:   semantic layer: WAU, funnel, retention, MRR    │
+ └────────────────────────────────────────────────────────────┘
+            |                                   |
+       BI tool (humans)                  MCP server (agents)
+                                   list_metrics / query_metric / run_sql (read-only, marts only)
+```
+
+Orchestration: `dbt build` on a schedule in CI (GitHub Actions or dbt Cloud). No Airflow until there is more than one pipeline to orchestrate.
+
+## 7. The prototype
+
+### 7.1 Stack, by the Ponytail ladder
+
+| Need | Choice | Why this rung |
+|---|---|---|
+| Warehouse | DuckDB file | Free, local, real SQL; one file, no server |
+| Transformations, tests, docs | dbt Core + dbt-duckdb | Industry standard, gives tests and lineage for free |
+| Synthetic data | One Python script, standard library + DuckDB | No Faker or pandas unless they save real code |
+| Semantic layer | dbt models as metric tables + a YAML catalog the agent reads | Smallest thing that gives "one definition per metric". MetricFlow or Cube named as the production upgrade, with a `shortcut:` note |
+| Agent access | Small MCP server (Python `mcp` SDK, already installed in this environment) with three tools | MCP is what Claude and other agents speak natively; a CLI fallback is one extra function |
+| Task runner | Makefile | Already on every machine |
+| Tests | dbt tests + pytest for the generator and the MCP tools | Each has logic with branches |
+
+### 7.2 Synthetic data
+
+Shaped exactly like RudderStack's warehouse schema so the dbt staging models would work unchanged on real data:
+
+- `rudderstack.tracks` (`id`, `anonymous_id`, `user_id`, `event`, `event_text`, `timestamp`, `original_timestamp`, `sent_at`, `received_at`, `context_*` columns including `context_campaign_source/medium/name`, `context_library_name`), plus per-event tables like `rudderstack.signed_up` with event properties as columns.
+- `rudderstack.identifies` (`anonymous_id`, `user_id`, `email`, `timestamp`, traits).
+- `rudderstack.pages` (`anonymous_id`, `user_id`, `url`, `referrer`, `context_campaign_*`).
+- `app.users`, `app.workspaces`: the application database, the source of truth for who signed up.
+- `billing.customers`, `billing.subscriptions`, `billing.invoices` (Stripe-shaped: `status`, `amount_paid` in cents, `currency`, `period_start`, `refunded`).
+- `crm.companies`, `crm.contacts` (lead source, lifecycle stage, owner).
+
+Population: about 5,000 visitors over 16 weeks, about 1,500 signups, about 20 percent reach the key action, about 8 percent pay. Small enough to run in seconds, large enough for weekly numbers to be stable. Fixed random seed.
+
+**Messy cases planted on purpose**, each with a test that proves the model handles it:
+
+| Messy case | How it shows up | Handled in |
+|---|---|---|
+| Duplicate delivery | Same `id` twice (SDK retry) | staging dedupe on `id` |
+| Clock skew | Device clock hours off: `original_timestamp` wrong, `sent_at`/`received_at` right | staging: corrected timestamp = `received_at - (sent_at - original_timestamp)`, RudderStack's own rule |
+| Late events | Event arrives days later | incremental model lookback window |
+| Pre-signup anonymous browsing | Pages with only `anonymous_id`, then identify at signup | identity graph |
+| One user, many devices | Several `anonymous_id`s for one `user_id` | identity graph |
+| Shared device | One `anonymous_id` later identifies as two users | identity rule: anonymous events before the first identify go to the first user; flagged |
+| Internal and test users | `@hops-internal` emails, test workspaces | `is_internal` flag, excluded from metrics |
+| Bots | Bursts of page views with no identify | excluded by rule (events/minute threshold), counted separately |
+| Event renamed | `Signed Up` until week 8, then `signup_completed` | an event-alias seed table in dbt |
+| Missing client event | Ad blockers drop 10 percent of `Subscription Started` events | paid comes from billing, not events; the gap is reported |
+| Email casing / whitespace | `Ana@X.com ` vs `ana@x.com` | normalised before joining CRM |
+| Billing edge cases | Trial with $0 invoice, refunded first invoice, upgrade mid-cycle, non-USD | "paid" rule (7.3) and a currency seed |
+
+The generator also writes an **answer key** (`expected/*.csv`): the true WAU per week, true funnel counts and true retention per channel, computed from the generator's own clean truth before noise is added. The tests compare the dbt output to the answer key. This is the strongest check we can give on synthetic data: it proves the models recover the truth through the mess.
+
+### 7.3 The three metrics
+
+#### Metric 1: Weekly active users (WAU)
+
+- **Active user**: a canonical (stitched) user who performs at least one *meaningful* event in the ISO week. Meaningful events are an allowlist in a seed file (for example creating, editing, sharing, inviting). Page views, logins and app opens do not count: they measure visits, not use. We also publish a "broad WAU" (any identified event) so the gap is visible.
+- **Excluded**: internal users, test workspaces, bots, anonymous-only visitors (they have no user to count; reported as weekly visitors instead).
+- **Grain**: one row per week, with breakdowns by plan, signup cohort and acquisition channel.
+- **Checks**: answer-key match; WAU ≤ total users created to date; week-over-week change outside ±30 percent raises a warning; reconciliation against Amplitude's WAU during the parallel run (expected small differences, each explained by a named rule, for example bot exclusion).
+
+#### Metric 2: Funnel, signup → first key action → paid
+
+- **Signup**: the user's row in `app.users` (source of truth), not the client `Signed Up` event, which ad blockers can drop. The event count is compared to the table as a tracking health check.
+- **First key action**: the first allowlisted key event (for example "first project created") within 14 days of signup.
+- **Paid**: the first invoice with `status = paid`, `amount_paid > 0` and not fully refunded within 14 days, on the user's workspace, within 30 days of signup. Comes from billing, not events.
+- **Order**: strict. A user who pays before the key action counts at "paid" but is flagged as out of order and reported separately.
+- **Cohort**: signup week. Recent cohorts that have not had a full 30 days are marked incomplete, not shown as low conversion.
+- **Checks**: answer-key match; counts never increase down the funnel; paid count reconciles exactly to billing for the same users; incomplete cohorts flagged.
+
+#### Metric 3 (our choice): Week-4 retention and revenue by acquisition channel
+
+Why this one: it needs everything Amplitude struggles with in one query: anonymous pre-signup touch attribution (identity stitching), product activity (events), revenue (billing) and lead source (CRM). It answers a real GTM question: "which channels bring users who stay and pay?"
+
+- **Channel**: first-touch UTM source/medium from the user's earliest stitched anonymous page view, mapped to channel groups by a seed table (paid search, organic, referral, partner, direct). Fallback to the CRM lead source, then "unknown". We show how many users fall to each fallback.
+- **Retained in week 4**: active (WAU definition) in days 22 to 28 after signup.
+- **Revenue**: MRR at day 30 from billing, normalised to USD and monthly.
+- **Output**: per signup cohort and channel: signups, week-4 retained share, paid share, MRR per signup.
+- **Checks**: answer-key match; channel shares sum to 100 percent; small cells (fewer than 20 users) flagged so the agent does not over-read them.
+
+### 7.4 dbt project layout
+
+```
+dbt/
+  models/
+    staging/        stg_rudderstack__tracks, __identifies, __pages, stg_app__users,
+                    stg_billing__invoices, __subscriptions, stg_crm__companies, ...
+    intermediate/   int_identity_graph, int_events_stitched, int_first_touch
+    marts/          dim_users, dim_accounts, fct_events, fct_invoices, fct_subscriptions
+    metrics/        metric_wau, metric_signup_funnel, metric_retention_by_channel
+  seeds/            meaningful_events.csv, event_aliases.csv, channel_mapping.csv, fx_rates.csv
+  tests/            answer-key comparisons, funnel monotonicity, reconciliation
+  metrics.yml       catalog: name, definition, grain, dimensions, owner, caveats
+```
+
+Each model gets `unique` / `not_null` / `relationships` / `accepted_values` tests where they apply, and a description, because the descriptions are what the agent reads.
+
+### 7.5 Agent access
+
+An MCP server with three tools:
+
+| Tool | Does | Guardrails |
+|---|---|---|
+| `list_metrics()` | Returns the catalog: each metric's definition, grain, dimensions, caveats, freshness | none needed |
+| `query_metric(name, start, end, group_by?)` | Reads the metric table with validated filters | Only known metric names and dimensions; parameterised queries |
+| `run_sql(query)` | Read-only SQL for questions the metrics do not cover | Read-only connection; only `marts` and `metrics` schemas; no PII columns; row limit; timeout; result marked "ungoverned" |
+
+The demo asks the three brief questions in plain English and shows the agent's tool calls and its answer, with definitions and caveats cited.
+
+**Golden questions**: about ten questions with known answers from the answer key (for example "What was WAU in week 10?", "Which channel had the best week-4 retention for March cohorts?", "How many users paid without doing the key action first?"). A test runs the tools for each and checks the numbers. A full LLM-in-the-loop eval is named as the next step, not built.
+
+### 7.6 Repository layout
+
+```
+ASSIGNMENT.md      the brief, unchanged
+README.md          design overview and how to run
+Makefile           make demo / make test
+generator/         generate.py, test_generate.py
+dbt/               the dbt project
+agent/             mcp_server.py, test_tools.py, demo transcript
+docs/              plan.md, assumptions.md, estimates.md, operations.md, defense.md
+```
+
+## 8. Ongoing ownership
+
+### Data quality and monitoring
+
+- dbt tests on every build; a failed test blocks downstream models from publishing (`dbt build` fails fast).
+- Source freshness checks on every raw source (warn at 6 hours, error at 24, tuned later).
+- Volume checks: daily event count per event name against a trailing 4-week same-weekday median; ±40 percent alerts. Catches a broken SDK release or a dropped destination.
+- Reconciliations as tests: signup events vs `app.users`, paid users vs billing, CRM accounts vs workspaces.
+- Alerts go to one Slack channel with an owner. Prototype: shown as tests and a documented alert rule, not wired to Slack.
+
+### Schema and event changes
+
+- The tracking plan lives in git and RudderStack enforces it; a new or changed event is a pull request reviewed by the AE.
+- Renames go through the `event_aliases` seed so history stays continuous (demonstrated with the planted rename).
+- dbt model contracts on marts: a breaking column change fails CI instead of silently breaking dashboards and agents.
+- Unknown events land in raw but do not reach metrics until added to the allowlist; a daily report lists new event names.
+
+### Sensitive data
+
+- PII (email, name, IP) is read only in staging, hashed or dropped before marts, except in one restricted `dim_users_pii` model.
+- Roles: AE (all), analysts (marts), agent service account (marts and metrics, no PII model). Column masking in production warehouses that support it.
+- A scan test fails the build if an email-shaped string appears in event properties in marts.
+- Deletion requests: delete by `user_id` across raw tables via a documented procedure, plus RudderStack's suppression; the identity graph makes sure all of a user's anonymous ids are covered.
+- Agent audit log: every tool call and query is logged with the asking user.
+
+### Main failure risks and how we detect them
+
+| Risk | Effect | Detection |
+|---|---|---|
+| SDK release stops sending an event | Metric silently drops | Volume check per event name |
+| RudderStack warehouse sync stalls | Stale numbers | Source freshness |
+| Identity bug double-counts users | WAU inflated | Users-per-person ratio check; answer-key-style fixture tests on identity logic |
+| Event renamed without alias | Funnel step goes to zero | Volume check + new-event-name report |
+| Billing schema change | Paid counts wrong | Billing reconciliation test |
+| Agent answers with ad hoc SQL that is wrong | Bad decisions | Governed tools first; "ungoverned" label; golden question tests; audit log review |
+| PII leaks into a property | Compliance risk | PII scan test; agent role has no PII access |
+| Metric definition drifts between BI and agent | Two answers to one question | Both read the same metric models; no metric logic in BI |
+
+## 9. Checks before committing to the design
+
+Run these against real data before signing up for anything or cancelling Amplitude:
+
+1. **Usage audit**: list the Amplitude charts and features actually used in the last 90 days. Pass: every used capability has a home in section 4.
+2. **Raw data audit**: turn on the RudderStack warehouse destination for two weeks. Pass: event volume within 2 percent of what Amplitude received, schema as expected.
+3. **Identity check**: compare our stitched user count with Amplitude's for the same period. Pass: within a few percent, and every gap explained by a rule.
+4. **Parallel run**: four weeks of WAU, funnel and retention from both systems side by side. Pass: within 2 to 5 percent, differences explained.
+5. **Cost check**: one month of real warehouse spend for loading and building, extrapolated. Pass: total below the Amplitude cost by a margin worth the migration work.
+6. **Agent check**: the golden questions answered correctly by an agent, plus five real questions from GTM, product and engineering staff. Pass: they trust the answers.
+7. **PM check**: the two or three PMs who use Amplitude most try the BI tool for a week. Pass: they can do their routine work, or we know which warehouse-native app to add.
+
+## 10. Estimates (method shown, real numbers to be verified)
+
+- **Events**: 50k MAU × about 15 active days a month × about 40 events a day ≈ 30M events a month. At about 1 KB per event in raw form, about 30 GB a month, about 360 GB a year. Small for any modern warehouse.
+- **Warehouse cost**: storage at this size is a small line item; compute is driven by dbt builds and queries, so incremental models on the large event tables keep it down. We will look up current list prices for the chosen warehouse when writing `docs/estimates.md` and show the multiplication; until then this is an order-of-magnitude statement, not a number.
+- **Amplitude cost**: depends on plan and MTU / event volume; we will state the public pricing we can find and mark the gap to Hops' actual contract as a question.
+- **People**: build and migration about 6 to 8 weeks for one AE (2 weeks raw + staging, 2 weeks identity + marts, 1 to 2 weeks metrics + agent, 2 weeks parallel run). Steady state about one day a week for upkeep, tracking plan reviews and new metrics.
+
+Each estimate states its inputs so the interviewers can change one and see the effect.
+
+## 11. What we deliberately skip
+
+Named so the omission is a choice, not a gap. Each can be added if a requirement calls for it.
+
+- Streaming / real-time pipelines (Kafka, real-time dashboards): no stated need for sub-hour freshness.
+- Airflow or Dagster: one dbt project on a schedule needs no orchestrator.
+- A custom UI: the BI tool and the agent cover it.
+- MetricFlow / Cube in the prototype: dbt metric models plus a catalog do the job at this size. Marked in code as `shortcut: metrics are fixed-grain tables, move to MetricFlow or Cube when ad hoc slicing of governed metrics is needed`.
+- Reverse ETL, experimentation analysis, session replay: assumed unused (A4).
+- LLM-in-the-loop evals: golden-question tests of the tools only.
+- Docker: `pip install -r requirements.txt` and `make demo` are enough for a local prototype.
+
+## 12. Build order
+
+Small pull requests, each one green on its own:
+
+1. This plan (review and agree).
+2. Generator + answer key + its tests.
+3. dbt staging + identity graph + tests for each messy case.
+4. Marts + the three metric models + answer-key tests.
+5. MCP server + golden-question tests + demo transcript.
+6. Docs: README design overview, assumptions, estimates (with prices looked up), operations, defense notes.
+7. Final pass: `make demo` from a clean checkout, read everything as an interviewer would.
+
+## 13. Decisions to confirm
+
+These are proposals; changing any of them changes the plan above.
+
+- Third metric: week-4 retention and revenue by acquisition channel.
+- Production warehouse: "whatever Hops has, else BigQuery or Snowflake", not a single pick.
+- Semantic layer in the prototype: dbt metric models + catalog, not MetricFlow.
+- Agent interface: MCP server with three tools.
+- "Active" means meaningful actions, not logins or page views.
+
+---
+
+Not checked yet: current list prices for Amplitude and the warehouses, and whether dbt-duckdb and MetricFlow versions install cleanly here. Main risk: the whole design rests on assumption A4 (Experiment, replay and Audiences unused); if they are used, scope grows.
