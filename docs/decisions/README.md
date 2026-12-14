@@ -1,6 +1,6 @@
 # Decision log
 
-Every non-trivial decision in this project gets a short record here, so we can explain and defend it in the interview. Each one states the context, the options, the decision, why, what we give up, the challenges we expect and what would change our mind.
+Every non-trivial decision in this project gets a short record here, so we can explain and defend it in the interview. Each one states the context, the options, the decision, why, what we give up, the challenges we expect, and an **"If our assumptions are wrong"** table with the best choice under other assumptions. The most important of those are summarised in [plan section 14](../plan.md#14-if-our-assumptions-are-wrong).
 
 New decisions copy [0000-template.md](0000-template.md) and take the next number. A changed decision gets a new record that supersedes the old one, so the reasoning trail stays visible.
 
@@ -20,5 +20,6 @@ New decisions copy [0000-template.md](0000-template.md) and take the next number
 | [0012](0012-agent-access-mcp.md) | Agents access data through a small MCP server, governed metrics first | Proposed |
 | [0013](0013-pii-and-access.md) | PII stays in staging and one restricted model; role-based access | Proposed |
 | [0014](0014-batch-orchestration-no-streaming.md) | Scheduled dbt builds in CI; no orchestrator, no streaming | Proposed |
+| [0015](0015-show-alternatives-under-other-assumptions.md) | Every decision shows the best choice under other assumptions | Accepted |
 
 "Proposed" means it is in the plan and not yet confirmed by the person; it becomes "Accepted" once confirmed or once the prototype is built on it.

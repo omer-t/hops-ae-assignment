@@ -346,6 +346,30 @@ These are proposals; changing any of them changes the plan above.
 
 The full list is in the [decision log](decisions/README.md).
 
+## 14. If our assumptions are wrong
+
+> **The decisions above are our best choice under the assumptions in section 2. This table shows what we would choose instead if an assumption turns out wrong.** Each row links to the decision record, which has the full table and reasoning. The pre-commitment checks in section 9 and the questions in section 3 are how we would find out.
+
+| If instead... | Decision affected | Best choice then |
+|---|---|---|
+| Amplitude Experiment or Audiences are heavily used (A4) | [0002](decisions/0002-retire-amplitude-warehouse-centric.md) | Keep the warehouse plan for analytics; keep Experiment, or move to a warehouse-native experimentation tool, as a separate migration |
+| Nobody can own dbt and a warehouse (A6) | [0002](decisions/0002-retire-amplitude-warehouse-centric.md) | PostHog Cloud with its warehouse sync for billing and CRM |
+| PMs depend daily on point-and-click funnels | [0002](decisions/0002-retire-amplitude-warehouse-centric.md) | Add a warehouse-native analytics app from day one |
+| Billions of events a month with sub-second exploration (A5) | [0002](decisions/0002-retire-amplitude-warehouse-centric.md), [0004](decisions/0004-warehouse-choice.md) | BigQuery or Snowflake for joins, plus ClickHouse for event exploration |
+| Hops already has a warehouse (A6) | [0004](decisions/0004-warehouse-choice.md) | Use it |
+| No warehouse; Google Cloud / AWS or Azure | [0004](decisions/0004-warehouse-choice.md) | BigQuery / Snowflake |
+| A real-time product need (question 4) | [0003](decisions/0003-keep-rudderstack.md), [0014](decisions/0014-batch-orchestration-no-streaming.md) | A stream for that one use case, batch for the rest |
+| Hops already relies on RudderStack Profiles | [0003](decisions/0003-keep-rudderstack.md), [0007](decisions/0007-identity-stitching.md) | Use Profiles, validated against our identity rules |
+| The app supports account merges (question 7) | [0007](decisions/0007-identity-stitching.md) | Add a merge table from the app before stitching |
+| Many shared devices (B2C) | [0007](decisions/0007-identity-stitching.md) | Don't backfill anonymous events to users |
+| Hops already has a definition of active (question 3) | [0008](decisions/0008-definition-of-active.md) | Use theirs |
+| Sales-led deals | [0009](decisions/0009-funnel-sources-of-truth.md), [0010](decisions/0010-third-metric-retention-by-channel.md) | Paid from CRM closed-won; channel from CRM lead source |
+| More than about ten metrics, or many ad hoc slices | [0006](decisions/0006-semantic-layer-metric-models.md), [0012](decisions/0012-agent-access-mcp.md) | MetricFlow behind the MCP server |
+| Hops standardises on an agent platform with its own connector | [0012](decisions/0012-agent-access-mcp.md) | Expose the same metrics there |
+| Regulated data (question 5) | [0013](decisions/0013-pii-and-access.md) | Column encryption, region-pinned storage, stricter audit |
+
+The final README will carry this table, highlighted the same way.
+
 ---
 
 Not checked yet: current list prices for Amplitude and the warehouses, and whether dbt-duckdb and MetricFlow versions install cleanly here. Main risk: the whole design rests on assumption A4 (Experiment, replay and Audiences unused); if they are used, scope grows.

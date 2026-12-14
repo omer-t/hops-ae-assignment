@@ -32,6 +32,10 @@ Real-time dashboards and alerts on product events.
 
 - **"What if a PM wants today's launch numbers live?"** Hourly builds give same-day numbers. For live launch monitoring, RudderStack can also send events to a lightweight real-time tool for that one need.
 
-## What would change our mind
+## If our assumptions are wrong
 
-A product feature that depends on analytics data in near real time.
+| Alternative assumption | Best choice then | Why |
+|---|---|---|
+| A real-time need (in-app limits, live launch monitoring) (question 4) | RudderStack to a stream for that one use case; batch for the rest | Stream only where needed |
+| Several pipelines with dependencies (ML features, reverse ETL) | Dagster or Airflow | Orchestration earns its keep |
+| Hops already pays for dbt Cloud | dbt Cloud jobs | Reuse |

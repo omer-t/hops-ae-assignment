@@ -35,6 +35,10 @@ Arbitrary slicing of governed metrics. An agent asking for WAU by a dimension we
 - **"This isn't a real semantic layer."** It's the smallest one: a single place where each metric is defined and documented. MetricFlow is the named next step, with the trigger "people need slices we didn't pre-build".
 - **"Won't metric tables multiply?"** Yes, past a handful of metrics and dimensions. That is the trigger to move to MetricFlow.
 
-## What would change our mind
+## If our assumptions are wrong
 
-More than about ten governed metrics, or frequent requests for new breakdowns.
+| Alternative assumption | Best choice then | Why |
+|---|---|---|
+| More than about ten governed metrics, or frequent requests for new breakdowns | dbt Semantic Layer (MetricFlow) | Generates any slice from one definition |
+| Metrics must be served to an application or many tools with caching | Cube | Strong API and caching layer |
+| Hops' BI tool has its own semantic layer that teams already use (for example Looker) | Define metrics there and expose them to agents through it | One definition, already where people work |

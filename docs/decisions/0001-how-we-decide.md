@@ -34,6 +34,9 @@ A design that looks less like an enterprise reference architecture. Interviewers
 - **"Isn't this too simple for production?"** Each skipped item has a trigger for adding it (plan section 11). The design grows by adding pieces at their trigger, not by rebuilding.
 - **"Did you skip tests to keep it small?"** No. Tests and validation are the one thing the rule never cuts; the answer-key tests (decision 0011) are the strongest part of the prototype.
 
-## What would change our mind
+## If our assumptions are wrong
 
-Hops telling us about requirements the skip list rules out (real-time needs, very large scale, heavy experimentation). Then the relevant skipped item comes back with its own decision doc.
+| Alternative assumption | Best choice then | Why |
+|---|---|---|
+| The interviewers want to see breadth across a mature platform, not a defended minimum | Same small core, plus a short "how it grows" section that sketches each skipped piece and its trigger | Breadth is shown on paper without building things we can't justify |
+| Hops is a large company with a platform team already running Airflow, Kafka and a catalog | Reuse those tools (ladder rung 2) instead of the minimal ones | Reusing existing infrastructure beats adding even a small new piece |

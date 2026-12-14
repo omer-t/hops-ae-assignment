@@ -36,6 +36,10 @@ Turn on the RudderStack warehouse destination. Keep its tracking plans as the ev
 - **"Why not use Profiles?"** It may be fine, but we can't test it against an answer key or explain every rule. If Hops already pays for it, comparing our identity graph with Profiles is a good validation check.
 - **"What if the warehouse sync is delayed?"** Source freshness checks alert on it (plan section 8).
 
-## What would change our mind
+## If our assumptions are wrong
 
-A real-time product requirement (for example in-app usage limits from analytics data), or Hops already relying on Profiles across other tools.
+| Alternative assumption | Best choice then | Why |
+|---|---|---|
+| A real-time product need, such as usage limits driven by analytics (question 4) | RudderStack to a stream (Kafka or Kinesis) plus the warehouse destination | Only a stream delivers sub-minute data |
+| Hops already pays for RudderStack Profiles and uses it across tools | Use Profiles for identity, and test it against our dbt identity rules during the parallel run | Reuse beats rebuilding, if we can validate it |
+| RudderStack is used client-side only, with no warehouse destination on the plan (A3) | Upgrade the plan or add the destination; if impossible, load via RudderStack's S3 destination and load from there | Still a config change, not a build |

@@ -3,6 +3,7 @@
 This repository is a take-home assignment for an Analytics Engineer interview. The brief is in `ASSIGNMENT.md`; the plan is in `docs/plan.md`.
 
 1. **Optimise for the interview.** Everything here should help the candidate demonstrate, explain and defend the decisions. Prefer what can be explained in a sentence over what is clever.
-2. **Record every non-trivial decision** in `docs/decisions/`, copying `0000-template.md` with the next number, and add it to the index in `docs/decisions/README.md`. A changed decision gets a new record that supersedes the old one. Include the options, what we give up, likely interview challenges with answers, and what would change our mind.
+2. **Record every non-trivial decision** in `docs/decisions/`, copying `0000-template.md` with the next number, and add it to the index in `docs/decisions/README.md`. A changed decision gets a new record that supersedes the old one. Include the options, what we give up, likely interview challenges with answers, and an "If our assumptions are wrong" table: the best choice under each alternative assumption that would change it (decision 0015).
 3. **Ponytail principles** (decision 0001): build the smallest thing that fully solves the task, reuse before building, never cut validation, PII protection or tests, and name what is skipped.
-4. Keep `ASSIGNMENT.md` unchanged. `README.md` describes the solution.
+4. **Highlight assumption-dependent choices in the final documents.** The plan (section 14) and the README carry a highlighted summary of which decisions would change under which assumptions. Update it whenever a decision record changes.
+5. Keep `ASSIGNMENT.md` unchanged. `README.md` describes the solution.

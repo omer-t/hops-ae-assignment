@@ -42,6 +42,11 @@ Account merges (one person with two `user_id`s) are not handled. They would need
 - **"How do you know it's right?"** The generator plants multi-device, shared-device and pre-signup cases, and tests compare the stitched results with the answer key. In production, compare our user counts with Amplitude's during the parallel run (check 3).
 - **"What about users who clear cookies?"** They get a new `anonymous_id`, which joins the same user at their next identify. Anonymous visits before that identify are attributed if the identify happens on that device.
 
-## What would change our mind
+## If our assumptions are wrong
 
-The app supporting account merges or email changes that reuse `user_id`s (question 7), which would add a merge table.
+| Alternative assumption | Best choice then | Why |
+|---|---|---|
+| The app lets users merge accounts or reuse a user_id after an email change (question 7) | Add a merge table from the app and apply it before stitching | The app knows merges; we can't infer them safely |
+| Hops already relies on RudderStack Profiles | Use Profiles and compare it with our rules in the parallel run | Reuse, with a check |
+| Many shared devices (B2C, kiosks, families) | Stitch only after identify, never backfill anonymous events | Backfilling would misattribute too often |
+| Mostly logged-in usage with little anonymous traffic | Skip stitching for metrics, keep it only for attribution | Less logic for almost the same numbers |

@@ -35,6 +35,9 @@ Real-data surprises we didn't think of. The answer key only proves we handle the
 - **"You wrote both the data and the models, so of course they agree."** The answer key is computed from the clean truth before noise is added, and the models only see the noisy data. Still, it can't catch problems we didn't imagine, which is why the parallel run exists.
 - **"What messy case did you leave out?"** We should name a few (for example account merges, timezone-shifted cohorts) rather than claim completeness.
 
-## What would change our mind
+## If our assumptions are wrong
 
-Access to a sample of Hops' real RudderStack data, which would replace guesses about what is messy.
+| Alternative assumption | Best choice then | Why |
+|---|---|---|
+| A real data sample from Hops is available | Validate on the real sample, keep the generator for tests of edge cases | Real data has surprises we can't plant |
+| Interviewers care more about speed than rigour | Same generator, fewer planted cases (duplicates, identity, rename) | The answer-key method is the point, not the count |

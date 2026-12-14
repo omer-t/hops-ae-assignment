@@ -29,6 +29,8 @@ The honest cost of this choice.
 
 - **"Challenge as an interviewer would put it?"** Answer.
 
-## What would change our mind
+## If our assumptions are wrong
 
-The new information that would make us revisit this, and what we would switch to.
+| Alternative assumption | Best choice then | Why |
+|---|---|---|
+| The assumption this decision leans on most, stated the other way (with its id, e.g. A5) | What we would choose instead | One line |

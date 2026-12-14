@@ -35,6 +35,10 @@ Convenience: support lookups by email go through the restricted model.
 - **"A product engineer adds `email` as an event property tomorrow."** The tracking plan review should catch it; if not, the PII scan test fails the build before it reaches marts.
 - **"GDPR deletion?"** Delete by `user_id` across raw tables, and by all mapped `anonymous_id`s via the identity graph; RudderStack suppression stops new data.
 
-## What would change our mind
+## If our assumptions are wrong
 
-Regulatory requirements (HIPAA, data residency) from question 5, which could require column-level encryption or region-specific storage.
+| Alternative assumption | Best choice then | Why |
+|---|---|---|
+| Regulated data (HIPAA, data residency) (question 5) | Column-level encryption, region-pinned storage, stricter audit | Compliance requires it |
+| No PII in events at all, verified by audit | Drop the PII scan test frequency, keep the role split | Less risk, same structure |
+| Support needs frequent user lookups by email | A support role with access to the PII model, logged | Convenience with an audit trail |
