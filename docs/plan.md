@@ -75,16 +75,9 @@ Reliability comes from three rules, not from tooling:
 | **Warehouse-native product analytics app (Mitzu, Kubit, Amplitude's warehouse-native mode, etc.)** | Product analytics UI that queries our warehouse | PMs keep a funnel/retention UI with no copy of data | Another licence; still need the warehouse and models first | **Optional add-on** after cutover, only if PMs need click-through funnels the BI tool can't give |
 | **Warehouse + dbt + semantic layer + BI + agent interface** | RudderStack writes to the warehouse; dbt models; metrics defined once; BI and agents read them | Joins with any data; one source of truth; agents get governed metrics; all managed services, nobody runs servers | PMs lose some point-and-click exploration; metric changes go through code review | **Chosen** |
 
-### Warehouse choice (for production, not the prototype)
+### Warehouse
 
-| | BigQuery | Snowflake | ClickHouse Cloud | MotherDuck |
-|---|---|---|---|---|
-| Ops burden | None | None | Low | None |
-| RudderStack destination | Yes | Yes | Yes | Check |
-| dbt adapter | Mature | Mature | Good | Good (dbt-duckdb) |
-| Fit at 30M events/month | Good, cheap on-demand | Good | Very fast, more modelling care | Good, younger product |
-
-Hops already runs BigQuery on GCP ([context](context.md)), so that is the choice; the table shows it would also have been a sound pick from scratch. ClickHouse only if sub-second interactive exploration over billions of events becomes a requirement. The prototype runs on DuckDB because it is free, local and speaks the same SQL; the dbt project moves to BigQuery or Snowflake with an adapter change and a few function renames (we will list them).
+Hops already runs BigQuery on GCP ([context](context.md)), so that is the warehouse. ClickHouse only if sub-second interactive exploration over billions of events becomes a requirement. The prototype runs on DuckDB because it is free and local; the dbt project moves to BigQuery with an adapter change and a few function renames (mostly dates and aggregates).
 
 ### What we give up by choosing this
 
@@ -181,4 +174,4 @@ The [README](../README.md) carries this table, highlighted the same way.
 
 ---
 
-Prices for Amplitude, BigQuery, Snowflake and RudderStack are now in [estimates.md](estimates.md); ELT and BI tool prices are still unpriced. dbt-core 1.12 with dbt-duckdb 1.11 installs and builds cleanly; MetricFlow is not used (0006). Main risk: the whole design rests on assumption A4 (Experiment, replay and Audiences unused); if they are used, scope grows.
+Prices for Amplitude, BigQuery and RudderStack are now in [estimates.md](estimates.md); ELT and BI tool prices are still unpriced. dbt-core 1.12 with dbt-duckdb 1.11 installs and builds cleanly; MetricFlow is not used (0006). Main risk: the whole design rests on assumption A4 (Experiment, replay and Audiences unused); if they are used, scope grows.

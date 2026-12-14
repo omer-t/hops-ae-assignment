@@ -5,6 +5,11 @@
 -- (the free grant or a top-up) covers a range [start, end) of that queue in purchase order;
 -- every consumption takes the next range in time order. The credits a consumption used from a
 -- lot are the overlap of the two ranges, valued at that lot's price per credit.
+--
+-- Worked example: a team gets 5,000 free credits (queue range 0 to 5,000, $0 each), then tops up
+-- 20,000 credits for $20 (range 5,000 to 25,000, $0.001 each). A first use of 4,000 credits takes
+-- range 0 to 4,000: all free, $0. A second use of 3,000 takes 4,000 to 7,000: 1,000 free credits
+-- and 2,000 paid ones, so $2 of usage revenue.
 -- Refund entries do not take credits out of the queue: a refunded top-up stays in it at $0 per
 -- credit, as in the answer key (the generator lets a team keep using refunded credits).
 with lots as (

@@ -12,7 +12,7 @@ Every number below shows its inputs and arithmetic, so an interviewer can change
 | Bytes per event, raw in the warehouse | 1 KB | Assumed; RudderStack rows carry many `context_*` columns |
 
 - Events per month = 50,000 × 15 × 40 = **30,000,000**.
-- Raw size per month = 30M × 1 KB = **30 GB**; after 12 months = **360 GB**. BigQuery bills logical (uncompressed) bytes, so 1 KB is the right unit there. Snowflake compresses, so its stored size is likely smaller; we use the same figure and so over-state it.
+- Raw size per month = 30M × 1 KB = **30 GB**; after 12 months = **360 GB**. BigQuery bills logical (uncompressed) bytes, so 1 KB is the right unit there.
 - Daily load = 30M / 30 = **1M events a day**, about 1 GB.
 
 Sanity check against the brief: this is the same order as the Amplitude Plus calculator's "10M to 70M events" band, so a Plus or Growth plan is the likely comparison.
@@ -41,18 +41,9 @@ Prices (US multi-region): on-demand **$6.25 per TiB scanned, first 1 TiB a month
 
 Total: **about $20 a month expected, under $100 in a bad case**. Even a 10× error stays small next to Amplitude. Guardrail: a per-project query-bytes cap, so a bad agent query cannot produce a surprise bill (see operations doc).
 
-### 3.2 Warehouse: Snowflake (alternative)
+### 3.2 Other warehouses
 
-Prices (AWS US): **$2.00 per credit on Standard, $3.00 Enterprise**; storage **$23 per TB a month**. An X-Small warehouse uses 1 credit an hour (Snowflake documentation).
-
-| Line | Arithmetic | Per month (Standard / Enterprise) |
-|---|---|---|
-| Storage | 0.36 TB × $23 (upper bound; compression helps) | $8 |
-| dbt builds | 30 runs × 20 min = 10 hours = 10 credits | $20 / $30 |
-| BI and agent queries | Assume 2 hours a day awake on X-Small = 60 credits | $120 / $180 |
-| Total | | **~$150 / ~$220** |
-
-Snowflake costs more here because you pay for warehouse time, not bytes scanned, and BI keeps the warehouse awake. It is still a small number. Hops already runs BigQuery ([context](context.md)), so Snowflake is shown only for comparison.
+Not priced: Hops already runs BigQuery ([context](context.md)).
 
 ### 3.3 Other lines (not all priced)
 
@@ -109,7 +100,6 @@ At 30M events a month and Plus list price, **cost is roughly break-even and not 
 
 - Amplitude pricing: <https://amplitude.com/pricing.md>
 - BigQuery pricing: <https://cloud.google.com/bigquery/pricing>
-- Snowflake pricing guide: <https://snowflake.com/pricing/pricing-guide>
 - RudderStack pricing: <https://www.rudderstack.com/pricing/index.md>
 
 The pages were read through a cached fetch (retrieval times on the pages' own copies range from 2026-10-27 to 2026-12-14), so check the live pages before quoting a figure in the interview.

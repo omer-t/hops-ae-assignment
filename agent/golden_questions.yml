@@ -18,7 +18,7 @@
   answer: >
     Of 503 users who signed up from 5 January to 22 March 2026 (the cohorts that have had their full 30 days), 105 (20.9%)
     ran an agent or skill within 14 days and 34 (6.8%) were on a team that paid within 30 days.
-    3 of those 34 paid before their first AI action.
+    3 of those 34 paid without an AI action in their first 14 days.
   sql: |
     select sum(signups) as signups,
            sum(key_action_users) as key_action_users,
@@ -47,7 +47,8 @@
   answer: >
     Partner: 25.4% of its signups were still active in their fourth week, against 17.7% for direct, 13.5% for
     organic search and 10.0% for paid search (complete cohorts, signups 5 January to 22 March 2026). Each channel has
-    100 or more signups in total, but single weeks are small cells, so compare channels over the whole period.
+    100 or more signups in total, but single weeks are small cells, so compare channels over the whole period. (Synthetic data: the generator gives partner signups the highest
+    chance of becoming AI users, so this ranking is planted, and the test shows the pipeline recovers it.)
   sql: |
     select channel,
            sum(signups) as signups,
