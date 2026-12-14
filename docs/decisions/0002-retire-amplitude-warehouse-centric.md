@@ -36,6 +36,8 @@ Self-hosting any part would save licence fees only at a scale Hops does not have
 
 RudderStack loads events into a managed warehouse next to billing, CRM and app data. dbt models and tests them. Metrics are defined once and read by both a BI tool and an MCP server for agents. A warehouse-native analytics app is an optional add-on after cutover, only if PMs need it.
 
+> **What PMs use instead of Amplitude.** Dashboards on the same tested metric tables, and AI assistants for quick questions. Before Amplitude is cancelled, the PMs who use it most try this for a week (plan section 9, check 7). If they still need drag-and-drop funnels, we add a **warehouse-native analytics app** (Mitzu, Kubit or Amplitude's warehouse mode): Amplitude-style charts drawn directly on BigQuery, with no second copy of the data. This is a named add-on, not an afterthought.
+
 ## Why
 
 - It is the only option that removes the join problem at the root: everything is in one place, joined with SQL.
@@ -64,5 +66,5 @@ RudderStack loads events into a managed warehouse next to billing, CRM and app d
 | Amplitude Experiment or Audiences are heavily used (A4) | Warehouse stack for analytics, but keep Amplitude Experiment (or move to a warehouse-native experimentation tool such as Eppo or Statsig) until a separate migration | Experimentation is a second product; replacing it at the same time doubles the risk |
 | No one can own dbt and the warehouse (A6) | PostHog Cloud as the single product analytics tool, with its data warehouse sync for billing and CRM | Managed end to end; the join problem is reduced, not solved, but nothing needs an owner |
 | Very large scale: billions of events a month with sub-second exploration needs (A5) | Warehouse for joins and governed metrics, ClickHouse (or PostHog self-hosted on it) for interactive event exploration | Scan-heavy exploration at that volume is ClickHouse's strength |
-| PMs' daily work depends on point-and-click funnels | Chosen stack plus a warehouse-native analytics app (Mitzu, Kubit or Amplitude warehouse-native) from day one | Keeps the UI without a second copy of the data |
+| **PMs' daily work depends on point-and-click funnels** | Chosen stack plus a warehouse-native analytics app (Mitzu, Kubit or Amplitude warehouse-native) from day one | Keeps the UI without a second copy of the data |
 | Cost is the only problem and joins don't matter | Renegotiate Amplitude or move to Mixpanel / PostHog | Cheapest migration if the join problem isn't real |
