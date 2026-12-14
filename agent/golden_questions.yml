@@ -1,0 +1,87 @@
+# Golden questions: what an agent should answer, the SQL that answers it from data/agent.duckdb,
+# and the expected result, copied from the generator's answer key (expected/). make demo runs each
+# query against the agent's database and fails if any result differs (decision 0025).
+# A reported wrong agent answer becomes a new entry here once its root cause is fixed.
+
+- id: wau_last_week
+  question: How many weekly active users did we have last week?
+  answer: >
+    118 users were active in the week of 20 April 2026 (Monday to Sunday, UTC), meaning they sent a message,
+    edited a doc, ran an agent or skill, or invited a teammate. Counting logins and app opens too gives 137.
+  sql: select week_start, wau, broad_wau from metrics.metric_wau where week_start = '2026-04-20'
+  expected: [{week_start: 2026-04-20, wau: 118, broad_wau: 137}]
+  source: expected/wau.csv
+  pitfall: Counting distinct users with any event, which includes logins and app opens.
+
+- id: funnel_complete_cohorts
+  question: What share of signups reach the first AI action and what share pay?
+  answer: >
+    Of 503 users who signed up from 5 January to 22 March 2026 (the cohorts that have had their full 30 days), 105 (20.9%)
+    ran an agent or skill within 14 days and 34 (6.8%) were on a team that paid within 30 days.
+    3 of those 34 paid before their first AI action.
+  sql: |
+    select sum(signups) as signups,
+           sum(key_action_users) as key_action_users,
+           sum(paid_in_order_users) + sum(paid_out_of_order_users) as paid_users,
+           sum(paid_out_of_order_users) as paid_out_of_order_users
+    from metrics.metric_signup_funnel
+    where cohort_complete
+  expected: [{signups: 503, key_action_users: 105, paid_users: 34, paid_out_of_order_users: 3}]
+  source: expected/signup_funnel.csv
+  pitfall: Including incomplete cohorts, or counting only paid_in_order_users.
+
+- id: latest_cohort_too_early
+  question: What share of last week's signups paid?
+  answer: >
+    Too early to say. 68 users signed up in the week of 20 April 2026 and none has paid yet, but they have
+    up to 30 days to pay, so this cohort is not complete until late May. Use the complete cohorts instead.
+  sql: |
+    select signups, paid_in_order_users + paid_out_of_order_users as paid_users, cohort_complete
+    from metrics.metric_signup_funnel where cohort_week_start = '2026-04-20'
+  expected: [{signups: 68, paid_users: 0, cohort_complete: false}]
+  source: expected/signup_funnel.csv
+  pitfall: Reporting 0% conversion instead of saying the cohort is incomplete.
+
+- id: retention_by_channel
+  question: Which acquisition channel brings users who stay?
+  answer: >
+    Partner: 25.4% of its signups were still active in their fourth week, against 17.7% for direct, 13.5% for
+    organic search and 10.0% for paid search (complete cohorts, signups 5 January to 22 March 2026). Each channel has
+    100 or more signups in total, but single weeks are small cells, so compare channels over the whole period.
+  sql: |
+    select channel,
+           sum(signups) as signups,
+           sum(retained_w4_users) as retained_w4_users,
+           round(sum(retained_w4_users) / sum(signups), 3) as retained_w4_share,
+           sum(paid_users) as paid_users,
+           sum(usage_revenue_usd_30d) as usage_revenue_usd_30d
+    from metrics.metric_retention_by_channel
+    where cohort_complete
+    group by channel
+    order by retained_w4_share desc
+  expected:
+    - {channel: partner,     signups: 130, retained_w4_users: 33, retained_w4_share: 0.254, paid_users: 12, usage_revenue_usd_30d: 62.50}
+    - {channel: direct,      signups: 147, retained_w4_users: 26, retained_w4_share: 0.177, paid_users: 10, usage_revenue_usd_30d: 66.50}
+    - {channel: organic,     signups: 126, retained_w4_users: 17, retained_w4_share: 0.135, paid_users: 7,  usage_revenue_usd_30d: 21.00}
+    - {channel: paid_search, signups: 100, retained_w4_users: 10, retained_w4_share: 0.100, paid_users: 5,  usage_revenue_usd_30d: 32.40}
+  source: expected/retention_by_channel.csv
+  pitfall: Averaging the weekly shares instead of dividing the sums, or ranking channels on single small cells.
+
+# The planted wrong answer. Ad blockers drop about 10% of the client credits_purchased event, and the
+# event also fires for top-ups that are later refunded. The ledger-based paid flag is the truth.
+- id: paying_teams_not_from_events
+  question: How many teams have paid us?
+  answer: >
+    61 teams have bought a credit top-up that was not refunded in full within 14 days (from the billing
+    ledger, all signups to 26 April 2026).
+  sql: select count(distinct team_id) as paying_teams from marts.dim_users where paid_at is not null
+  expected: [{paying_teams: 61}]
+  source: expected/user_truth.csv
+  wrong_sql: |
+    select count(distinct user_id) as paying_teams
+    from marts.fct_events where event_name = 'credits_purchased'
+  wrong_expected: [{paying_teams: 57}]
+  pitfall: >
+    Counting the credits_purchased event gives 57: it misses 8 paying teams whose event an ad blocker
+    dropped and includes 4 teams whose only top-up was refunded. Two errors that partly cancel, so 57
+    looks plausible. Fixed by the rule in SKILL.md: paid and revenue come from the paid columns, never events.
