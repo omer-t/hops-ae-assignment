@@ -1,6 +1,6 @@
 # NNNN: Title
 
-- **Status:** Proposed | Accepted | Superseded by NNNN
+- **Status:** Proposed | Accepted
 - **Date:** YYYY-MM-DD
 - **Plan section:** link
 

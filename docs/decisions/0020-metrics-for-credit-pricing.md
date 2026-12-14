@@ -1,6 +1,6 @@
 # 0020: Metrics follow Hops' credit pricing and team accounts
 
-- **Status:** Proposed (supersedes [0009](0009-funnel-sources-of-truth.md); amends the revenue part of [0010](0010-third-metric-retention-by-channel.md) and the allowlist in [0008](0008-definition-of-active.md))
+- **Status:** Proposed
 - **Date:** 2026-12-14
 - **Plan section:** [7.3 The three metrics](../plan.md#73-the-three-metrics); context in [context.md](../context.md)
 
@@ -23,7 +23,8 @@ We assumed seats with a trial, then a subscription. Hops actually charges per us
 - **Funnel:** signup (app users table) → first key action (first agent or skill run, within 14 days) → paid (team's first top-up purchase not fully refunded within 14 days, or enterprise closed-won, within 30 days).
 - **Revenue in metric 3 and MRR:** usage revenue per month (credits consumed × the price paid for those credits, oldest credits consumed first, free credits worth $0), plus enterprise contract value per month. Bookings reported beside it.
 - **Churn (for the role's MRR/churn question):** a paying team with no credit consumption for 60 days, or whose balance expired unused.
-- **WAU:** unchanged rule from 0008, with the allowlist above and an AI-active breakdown.
+- **WAU:** the rule in 0008, with the allowlist above and an AI-active breakdown.
+- **Prototype:** consumed credits are valued at list price ($1 per 1,000 credits), not per purchase; see 0024.
 
 ## Why
 

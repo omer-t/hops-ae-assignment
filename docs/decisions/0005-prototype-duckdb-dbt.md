@@ -32,7 +32,7 @@ Proof that it runs on the production warehouse. We will list the SQL functions t
 
 ## Likely challenges and our answers
 
-- **"DuckDB isn't production."** Correct, and we don't propose it for production (decision 0004). The dbt project is the deliverable; the engine underneath is swappable.
+- **"DuckDB isn't production."** Correct, and we don't propose it for production: Hops already runs BigQuery. The dbt project is the deliverable; the engine underneath is swappable.
 - **"How do you know it ports?"** The models use standard SQL plus a short list of dialect differences, which we document.
 
 ## If our assumptions are wrong

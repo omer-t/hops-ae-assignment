@@ -1,6 +1,6 @@
 # 0022: Sensitive data uses BigQuery's native, auditable controls
 
-- **Status:** Proposed (supersedes [0013](0013-pii-and-access.md); same principles, concrete mechanisms)
+- **Status:** Proposed
 - **Date:** 2026-12-14
 - **Plan section:** [8. Sensitive data](../plan.md#sensitive-data); context in [context.md](../context.md)
 
@@ -12,7 +12,7 @@ The role asks for warehouse access management with auditable controls: role-base
 
 | Option | For | Against |
 |---|---|---|
-| Hashing in dbt only (0013) | Simple | Not auditable; relies on every model being right |
+| Hashing in dbt only | Simple | Not auditable; relies on every model being right |
 | **BigQuery policy tags with column-level security and dynamic masking, row access policies, separate datasets per sensitivity, IAM groups, audit logs** | Enforced by the warehouse; auditable; standard on GCP | Setup and naming discipline |
 
 ## Decision

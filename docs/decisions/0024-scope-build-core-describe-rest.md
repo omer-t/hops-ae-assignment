@@ -29,7 +29,7 @@ Everything else is described, not built: clock skew, late events, bots, event re
 
 Documents are cut too: no separate `assumptions.md` or `defense.md`. Assumptions live in the plan and README; the defense lives in each decision record's "Likely challenges" section. The README stays at about two pages.
 
-Revenue in the prototype values consumed credits at list price ($1 per 1,000 credits), not at the price each team actually paid; this amends [0020](0020-metrics-for-credit-pricing.md) for the prototype only.
+Revenue in the prototype values consumed credits at list price ($1 per 1,000 credits), not at the price each team actually paid; [0020](0020-metrics-for-credit-pricing.md) describes the production rule.
 
 ## Why
 

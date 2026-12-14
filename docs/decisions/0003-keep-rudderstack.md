@@ -22,7 +22,7 @@ Turn on the RudderStack warehouse destination. Keep its tracking plans as the ev
 
 ## Why
 
-- Reuse before building (decision 0001): the warehouse destination is a setting.
+- Reuse before building: the warehouse destination is a setting.
 - Its table layout (`tracks`, `identifies`, `pages`, one table per event) is public and stable, so our synthetic data can match it exactly and the dbt models would run on real data.
 - Identity logic is the riskiest part of the metrics. Owning it in SQL makes it testable and explainable in the interview.
 
