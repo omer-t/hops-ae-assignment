@@ -1,6 +1,6 @@
 # Interview presentation
 
-Slide deck (15 main slides, 6 backup): https://claude.ai/artifact/6pfbcpFDQE5DDm7wCGYejt
+Slide deck (16 main slides, 6 backup): https://claude.ai/artifact/6pfbcpFDQE5DDm7wCGYejt
 
 The main slides follow the brief's four parts in order (requirements and scope, alternatives, example metrics, ongoing ownership). The deck is built from the [README](../../README.md); every slide has speaker notes and points to its decision record. The numbers on the metric slides are the prototype's real output (`metrics.*` tables, equal to `expected/`).
 
@@ -8,8 +8,8 @@ The main slides follow the brief's four parts in order (requirements and scope, 
 
 | Minutes | What |
 |---|---|
-| 20 to 25 | Slides 1 to 14: proposal, keep/replace/retire, alternatives, architecture, data flow, identity example, three metrics, trust, agents, ownership, assumptions |
-| 5 | Live demo, slide 15: `make demo`, then two questions to the agent |
+| 20 to 25 | Slides 1 to 15: proposal, keep/replace/retire, alternatives, managed or self-hosted, architecture, data flow, identity example, three metrics, trust, agents, ownership, assumptions |
+| 5 | Live demo, slide 16: `make demo`, then two questions to the agent |
 | 55 to 60 | Discussion, using the backup slides when asked: cost, metric card, deletes, access controls, data quality |
 
 If the live run fails, show [demo-output.txt](demo-output.txt), captured from `make demo` on 2026-12-14 (also backup 6).
