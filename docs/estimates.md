@@ -52,7 +52,7 @@ Prices (AWS US): **$2.00 per credit on Standard, $3.00 Enterprise**; storage **$
 | BI and agent queries | Assume 2 hours a day awake on X-Small = 60 credits | $120 / $180 |
 | Total | | **~$150 / ~$220** |
 
-Snowflake costs more here because you pay for warehouse time, not bytes scanned, and BI keeps the warehouse awake. It is still a small number. Hops already runs BigQuery ([0019](decisions/0019-bigquery.md)), so Snowflake is shown only for comparison.
+Snowflake costs more here because you pay for warehouse time, not bytes scanned, and BI keeps the warehouse awake. It is still a small number. Hops already runs BigQuery ([context](context.md)), so Snowflake is shown only for comparison.
 
 ### 3.3 Other lines (not all priced)
 

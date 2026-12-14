@@ -41,7 +41,7 @@ One command (`make demo`) runs the whole thing from nothing: generate data, buil
 
 ## 2. Assumptions (to state in the hand-in)
 
-> **Update 2026-12-14:** public information about Hops and the role replaced several of these guesses. See [context.md](context.md). A1, A2 and A6 are revised below; superseded decisions are marked in the [decision log](decisions/README.md).
+> **Update 2026-12-14:** public information about Hops and the role replaced several of these guesses. See [context.md](context.md). A1, A2 and A6 are revised below, and the [decision log](decisions/README.md) reflects them.
 
 We know nothing about Hops' product, so we pick a shape that is common and say so. Each assumption names what would change if it is wrong.
 
@@ -52,7 +52,7 @@ We know nothing about Hops' product, so we pick a shape that is common and say s
 | A3 | RudderStack already sends events to Amplitude and can send to a warehouse destination. | If RudderStack is client-only with no warehouse destination, add one; it is a config change, not a build. |
 | A4 | Amplitude is used for charts, funnels, retention, cohorts and user lookup. Not for Experiment, session replay or Audiences syncs. | If Experiment or Audiences are used, they need their own replacement (section 4). This is the first question to ask. |
 | A5 | Scale: about 50k monthly active users, about 30M events a month (derivation in section 10). | Above roughly 1B events a month, warehouse choice and partitioning matter more; the design still holds. |
-| A6 | **Known:** BigQuery and dbt on GCP, owned by this role. A data team of one or two. | Decided: BigQuery ([0019](decisions/0019-bigquery.md)). |
+| A6 | **Known:** BigQuery and dbt on GCP, owned by this role. A data team of one or two. | Decided: BigQuery ([context](context.md)). |
 | A7 | Weeks are ISO weeks, Monday to Sunday, in UTC. | A different time zone is one macro change; we will show where. |
 
 ## 3. Questions for Hops
@@ -249,11 +249,11 @@ Each model gets `unique` / `not_null` / `relationships` / `accepted_values` test
 
 ### 7.5 Agent access
 
-Decision [0025](decisions/0025-reuse-existing-mcp-server.md) (replaces the custom server first planned in 0012):
+Decision [0025](decisions/0025-reuse-existing-mcp-server.md) (we reuse an existing server instead of writing one):
 
 - `make demo` writes `agent.duckdb` with only the metric tables and non-PII marts.
 - The agent connects through the existing open-source DuckDB MCP server (`uvx mcp-server-motherduck --db-path agent.duckdb`, read-only by default).
-- `agent/SKILL.md` says which metric table answers which question, what to cite (definition, dates, caveats) and when to say "I don't know" ([0023](decisions/0023-agent-skill-and-wrong-answer-loop.md)).
+- `agent/SKILL.md` says which metric table answers which question, what to cite (definition, dates, caveats), when to say "I don't know", and the wrong-answer loop.
 - **Golden questions**: five questions with SQL and expected answers from the answer key, run as tests. One of them is the planted wrong-answer case (counting paid teams from the client purchase event instead of the ledger).
 - Production equivalent: Google's MCP tools for BigQuery with an agent service account limited to `metrics` and `marts`.
 
@@ -355,7 +355,7 @@ One PR per step, each green on its own:
 These are proposals; changing any of them changes the plan above.
 
 - Third metric: week-4 retention and revenue by acquisition channel ([0010](decisions/0010-third-metric-retention-by-channel.md)).
-- Production warehouse: BigQuery, which Hops already runs ([0019](decisions/0019-bigquery.md), settled).
+- Production warehouse: BigQuery, which Hops already runs (settled, see [context](context.md)).
 - Revenue and "paid" on prepaid credits: usage revenue and first top-up ([0020](decisions/0020-metrics-for-credit-pricing.md)).
 - Semantic layer in the prototype: dbt metric models + catalog, not MetricFlow ([0006](decisions/0006-semantic-layer-metric-models.md)).
 - Agent interface: existing DuckDB MCP server on a restricted database, plus a skill ([0025](decisions/0025-reuse-existing-mcp-server.md)).
@@ -373,7 +373,7 @@ The full list is in the [decision log](decisions/README.md).
 | Amplitude Experiment or Audiences are heavily used (A4) | [0002](decisions/0002-retire-amplitude-warehouse-centric.md) | Keep the warehouse plan for analytics; keep Experiment, or move to a warehouse-native experimentation tool, as a separate migration |
 | Nobody can own dbt and a warehouse (A6) | [0002](decisions/0002-retire-amplitude-warehouse-centric.md) | PostHog Cloud with its warehouse sync for billing and CRM |
 | PMs depend daily on point-and-click funnels | [0002](decisions/0002-retire-amplitude-warehouse-centric.md) | Add a warehouse-native analytics app from day one |
-| Billions of events a month with sub-second exploration (A5) | [0002](decisions/0002-retire-amplitude-warehouse-centric.md), [0019](decisions/0019-bigquery.md) | BigQuery for joins; BI Engine, then ClickHouse only if needed, for event exploration |
+| Billions of events a month with sub-second exploration (A5) | [0002](decisions/0002-retire-amplitude-warehouse-centric.md) | BigQuery for joins; BI Engine, then ClickHouse only if needed, for event exploration |
 | Finance defines MRR as top-up bookings, not credits consumed | [0020](decisions/0020-metrics-for-credit-pricing.md) | Bookings as MRR, usage revenue as a health metric |
 | Most revenue is enterprise contracts | [0020](decisions/0020-metrics-for-credit-pricing.md) | Contract MRR as headline, usage as expansion signal |
 | Free-credit abuse is the bigger problem | [0010](decisions/0010-third-metric-retention-by-channel.md) | Third metric becomes free-credit abuse rate |

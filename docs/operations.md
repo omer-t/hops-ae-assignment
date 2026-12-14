@@ -1,6 +1,6 @@
 # Operations: running it after launch
 
-Covers the brief's "ongoing ownership": data quality and monitoring, schema and event changes, sensitive-data access, and failure risks with detection. Owner: one analytics engineer (about one day a week, see [estimates](estimates.md)). Decisions: [0022](decisions/0022-bigquery-native-access-controls.md) (supersedes 0013), [0021](decisions/0021-cdc-for-app-data.md), [0014](decisions/0014-batch-orchestration-no-streaming.md), [0017](decisions/0017-data-quality-gates-and-alerting.md), [0018](decisions/0018-event-change-control.md).
+Covers the brief's "ongoing ownership": data quality and monitoring, schema and event changes, sensitive-data access, and failure risks with detection. Owner: one analytics engineer (about one day a week, see [estimates](estimates.md)). Decisions: [0022](decisions/0022-bigquery-native-access-controls.md), [0021](decisions/0021-cdc-for-app-data.md), [0014](decisions/0014-batch-orchestration-no-streaming.md), [0017](decisions/0017-data-quality-gates-and-alerting.md), [0018](decisions/0018-event-change-control.md).
 
 ## 1. Data quality and monitoring
 

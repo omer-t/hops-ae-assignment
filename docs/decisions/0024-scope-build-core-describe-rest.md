@@ -29,7 +29,6 @@ Everything else is described, not built: clock skew, late events, bots, event re
 
 Documents are cut too: no separate `assumptions.md` or `defense.md`. Assumptions live in the plan and README; the defense lives in each decision record's "Likely challenges" section. The README stays at about two pages.
 
-Revenue in the prototype values consumed credits at list price ($1 per 1,000 credits), not at the price each team actually paid; this amends [0020](0020-metrics-for-credit-pricing.md) for the prototype only.
 
 ## Why
 
@@ -44,7 +43,6 @@ Live demos of the described topics. If asked, we answer from the decision record
 ## Likely challenges and our answers
 
 - **"You didn't handle late events / bots / CDC deletes."** Correct in the prototype, by choice. Here is the production approach (record 0017, 0018, 0021), and here is why the five planted cases were the ones that change the three metrics most.
-- **"Why list price for revenue?"** Self-serve top-ups all cost the same list price, so the difference is small; per-purchase valuation is a known upgrade in 0020.
 
 ## If our assumptions are wrong
 
