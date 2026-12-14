@@ -1,6 +1,6 @@
 # 0010: Third metric is week-4 retention and revenue by acquisition channel
 
-- **Status:** Proposed
+- **Status:** Proposed; revenue definition amended by [0020](0020-metrics-for-credit-pricing.md)
 - **Date:** 2026-12-14
 - **Plan section:** [7.3 Metric 3](../plan.md#metric-3-our-choice-week-4-retention-and-revenue-by-acquisition-channel)
 
@@ -44,3 +44,4 @@ Multi-touch attribution. First touch over-credits awareness channels.
 | Sales-led acquisition | Retention and revenue by CRM lead source and segment | UTMs don't capture outbound deals |
 | Retention is already well tracked and the pain is revenue | Net revenue retention by plan and signup cohort | Answers the open question |
 | No UTM tagging discipline | Channel from CRM lead source only, plus a fix-tagging recommendation | First touch would be mostly "unknown" |
+| Suspicious usage (free-credit farming across many teams) is the bigger business problem | Free-credit abuse rate: teams sharing devices, payment fingerprints or email domains that each burn the free grant and never pay | The role lists suspicious-usage investigations; it reuses the identity graph |

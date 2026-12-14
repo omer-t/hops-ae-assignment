@@ -1,6 +1,6 @@
 # Working rules for this repository
 
-This repository is a take-home assignment for an Analytics Engineer interview. The brief is in `ASSIGNMENT.md`; the plan is in `docs/plan.md`.
+This repository is a take-home assignment for an Analytics Engineer interview. The brief is in `ASSIGNMENT.md`; the plan is in `docs/plan.md`. What we know about Hops and the role (BigQuery + dbt on GCP, prepaid credit pricing, the role's duties) is in `docs/context.md`; prefer it over the plan's original assumptions.
 
 1. **Optimise for the interview.** Everything here should help the candidate demonstrate, explain and defend the decisions. Prefer what can be explained in a sentence over what is clever.
 2. **Record every non-trivial decision** in `docs/decisions/`, copying `0000-template.md` with the next number, and add it to the index in `docs/decisions/README.md`. A changed decision gets a new record that supersedes the old one. Include the options, what we give up, likely interview challenges with answers, and an "If our assumptions are wrong" table: the best choice under each alternative assumption that would change it (decision 0015).

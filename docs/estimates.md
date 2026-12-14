@@ -52,14 +52,14 @@ Prices (AWS US): **$2.00 per credit on Standard, $3.00 Enterprise**; storage **$
 | BI and agent queries | Assume 2 hours a day awake on X-Small = 60 credits | $120 / $180 |
 | Total | | **~$150 / ~$220** |
 
-Snowflake costs more here because you pay for warehouse time, not bytes scanned, and BI keeps the warehouse awake. It is still a small number. The choice between the two is the cloud Hops already uses ([0004](decisions/0004-warehouse-choice.md)), not cost.
+Snowflake costs more here because you pay for warehouse time, not bytes scanned, and BI keeps the warehouse awake. It is still a small number. Hops already runs BigQuery ([0019](decisions/0019-bigquery.md)), so Snowflake is shown only for comparison.
 
 ### 3.3 Other lines (not all priced)
 
 | Line | Number | Status |
 |---|---|---|
 | RudderStack | Already paid today; **unchanged by us**. Public price: Growth $265 a month for 1M events, billed per million above that at the tier rate. Taken literally 30M events is far above that tier, so Hops is almost certainly on a custom Enterprise contract. | Public price read; **real figure unknown** |
-| ELT for Stripe, CRM, app database (Fivetran or Airbyte) | Not looked up. Fivetran is priced per monthly active row, Airbyte Cloud per volume. | **Gap**: price once the sources and row counts are known |
+| CDC for the app database (Datastream, [0021](decisions/0021-cdc-for-app-data.md)); ELT for an external CRM if any | Not looked up. Datastream is priced per GB processed; Fivetran per monthly active row. | **Gap**: price once row counts are known |
 | BI tool | Not looked up; depends on the tool and seat count. | **Gap** |
 | dbt | dbt Core in GitHub Actions: $0 plus CI minutes. dbt Cloud is optional. | Not material |
 | MCP server | One small stateless container. | A few dollars a month; not material |

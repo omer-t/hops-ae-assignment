@@ -1,6 +1,6 @@
 # Operations: running it after launch
 
-Covers the brief's "ongoing ownership": data quality and monitoring, schema and event changes, sensitive-data access, and failure risks with detection. Owner: one analytics engineer (about one day a week, see [estimates](estimates.md)). Decisions: [0013](decisions/0013-pii-and-access.md), [0014](decisions/0014-batch-orchestration-no-streaming.md), [0017](decisions/0017-data-quality-gates-and-alerting.md), [0018](decisions/0018-event-change-control.md).
+Covers the brief's "ongoing ownership": data quality and monitoring, schema and event changes, sensitive-data access, and failure risks with detection. Owner: one analytics engineer (about one day a week, see [estimates](estimates.md)). Decisions: [0022](decisions/0022-bigquery-native-access-controls.md) (supersedes 0013), [0021](decisions/0021-cdc-for-app-data.md), [0014](decisions/0014-batch-orchestration-no-streaming.md), [0017](decisions/0017-data-quality-gates-and-alerting.md), [0018](decisions/0018-event-change-control.md).
 
 ## 1. Data quality and monitoring
 
@@ -43,7 +43,7 @@ Two kinds: events from the product (instrumentation) and tables from other syste
 
 ## 3. Sensitive-data access
 
-Principle: PII stays in staging and one restricted model; everything else, including every agent, sees none ([0013](decisions/0013-pii-and-access.md)).
+Principle: PII stays in staging and one restricted model; everything else, including every agent, sees none. Enforced with BigQuery policy tags, masking and row access policies; customer content is never ingested ([0022](decisions/0022-bigquery-native-access-controls.md)).
 
 | Role | Can read | Cannot read |
 |---|---|---|
@@ -72,7 +72,7 @@ Likelihood and impact are our judgement for a team of one. "Detect" is what fire
 | 2 | RudderStack warehouse sync stalls or fails | Medium | Stale numbers | Source freshness warn/error | Check RudderStack sync status; re-sync; note staleness in the catalog |
 | 3 | Duplicate delivery or late events inflate or shift counts | High | Small counting errors | Duplicate-id test on raw (`unique` after dedupe); late-arrival lookback window; event lag metric | Widen the lookback; rebuild affected days |
 | 4 | Identity bug merges or splits people | Medium | WAU, funnel and attribution wrong, slowly | Users-per-person ratio check; fixtures with known tricky identities (shared device, many devices); stitched users vs `app.users` | Fix rules, rebuild identity graph |
-| 5 | Ad blockers drop client events | High, constant | Event-based counts low | Signup events vs `app.users` reconciliation reports the gap | Billing and app DB are the source of truth for signup and paid ([0009](decisions/0009-funnel-sources-of-truth.md)); consider server-side tracking for key events |
+| 5 | Ad blockers drop client events | High, constant | Event-based counts low | Signup events vs `app.users` reconciliation reports the gap | The app DB and credit ledger are the source of truth for signup and paid ([0020](decisions/0020-metrics-for-credit-pricing.md)); consider server-side tracking for key events |
 | 6 | Billing or CRM schema or semantics change | Medium | Paid counts wrong | Billing reconciliation (exact); explicit-column staging fails on drops | Update staging; re-run reconciliation |
 | 7 | Metric definition drift: BI and agent give different answers | Medium | Loss of trust | Both read the same metric tables; golden-question tests; no metric logic in BI | Move the logic into dbt; delete the BI copy |
 | 8 | Agent answers from wrong ad hoc SQL | Medium | Bad decisions | "Ungoverned" label; `run_sql` share in the audit log; golden questions on the governed path | Add the question as a governed metric if it recurs |

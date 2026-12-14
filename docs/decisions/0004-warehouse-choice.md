@@ -1,6 +1,6 @@
 # 0004: Production warehouse: reuse what Hops has, else BigQuery or Snowflake
 
-- **Status:** Proposed
+- **Status:** Superseded by [0019](0019-bigquery.md): Hops runs BigQuery
 - **Date:** 2026-12-14
 - **Plan section:** [5. Alternatives, warehouse choice](../plan.md#warehouse-choice-for-production-not-the-prototype)
 

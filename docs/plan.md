@@ -23,16 +23,18 @@ One command (`make demo`) runs the whole thing from nothing: generate data, buil
 
 ## 2. Assumptions (to state in the hand-in)
 
+> **Update 2026-12-14:** public information about Hops and the role replaced several of these guesses. See [context.md](context.md). A1, A2 and A6 are revised below; superseded decisions are marked in the [decision log](decisions/README.md).
+
 We know nothing about Hops' product, so we pick a shape that is common and say so. Each assumption names what would change if it is wrong.
 
 | # | Assumption | If wrong |
 |---|---|---|
-| A1 | B2B SaaS, self-serve signup with a free trial, then a paid plan. Users belong to workspaces (accounts). | B2C changes "account" metrics and billing joins, not the architecture. |
-| A2 | Billing is Stripe-like (customers, subscriptions, invoices), CRM is HubSpot or Salesforce, the app has a Postgres database. | Only the ingestion connector changes. |
+| A1 | **Known:** B2B collaborative AI workspace. Users belong to teams; a team shares a prepaid credit balance (5,000 free credits, then top-ups). Chat and docs are free, AI work uses credits. Enterprise deals are sales-led. | Metrics follow this model ([0020](decisions/0020-metrics-for-credit-pricing.md)). |
+| A2 | Billing is a credit ledger (grants, purchases, consumption, expiries, refunds) in the app database, replicated by CDC. CRM is either Hops' own (Hops runs its CRM on Hops) or an external tool. | Only the ingestion path changes ([0021](decisions/0021-cdc-for-app-data.md)). |
 | A3 | RudderStack already sends events to Amplitude and can send to a warehouse destination. | If RudderStack is client-only with no warehouse destination, add one; it is a config change, not a build. |
 | A4 | Amplitude is used for charts, funnels, retention, cohorts and user lookup. Not for Experiment, session replay or Audiences syncs. | If Experiment or Audiences are used, they need their own replacement (section 4). This is the first question to ask. |
 | A5 | Scale: about 50k monthly active users, about 30M events a month (derivation in section 10). | Above roughly 1B events a month, warehouse choice and partitioning matter more; the design still holds. |
-| A6 | No warehouse yet, or a small one. A data team of one or two analytics engineers. | An existing warehouse is reused (ladder rung 2), which makes the case stronger. |
+| A6 | **Known:** BigQuery and dbt on GCP, owned by this role. A data team of one or two. | Decided: BigQuery ([0019](decisions/0019-bigquery.md)). |
 | A7 | Weeks are ISO weeks, Monday to Sunday, in UTC. | A different time zone is one macro change; we will show where. |
 
 ## 3. Questions for Hops
@@ -118,13 +120,13 @@ All managed services: RudderStack (already paid for), a managed warehouse, dbt C
             |  warehouse destination (raw tables: tracks, identifies, pages, one table per event)
             v
  ┌──────────────────────── Warehouse ─────────────────────────┐
- │  raw.rudderstack.*   raw.billing.*   raw.crm.*   raw.app.*  │  <- Stripe / CRM / app DB via
+ │  raw.rudderstack.*   raw.app.* (CDC) raw.crm.*  raw.ads.*  │  <- app DB incl. credit ledger
  │            \             |              |          /       │     managed ELT (Fivetran or
  │             v            v              v         v        │     Airbyte), or RudderStack
  │  staging:   clean, dedupe, rename, cast, mask PII          │     sources if already licensed
  │  intermediate: identity graph (anonymous_id -> user_id)    │
  │  marts:     dim_users, dim_accounts, fct_events,           │
- │             fct_subscriptions, fct_invoices                │
+ │             fct_credit_ledger, fct_team_revenue          │
  │  metrics:   semantic layer: WAU, funnel, retention, MRR    │
  └────────────────────────────────────────────────────────────┘
             |                                   |
@@ -156,7 +158,8 @@ Shaped exactly like RudderStack's warehouse schema so the dbt staging models wou
 - `rudderstack.identifies` (`anonymous_id`, `user_id`, `email`, `timestamp`, traits).
 - `rudderstack.pages` (`anonymous_id`, `user_id`, `url`, `referrer`, `context_campaign_*`).
 - `app.users`, `app.workspaces`: the application database, the source of truth for who signed up.
-- `billing.customers`, `billing.subscriptions`, `billing.invoices` (Stripe-shaped: `status`, `amount_paid` in cents, `currency`, `period_start`, `refunded`).
+- `app.credit_ledger`: one row per credit movement per team (free grant, purchase with amount and currency, consumption by an AI action, expiry, refund), delivered as CDC change rows ([0020](decisions/0020-metrics-for-credit-pricing.md), [0021](decisions/0021-cdc-for-app-data.md)).
+- `app.users_changes`: a small CDC change log (an email update, a deleted user).
 - `crm.companies`, `crm.contacts` (lead source, lifecycle stage, owner).
 
 Population: about 5,000 visitors over 16 weeks, about 1,500 signups, about 20 percent reach the key action, about 8 percent pay. Small enough to run in seconds, large enough for weekly numbers to be stable. Fixed random seed.
@@ -176,7 +179,8 @@ Population: about 5,000 visitors over 16 weeks, about 1,500 signups, about 20 pe
 | Event renamed | `Signed Up` until week 8, then `signup_completed` | an event-alias seed table in dbt |
 | Missing client event | Ad blockers drop 10 percent of `Subscription Started` events | paid comes from billing, not events; the gap is reported |
 | Email casing / whitespace | `Ana@X.com ` vs `ana@x.com` | normalised before joining CRM |
-| Billing edge cases | Trial with $0 invoice, refunded first invoice, upgrade mid-cycle, non-USD | "paid" rule (7.3) and a currency seed |
+| Credit edge cases | Free grant only, refunded first top-up, top-up used over months, credits expiring unused, non-USD | "paid" and revenue rules (7.3, 0020) and a currency seed |
+| CDC updates and deletes | A user changes email; a user is deleted | current-state staging and delete handling (0021) |
 
 The generator also writes an **answer key** (`expected/*.csv`): the true WAU per week, true funnel counts and true retention per channel, computed from the generator's own clean truth before noise is added. The tests compare the dbt output to the answer key. This is the strongest check we can give on synthetic data: it proves the models recover the truth through the mess.
 
@@ -192,8 +196,8 @@ The generator also writes an **answer key** (`expected/*.csv`): the true WAU per
 #### Metric 2: Funnel, signup → first key action → paid
 
 - **Signup**: the user's row in `app.users` (source of truth), not the client `Signed Up` event, which ad blockers can drop. The event count is compared to the table as a tracking health check.
-- **First key action**: the first allowlisted key event (for example "first project created") within 14 days of signup.
-- **Paid**: the first invoice with `status = paid`, `amount_paid > 0` and not fully refunded within 14 days, on the user's workspace, within 30 days of signup. Comes from billing, not events.
+- **First key action**: the first AI action (agent run or skill run) within 14 days of signup.
+- **Paid**: the user's team makes its first credit top-up purchase, not fully refunded within 14 days, or signs an enterprise deal (CRM closed-won), within 30 days of signup. Comes from the credit ledger and CRM, not events ([0020](decisions/0020-metrics-for-credit-pricing.md)).
 - **Order**: strict. A user who pays before the key action counts at "paid" but is flagged as out of order and reported separately.
 - **Cohort**: signup week. Recent cohorts that have not had a full 30 days are marked incomplete, not shown as low conversion.
 - **Checks**: answer-key match; counts never increase down the funnel; paid count reconciles exactly to billing for the same users; incomplete cohorts flagged.
@@ -204,8 +208,8 @@ Why this one: it needs everything Amplitude struggles with in one query: anonymo
 
 - **Channel**: first-touch UTM source/medium from the user's earliest stitched anonymous page view, mapped to channel groups by a seed table (paid search, organic, referral, partner, direct). Fallback to the CRM lead source, then "unknown". We show how many users fall to each fallback.
 - **Retained in week 4**: active (WAU definition) in days 22 to 28 after signup.
-- **Revenue**: MRR at day 30 from billing, normalised to USD and monthly.
-- **Output**: per signup cohort and channel: signups, week-4 retained share, paid share, MRR per signup.
+- **Revenue**: usage revenue in the first 30 days (credits consumed × price paid per credit, free credits at $0), plus bookings shown beside it, normalised to USD ([0020](decisions/0020-metrics-for-credit-pricing.md)).
+- **Output**: per signup cohort and channel: signups, week-4 retained share, paid share, usage revenue per signup.
 - **Checks**: answer-key match; channel shares sum to 100 percent; small cells (fewer than 20 users) flagged so the agent does not over-read them.
 
 ### 7.4 dbt project layout
@@ -214,9 +218,9 @@ Why this one: it needs everything Amplitude struggles with in one query: anonymo
 dbt/
   models/
     staging/        stg_rudderstack__tracks, __identifies, __pages, stg_app__users,
-                    stg_billing__invoices, __subscriptions, stg_crm__companies, ...
+                    stg_app__credit_ledger, stg_app__teams, stg_crm__companies, ...
     intermediate/   int_identity_graph, int_events_stitched, int_first_touch
-    marts/          dim_users, dim_accounts, fct_events, fct_invoices, fct_subscriptions
+    marts/          dim_users, dim_teams, fct_events, fct_credit_ledger, fct_team_revenue
     metrics/        metric_wau, metric_signup_funnel, metric_retention_by_channel
   seeds/            meaningful_events.csv, event_aliases.csv, channel_mapping.csv, fx_rates.csv
   tests/            answer-key comparisons, funnel monotonicity, reconciliation
@@ -339,7 +343,8 @@ Small pull requests, each one green on its own:
 These are proposals; changing any of them changes the plan above.
 
 - Third metric: week-4 retention and revenue by acquisition channel ([0010](decisions/0010-third-metric-retention-by-channel.md)).
-- Production warehouse: "whatever Hops has, else BigQuery or Snowflake", not a single pick ([0004](decisions/0004-warehouse-choice.md)).
+- Production warehouse: BigQuery, which Hops already runs ([0019](decisions/0019-bigquery.md), settled).
+- Revenue and "paid" on prepaid credits: usage revenue and first top-up ([0020](decisions/0020-metrics-for-credit-pricing.md)).
 - Semantic layer in the prototype: dbt metric models + catalog, not MetricFlow ([0006](decisions/0006-semantic-layer-metric-models.md)).
 - Agent interface: MCP server with three tools ([0012](decisions/0012-agent-access-mcp.md)).
 - "Active" means meaningful actions, not logins or page views ([0008](decisions/0008-definition-of-active.md)).
@@ -355,18 +360,20 @@ The full list is in the [decision log](decisions/README.md).
 | Amplitude Experiment or Audiences are heavily used (A4) | [0002](decisions/0002-retire-amplitude-warehouse-centric.md) | Keep the warehouse plan for analytics; keep Experiment, or move to a warehouse-native experimentation tool, as a separate migration |
 | Nobody can own dbt and a warehouse (A6) | [0002](decisions/0002-retire-amplitude-warehouse-centric.md) | PostHog Cloud with its warehouse sync for billing and CRM |
 | PMs depend daily on point-and-click funnels | [0002](decisions/0002-retire-amplitude-warehouse-centric.md) | Add a warehouse-native analytics app from day one |
-| Billions of events a month with sub-second exploration (A5) | [0002](decisions/0002-retire-amplitude-warehouse-centric.md), [0004](decisions/0004-warehouse-choice.md) | BigQuery or Snowflake for joins, plus ClickHouse for event exploration |
-| Hops already has a warehouse (A6) | [0004](decisions/0004-warehouse-choice.md) | Use it |
-| No warehouse; Google Cloud / AWS or Azure | [0004](decisions/0004-warehouse-choice.md) | BigQuery / Snowflake |
+| Billions of events a month with sub-second exploration (A5) | [0002](decisions/0002-retire-amplitude-warehouse-centric.md), [0019](decisions/0019-bigquery.md) | BigQuery for joins; BI Engine, then ClickHouse only if needed, for event exploration |
+| Finance defines MRR as top-up bookings, not credits consumed | [0020](decisions/0020-metrics-for-credit-pricing.md) | Bookings as MRR, usage revenue as a health metric |
+| Most revenue is enterprise contracts | [0020](decisions/0020-metrics-for-credit-pricing.md) | Contract MRR as headline, usage as expansion signal |
+| Free-credit abuse is the bigger problem | [0010](decisions/0010-third-metric-retention-by-channel.md) | Third metric becomes free-credit abuse rate |
+| Enterprise customers require full data separation | [0022](decisions/0022-bigquery-native-access-controls.md) | Per-customer row access policies or datasets |
 | A real-time product need (question 4) | [0003](decisions/0003-keep-rudderstack.md), [0014](decisions/0014-batch-orchestration-no-streaming.md) | A stream for that one use case, batch for the rest |
 | Hops already relies on RudderStack Profiles | [0003](decisions/0003-keep-rudderstack.md), [0007](decisions/0007-identity-stitching.md) | Use Profiles, validated against our identity rules |
 | The app supports account merges (question 7) | [0007](decisions/0007-identity-stitching.md) | Add a merge table from the app before stitching |
 | Many shared devices (B2C) | [0007](decisions/0007-identity-stitching.md) | Don't backfill anonymous events to users |
 | Hops already has a definition of active (question 3) | [0008](decisions/0008-definition-of-active.md) | Use theirs |
-| Sales-led deals | [0009](decisions/0009-funnel-sources-of-truth.md), [0010](decisions/0010-third-metric-retention-by-channel.md) | Paid from CRM closed-won; channel from CRM lead source |
+| Mostly sales-led deals | [0020](decisions/0020-metrics-for-credit-pricing.md), [0010](decisions/0010-third-metric-retention-by-channel.md) | Paid from CRM closed-won; channel from CRM lead source |
 | More than about ten metrics, or many ad hoc slices | [0006](decisions/0006-semantic-layer-metric-models.md), [0012](decisions/0012-agent-access-mcp.md) | MetricFlow behind the MCP server |
 | Hops standardises on an agent platform with its own connector | [0012](decisions/0012-agent-access-mcp.md) | Expose the same metrics there |
-| Regulated data (question 5) | [0013](decisions/0013-pii-and-access.md) | Column encryption, region-pinned storage, stricter audit |
+| Regulated data (question 5) | [0022](decisions/0022-bigquery-native-access-controls.md) | Column encryption, region-pinned storage, stricter audit |
 | Amplitude contract above about $60k a year, or below about $25k | [0016](decisions/0016-estimate-method-and-honest-savings-claim.md) | Above: lead with cost and payback. Below: argue on flexibility and agents, and cut scope |
 | Many sources, several teams, or an on-call rota | [0017](decisions/0017-data-quality-gates-and-alerting.md) | Observability tool, per-owner alert routing, out-of-hours paging |
 | No tracking plan culture, or one central instrumentation team | [0018](decisions/0018-event-change-control.md) | No tracking plan: rely on the unknown-event report. Central team: block unplanned events |
