@@ -6,7 +6,7 @@ Answer to the [Analytics Engineer assignment](ASSIGNMENT.md). Interview slides a
 
 - **Proposal.** Keep RudderStack for collection and point it at BigQuery, next to the app database (credit ledger, by CDC) and the CRM. dbt models and tests everything; each metric is defined once in a dbt model. People read it through a BI tool, agents through a standard MCP server that can only see the metric tables and non-PII marts, guided by a short skill. Amplitude is switched off after a four-week parallel run ([0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md), [0003](docs/decisions/other.md#0003-keep-rudderstack)).
 - **Why.** It removes the join problem at the root, gives agents governed definitions instead of raw events, and every part is a managed service a team of one or two can own. It is **not** clearly cheaper at Hops' likely size; we say so and show the arithmetic ([estimates](docs/estimates.md#5-does-it-save-money-an-honest-answer)).
-- **Prototype.** Synthetic RudderStack events and a credit ledger with five planted problems, dbt models for three metrics, tested against an answer key, and an agent setup built from existing tools. `make demo` runs it from nothing in seconds.
+- **Prototype.** Synthetic RudderStack events and a credit ledger with six planted problems, dbt models for three metrics, tested against an answer key, and an agent setup built from existing tools. `make demo` runs it from nothing in seconds.
 
 ## Architecture
 
