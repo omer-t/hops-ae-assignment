@@ -1,6 +1,6 @@
 # Retiring Amplitude: product analytics in the warehouse, for people and agents
 
-Answer to the [Analytics Engineer assignment](ASSIGNMENT.md). The full reasoning is in the [plan](docs/plan.md) and the [decision log](docs/decisions/README.md); this page is the short version.
+Answer to the [Analytics Engineer assignment](ASSIGNMENT.md). Interview slides and demo plan: [docs/presentation](docs/presentation/README.md). The full reasoning is in the [plan](docs/plan.md) and the [decision log](docs/decisions/README.md); this page is the short version.
 
 ## Summary
 
