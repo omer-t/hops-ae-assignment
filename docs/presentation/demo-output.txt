@@ -1,0 +1,24 @@
+$ make demo   (dbt build summary, then the golden questions as the agent sees them)
+18:13:59  Finished running 10 seeds, 9 table models, 53 data tests, 7 view models in 0 hours 0 minutes and 3.23 seconds (3.23s).
+18:13:59  Completed successfully
+18:13:59  Done. PASS=79 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=79
+
+PASS agent database holds only 5 allowed tables and no PII columns
+
+PASS wau_last_week: How many weekly active users did we have last week?
+     118 users were active in the week of 20 April 2026 (Monday to Sunday, UTC), meaning they sent a message, edited a doc, ran an agent or skill, or invited a teammate. Counting logins and app opens too gives 137.
+
+PASS funnel_complete_cohorts: What share of signups reach the first AI action and what share pay?
+     Of 503 users who signed up from 5 January to 22 March 2026 (the cohorts that have had their full 30 days), 105 (20.9%) ran an agent or skill within 14 days and 34 (6.8%) were on a team that paid within 30 days. 3 of those 34 paid before their first AI action.
+
+PASS latest_cohort_too_early: What share of last week's signups paid?
+     Too early to say. 68 users signed up in the week of 20 April 2026 and none has paid yet, but they have up to 30 days to pay, so this cohort is not complete until late May. Use the complete cohorts instead.
+
+PASS retention_by_channel: Which acquisition channel brings users who stay?
+     Partner: 25.4% of its signups were still active in their fourth week, against 17.7% for direct, 13.5% for organic search and 10.0% for paid search (complete cohorts, signups 5 January to 22 March 2026). Each channel has 100 or more signups in total, but single weeks are small cells, so compare channels over the whole period.
+
+PASS paying_teams_not_from_events: How many teams have paid us?
+     61 teams have bought a credit top-up that was not refunded in full within 14 days (from the billing ledger, all signups to 26 April 2026).
+     Wrong-answer case: Counting the credits_purchased event gives 57: it misses 8 paying teams whose event an ad blocker dropped and includes 4 teams whose only top-up was refunded. Two errors that partly cancel, so 57 looks plausible. Fixed by the rule in SKILL.md: paid and revenue come from the paid columns, never events.
+
+All golden questions match the answer key.
