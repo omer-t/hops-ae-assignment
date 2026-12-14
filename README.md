@@ -10,6 +10,36 @@ Answer to the [Analytics Engineer assignment](ASSIGNMENT.md). Interview slides a
 - **Why.** It removes the join problem <sub>(today product data can't easily be combined with billing or sales data)</sub> at the root, gives agents governed definitions instead of raw events, and every part is a managed service a team of one or two can own. It is **not** clearly cheaper at Hops' likely size; we say so and show the arithmetic ([estimates](docs/estimates.md#5-does-it-save-money-an-honest-answer)).
 - **Prototype.** Synthetic <sub>(made-up but realistic)</sub> RudderStack events and a credit ledger with six planted problems <sub>(mess added on purpose)</sub>, dbt models for three metrics, tested against an answer key <sub>(the true numbers, known in advance)</sub>, and an agent setup built from existing tools. `make demo` <sub>(one command)</sub> runs it from nothing in seconds.
 
+## Requirements and scope
+
+<sub>In plain words: RudderStack, the pipe that collects app actions, stays. What Amplitude does moves into BigQuery, next to billing and sales data. Two new things become possible: combining that data, and AI assistants answering from it.</sub>
+
+| What it does today | Done by | Plan | Instead |
+|---|---|---|---|
+| Collects app actions and keeps the list of what each is called | RudderStack | **Keep** | Same; the list (tracking plan) is kept in git and reviewed |
+| Stores every action | Amplitude | **Replace** | BigQuery, filled by RudderStack |
+| Knows a phone and a laptop are one person | Amplitude | **Replace** | Our own tested rules in dbt ([0007](docs/decisions/0007-identity-stitching.md)) |
+| Charts, funnels, retention, cohorts, support lookups | Amplitude | **Replace** | Metrics defined once in dbt, shown in a dashboard tool |
+| Combines product use with billing and sales | Hard today | **New** | Plain joins in one warehouse |
+| Lets AI assistants answer questions | Not possible | **New** | A read-only MCP server over the checked tables, plus a skill ([0025](docs/decisions/0025-reuse-existing-mcp-server.md)) |
+| A/B tests, screen recordings, ad audiences | Assumed unused | **Ask first** | The first question for Hops |
+
+Full map: [plan section 4](docs/plan.md#4-requirements-and-scope-what-each-tool-does-today).
+
+## Alternatives
+
+<sub>In plain words: another analytics tool would keep product data in its own silo, and running our own servers needs someone on call. A warehouse Hops already has, with every part rented as a service, avoids both.</sub>
+
+| Option | Why not |
+|---|---|
+| Keep Amplitude and import billing and CRM data into it | Keeps the cost and the inflexibility; joins stay limited; agents can't query it well |
+| Switch to Mixpanel or PostHog Cloud | Still a separate copy of the data, so the join problem remains |
+| Self-host PostHog or ClickHouse | Cheapest only at billions of events a month, and someone must run servers, upgrades, backups and on-call |
+| A warehouse-native analytics app (Mitzu, Kubit) | Another licence, and it still needs the warehouse and models first; kept as an add-on if PMs need it |
+| **Chosen: BigQuery + dbt + dashboards + agents** | We give up PMs' point-and-click exploration, and a new metric becomes a pull request |
+
+**Managed or self-hosted, and who runs it.** Every part is managed: RudderStack Cloud, BigQuery, Datastream for the app database, dbt Core run by a scheduled GitHub Action, a hosted dashboard tool, Google's MCP tools for agents. The only thing we might run ourselves is one stateless MCP container. One analytics engineer owns it all, about a day a week once migrated, with no servers to patch. The part-by-part table is in [0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md) and [plan section 5](docs/plan.md#5-alternatives).
+
 ## Architecture
 
 <sub>In plain words: app actions, app data and sales data all land in one database; dbt cleans and checks them in steps (raw, then cleaned, then working steps, then tidy tables, then finished numbers); dashboards and AI assistants read only the finished, checked tables.</sub>
@@ -74,6 +104,29 @@ To ask questions yourself, open [Claude Code](https://claude.com/claude-code) in
 **How we know the numbers are right:** <sub>(like an exam with an answer key)</sub> the generator simulates a clean world, writes the true answers, then adds the mess (duplicates, anonymous browsing, two devices, internal users, dropped purchase events, refunds). dbt tests diff every user and every metric with that key in both directions, and each planted problem has a test that fails if its rule is removed ([0027](docs/decisions/0027-dbt-models-tested-against-answer-key.md)). On real data these become reconciliations against billing and the app database plus the Amplitude parallel run ([plan section 9](docs/plan.md#9-checks-before-committing-to-the-design)).
 
 **How agents get reliable answers:** <sub>(AI assistants can only read checked tables, and are tested with questions whose answers we know)</sub> the agent sees only tested tables, read-only. The skill says which table answers what and how to state caveats. Five [golden questions](agent/golden_questions.yml) with known answers run on every build. One is a planted wrong answer: counting `credits_purchased` events says 57 teams paid; the ledger says 61, because ad blockers drop some events and refunded top-ups still fire one.
+
+## Ongoing ownership
+
+<sub>In plain words: one person looks after it about a day a week; automatic checks raise the alarm before anyone sees a wrong number, changes to tracking are reviewed first, and personal data is locked down.</sub>
+
+| Topic | What we do | Decision |
+|---|---|---|
+| Data quality and monitoring | Checks in every build: freshness, keys, business rules, reconciliation to billing, daily volume per event. Build out of sight, publish only if every check passes, so readers keep yesterday's good data. One alert channel, one owner | [0017](docs/decisions/0017-data-quality-gates-and-few-alerts.md) |
+| Schema and event changes | Tracking plan in git, reviewed; renames through an alias table; unknown events kept out of metrics and reported daily; contracts on marts so a breaking change fails in CI | [0018](docs/decisions/0018-event-changes-through-git.md) |
+| Sensitive-data access | No message or document text collected; personal data dropped in staging; BigQuery roles, masking and row rules; agents see only metrics and non-PII marts; audit logs; EU region | [0022](docs/decisions/0022-bigquery-native-access-controls.md) |
+| App data and deletes | Copied by CDC; deletions honoured, published totals kept | [0021](docs/decisions/other.md#0021-cdc-for-app-data) |
+
+**Main failure risks and how we detect them** (all 13 in [operations.md](docs/operations.md#4-main-failure-risks-and-how-we-detect-them)):
+
+| Risk | Detected by |
+|---|---|
+| An app release stops sending an event, or renames it | Daily count per event against the same weekday's median; new-event report |
+| The RudderStack sync stalls | Freshness check: warn at 6 hours, error at 24 |
+| Ad blockers drop client events | Signup events reconciled with the app's users table; paid always from billing |
+| An identity bug merges or splits people | Stitched users compared with app users |
+| An agent gives a wrong answer | Golden questions on every build; the agent's query log |
+
+In the prototype, the build tests and the agent's publish-on-pass database are built; the rest is described.
 
 ## Where each part of the brief is answered
 
