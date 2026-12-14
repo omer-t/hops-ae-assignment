@@ -1,0 +1,10 @@
+event_text,is_meaningful,is_key_action,is_lifecycle
+signup_completed,false,false,true
+logged_in,false,false,false
+app_opened,false,false,false
+message_sent,true,false,false
+doc_edited,true,false,false
+agent_run,true,true,false
+skill_run,true,true,false
+teammate_invited,true,false,false
+credits_purchased,false,false,true

@@ -31,5 +31,6 @@ New decisions copy [0000-template.md](0000-template.md) and take the next number
 | [0023](0023-agent-skill-and-wrong-answer-loop.md) | Agents get an analytics skill on top of the MCP tools, and wrong answers feed a loop | Proposed |
 | [0024](0024-scope-build-core-describe-rest.md) | Build the core, describe the rest | Accepted |
 | [0025](0025-reuse-existing-mcp-server.md) | Reuse an existing MCP server; govern with a restricted database and a skill | Accepted |
+| [0026](0026-generator-shape-and-scope.md) | The generator simulates a clean world, derives the answer key from it, then plants a short list of problems | Accepted |
 
 "Proposed" means it is in the plan and not yet confirmed by the person; it becomes "Accepted" once confirmed or once the prototype is built on it.

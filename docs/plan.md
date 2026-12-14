@@ -377,6 +377,8 @@ The full list is in the [decision log](decisions/README.md).
 | Finance defines MRR as top-up bookings, not credits consumed | [0020](decisions/0020-metrics-for-credit-pricing.md) | Bookings as MRR, usage revenue as a health metric |
 | Most revenue is enterprise contracts | [0020](decisions/0020-metrics-for-credit-pricing.md) | Contract MRR as headline, usage as expansion signal |
 | Free-credit abuse is the bigger problem | [0010](decisions/0010-third-metric-retention-by-channel.md) | Third metric becomes free-credit abuse rate |
+| Interviewers care more about robustness than speed | [0026](decisions/0026-generator-shape-and-scope.md) | Add clock skew, late events and a rename to the generator (about 60 lines, three tests) |
+| Real Hops data is available | [0026](decisions/0026-generator-shape-and-scope.md) | Validate against a trusted reference report; keep the key for edge cases |
 | Enterprise customers require full data separation | [0022](decisions/0022-bigquery-native-access-controls.md) | Per-customer row access policies or datasets |
 | A real-time product need (question 4) | [0003](decisions/0003-keep-rudderstack.md), [0014](decisions/0014-batch-orchestration-no-streaming.md) | A stream for that one use case, batch for the rest |
 | Hops already relies on RudderStack Profiles | [0003](decisions/0003-keep-rudderstack.md), [0007](decisions/0007-identity-stitching.md) | Use Profiles, validated against our identity rules |
