@@ -30,15 +30,26 @@ Full map: [plan section 4](docs/plan.md#4-requirements-and-scope-what-each-tool-
 
 <sub>In plain words: another analytics tool would keep product data in its own silo, and running our own servers needs someone on call. A warehouse Hops already has, with every part rented as a service, avoids both.</sub>
 
-| Option | Why not |
-|---|---|
-| Keep Amplitude and import billing and CRM data into it | Keeps the cost and the inflexibility; joins stay limited; agents can't query it well |
-| Switch to Mixpanel or PostHog Cloud | Still a separate copy of the data, so the join problem remains |
-| Self-host PostHog or ClickHouse | Cheapest only at billions of events a month, and someone must run servers, upgrades, backups and on-call |
-| A warehouse-native analytics app (Mitzu, Kubit) | Another licence, and it still needs the warehouse and models first; kept as an add-on if PMs need it |
-| **Chosen: BigQuery + dbt + dashboards + agents** | We give up PMs' point-and-click exploration, and a new metric becomes a pull request |
+We compared the usual ways to replace or work around Amplitude. Each tool is named because it is the best-known example of its kind, so an interviewer can map the option to something they know.
 
-**Managed or self-hosted, and who runs it.** Every part is managed: RudderStack Cloud, BigQuery, Datastream for the app database, dbt Core run by a scheduled GitHub Action, a hosted dashboard tool, Google's MCP tools for agents. The only thing we might run ourselves is one stateless MCP container. One analytics engineer owns it all, about a day a week once migrated, with no servers to patch. The part-by-part table is in [0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md) and [plan section 5](docs/plan.md#5-alternatives).
+| Option | What it is | Why not |
+|---|---|---|
+| Keep Amplitude and import billing and CRM data into it | Amplitude can load extra data from other systems | Keeps the cost and the inflexibility; joins stay limited; agents can't query it well |
+| Switch to Mixpanel or PostHog Cloud | Product analytics tools like Amplitude, run as a service. Mixpanel is its closest rival; PostHog also lets you query with SQL and adds session replay | Still a separate copy of the data, so the join problem remains |
+| Self-host PostHog or ClickHouse | Run the analytics tool on our own servers. ClickHouse is a very fast open-source database for event data (PostHog runs on it) | Cheapest only at billions of events a month, and someone must run servers, upgrades, backups and on-call |
+| A warehouse-native analytics app (Mitzu, Kubit) | Apps that draw Amplitude-style funnels and retention charts directly on our own warehouse, without copying the data | Another licence, and it still needs the warehouse and models first; kept as an add-on if PMs need it |
+| **Chosen: BigQuery + dbt + dashboards + agents** | Hops' own data warehouse, with dbt to turn raw data into checked tables | We give up PMs' point-and-click exploration, and a new metric becomes a pull request |
+
+**Managed or self-hosted, and who runs it.** Every part is a managed service (someone else runs the servers):
+
+- **RudderStack Cloud** collects the app's events, as today.
+- **BigQuery** stores everything; Hops already uses it.
+- **Datastream**, Google Cloud's service for copying a database's changes into BigQuery, copies the app database. Named because it is the built-in option on Google Cloud, where Hops runs.
+- **dbt Core**, the free version of dbt, runs on a schedule in **GitHub Actions**, GitHub's built-in way to run scripts on a timer, where the code already lives.
+- **A hosted dashboard tool**: whatever Hops already uses; otherwise Looker Studio, Google's free dashboard tool built for BigQuery.
+- **Google's MCP tools for BigQuery**, Google's ready-made connectors that let AI assistants query BigQuery.
+
+The only thing we might run ourselves is one small MCP container (a self-run copy of Google's connector) that stores no data. One analytics engineer owns it all, about a day a week once migrated, with no servers to patch. The part-by-part table is in [0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md) and [plan section 5](docs/plan.md#5-alternatives).
 
 ## Architecture
 
@@ -63,23 +74,23 @@ The prototype is a small, free copy of the production design that runs on a lapt
 
 | Production | Prototype in this repo |
 |---|---|
-| BigQuery, dbt on a schedule in CI | DuckDB file, `dbt build` ([0005](docs/decisions/other.md#0005-prototype-on-duckdb-and-dbt)) |
+| BigQuery, dbt on a schedule in CI | DuckDB, a small free database that runs on a laptop, so anyone can run the prototype without a cloud account; same dbt project ([0005](docs/decisions/other.md#0005-prototype-on-duckdb-and-dbt)) |
 | RudderStack warehouse tables, CDC from the app DB | [`generator/`](generator/README.md): same schemas, seeded, with an answer key ([0026](docs/decisions/other.md#0026-generator-shape-and-scope)) |
-| Agent service account limited by IAM to `metrics` and `marts` | `data/agent.duckdb` holding only those tables, written after every test passes |
-| Google's MCP tools for BigQuery | Open-source `mcp-server-motherduck`, read-only, file access off ([0025](docs/decisions/0025-reuse-existing-mcp-server.md)) |
+| An agent login (service account) that Google's permission system (IAM) limits to the `metrics` and `marts` tables | `data/agent.duckdb` holding only those tables, written after every test passes |
+| Google's MCP tools for BigQuery | `mcp-server-motherduck`, a free, ready-made connector that lets an AI assistant query a DuckDB file, made by the company behind DuckDB's cloud service. Read-only, file access off ([0025](docs/decisions/0025-reuse-existing-mcp-server.md)) |
 
 ## Run it
 
 <sub>In plain words: two commands install the tools and run everything, from making the data to checking the answers.</sub>
 
-Needs Python 3.10+ and `make`; [uv](https://docs.astral.sh/uv/) only for the agent.
+Needs Python 3.10+ and `make`. The agent part also needs [uv](https://docs.astral.sh/uv/), a Python tool installer that downloads and starts the connector.
 
 ```sh
 pip install -r requirements.txt
 make demo    # generate data, dbt build with its 53 tests, write the agent's database, run the golden questions
 ```
 
-To ask questions yourself, open [Claude Code](https://claude.com/claude-code) in this folder after `make demo`. It picks up the read-only MCP server from [`.mcp.json`](.mcp.json) and the skill [`agent/SKILL.md`](agent/SKILL.md) (linked from `.claude/skills/`). Try "Which acquisition channel brings users who stay?" Any other MCP client can use the same server command.
+To ask questions yourself, open [Claude Code](https://claude.com/claude-code), Anthropic's AI assistant for the terminal, in this folder after `make demo`. In the demo it plays the agent that a GTM or product person would ask. It picks up the read-only MCP server from [`.mcp.json`](.mcp.json) and the skill [`agent/SKILL.md`](agent/SKILL.md) (linked from `.claude/skills/`). Try "Which acquisition channel brings users who stay?" Any other MCP client can use the same server command.
 
 ## The three metrics
 
@@ -158,7 +169,7 @@ In the prototype, the build tests and the agent's publish-on-pass database are b
 | Hops already has a definition of active | [0008](docs/decisions/0008-definition-of-active.md) | Use theirs |
 | Many shared devices | [0007](docs/decisions/0007-identity-stitching.md) | Don't credit anonymous events to the later user |
 | Free-credit abuse is the bigger problem | [0010](docs/decisions/0010-third-metric-retention-by-channel.md) | Third metric becomes free-credit abuse rate |
-| More than about ten metrics, or agents often misuse the tables | [0006](docs/decisions/other.md#0006-semantic-layer-is-dbt-metric-models), [0025](docs/decisions/0025-reuse-existing-mcp-server.md) | MetricFlow, or a typed metric tool for agents |
+| More than about ten metrics, or agents often misuse the tables | [0006](docs/decisions/other.md#0006-semantic-layer-is-dbt-metric-models), [0025](docs/decisions/0025-reuse-existing-mcp-server.md) | MetricFlow (dbt's tool for defining a metric once and asking for any slice of it), or a "query this metric" tool for agents |
 | Agent users need different access (support versus GTM) | [0025](docs/decisions/0025-reuse-existing-mcp-server.md) | One agent service account per role, with row access policies |
 | Amplitude costs above about $60k a year, or below about $8k | [0016](docs/decisions/other.md#0016-honest-estimates) | Above: payback within months. Below: argue on joins and agents, and cut scope |
 | A real-time product need | [0014](docs/decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming) | A stream for that one use case, batch for the rest |
