@@ -1,0 +1,12 @@
+hops:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/warehouse.duckdb
+      # The raw tables stay in the generator's file, attached read-only, as a warehouse would land them.
+      attach:
+        - path: ../data/raw.duckdb
+          alias: raw
+          read_only: true
+      threads: 4

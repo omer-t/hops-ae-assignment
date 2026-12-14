@@ -1,0 +1,29 @@
+version: 2
+# The governed answers. Each table has one definition, written in its SQL header and here,
+# and is tested against the generator's answer key (tests/assert_*_matches_answer_key.sql).
+models:
+  - name: metric_wau
+    description: >
+      Weekly active users. Active = at least one meaningful event (message_sent, doc_edited, agent_run,
+      skill_run, teammate_invited) in the ISO week, Monday to Sunday UTC, by a non-internal user.
+      broad_wau also counts logins and app opens. Users are stitched across devices.
+    columns:
+      - name: week_start
+        data_tests: [unique, not_null]
+  - name: metric_signup_funnel
+    description: >
+      Per signup week: signups (app users table), users with a key action (agent or skill run) within 14 days,
+      and users whose team paid (first top-up not refunded in full within 14 days) within 30 days, split by
+      whether they paid after the key action (in order) or not. Cohorts are incomplete until 30 days after
+      the end of the week; do not read them as low conversion.
+    columns:
+      - name: cohort_week_start
+        data_tests: [unique, not_null]
+  - name: metric_retention_by_channel
+    description: >
+      Per signup week and first-touch channel: signups, users active 22 to 28 days after signup, users paid within
+      30 days, bookings and usage revenue in the first 30 days. small_cell marks cells under 20 signups:
+      too small to compare channels on.
+    data_tests:
+      - unique:
+          arguments: {column_name: "cohort_week_start || channel"}

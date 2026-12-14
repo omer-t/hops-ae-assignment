@@ -1,6 +1,6 @@
 # 0010: Third metric is week-4 retention and revenue by acquisition channel
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-14
 - **Plan section:** [7.3 Metric 3](../plan.md#metric-3-our-choice-week-4-retention-and-revenue-by-acquisition-channel)
 
@@ -19,7 +19,7 @@ The brief lets us choose the third metric. It should show what the new architect
 
 ## Decision
 
-Per signup cohort and channel: signups, share active in days 22 to 28 after signup, share whose team paid, and usage revenue per signup in the first 30 days (credits consumed × price per credit, free credits at $0; see 0020). Channel is first-touch UTM from the earliest stitched anonymous page view, mapped by a seed table; otherwise "unknown" (in production, fall back to the CRM lead source first). Cells under 20 users are flagged.
+Per signup cohort and channel: signups, share active in days 22 to 28 after signup, share whose team paid, and usage revenue per signup in the first 30 days (credits consumed × price per credit, free credits at $0; see 0020). Channel comes from the user's earliest page view over all their stitched devices, classified by the `channel_mapping` seed: a UTM rule first, then the referrer domain (organic search), else direct (in production, fall back to the CRM lead source before direct). Cells under 20 users are flagged.
 
 ## Why
 

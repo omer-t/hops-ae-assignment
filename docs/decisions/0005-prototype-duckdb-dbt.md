@@ -1,6 +1,6 @@
 # 0005: Build the prototype on DuckDB and dbt
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-14
 - **Plan section:** [7.1 Stack](../plan.md#71-stack-by-the-ponytail-ladder)
 

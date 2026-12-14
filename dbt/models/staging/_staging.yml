@@ -1,0 +1,48 @@
+version: 2
+# Staging: rename, type and deduplicate the raw tables. No business rules except the paid
+# refund flag, which is a fact about a purchase. PII (emails, names) stops here.
+models:
+  - name: stg_rudderstack__tracks
+    description: Product events, one row per RudderStack message id (duplicates from retries removed).
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_name
+        data_tests:
+          - relationships: {arguments: {to: ref('event_catalog'), field: event_text}}
+  - name: stg_rudderstack__pages
+    description: Page views, one row per message id. user_id is null before sign-in.
+    columns:
+      - name: page_id
+        data_tests: [unique, not_null]
+  - name: stg_rudderstack__identifies
+    description: Identify calls tying a device (anonymous_id) to a user. Email and names dropped.
+    columns:
+      - name: identify_id
+        data_tests: [unique, not_null]
+  - name: stg_app__users
+    description: Signed-up users from the app database, the source of truth for signups. Only the email domain is kept.
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+      - name: team_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_app__teams'), field: team_id}}
+  - name: stg_app__teams
+    columns:
+      - name: team_id
+        data_tests: [unique, not_null]
+  - name: stg_billing__credit_purchases
+    description: Successful credit top-ups from billing, the source of truth for paid and bookings.
+    columns:
+      - name: purchase_id
+        data_tests: [unique, not_null]
+  - name: stg_billing__credit_ledger
+    description: Every credit movement per team.
+    columns:
+      - name: entry_id
+        data_tests: [unique, not_null]
+      - name: entry_type
+        data_tests:
+          - accepted_values: {arguments: {values: [grant_free, purchase, consumption, refund]}}

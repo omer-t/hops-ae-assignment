@@ -224,7 +224,7 @@ The generator also writes an **answer key** (`expected/*.csv`): the true WAU per
 
 Why this one: it needs everything Amplitude struggles with in one query: anonymous pre-signup touch attribution (identity stitching), product activity (events), revenue (billing) and lead source (CRM). It answers a real GTM question: "which channels bring users who stay and pay?"
 
-- **Channel**: first-touch UTM source/medium from the user's earliest stitched anonymous page view, mapped to channel groups by a seed table (paid search, organic, referral, partner, direct). Fallback to the CRM lead source, then "unknown". We show how many users fall to each fallback.
+- **Channel**: from the user's earliest page view over all their stitched devices, classified by the `channel_mapping` seed: a UTM rule first (paid search, partner), then the referrer domain (organic search), else direct. In production, the CRM lead source comes before direct, and we show how many users fall to each fallback.
 - **Retained in week 4**: active (WAU definition) in days 22 to 28 after signup.
 - **Revenue**: usage revenue in the first 30 days (credits consumed × price paid per credit, free credits at $0), plus bookings shown beside it, normalised to USD ([0020](decisions/0020-metrics-for-credit-pricing.md)).
 - **Output**: per signup cohort and channel: signups, week-4 retained share, paid share, usage revenue per signup.
@@ -232,20 +232,27 @@ Why this one: it needs everything Amplitude struggles with in one query: anonymo
 
 ### 7.4 dbt project layout
 
+Built ([0027](decisions/0027-dbt-models-tested-against-answer-key.md)). `make build` generates the data and runs `dbt build`: seeds, models and every test, into `data/warehouse.duckdb`, in seconds.
+
 ```
 dbt/
   models/
-    staging/        stg_rudderstack__tracks, __identifies, __pages, stg_app__users,
-                    stg_app__credit_ledger, stg_app__teams, stg_crm__companies, ...
-    intermediate/   int_identity_graph, int_events_stitched, int_first_touch
-    marts/          dim_users, dim_teams, fct_events, fct_credit_ledger, fct_team_revenue
+    staging/        stg_rudderstack__tracks, __pages, __identifies   dedupe on message id, PII dropped
+                    stg_app__users, stg_app__teams, stg_billing__credit_purchases, __credit_ledger
+    intermediate/   int_identity_map         device -> user (0007)
+                    int_first_touch          earliest page view over all devices -> channel (0010)
+                    int_consumption_valued   credits consumed x price paid, oldest first (0020)
+                    int_weeks                ISO week spine
+    marts/          fct_events               deduplicated, stitched, flagged by the event catalog
+                    dim_users                one row per user: every fact the metrics need
     metrics/        metric_wau, metric_signup_funnel, metric_retention_by_channel
-  seeds/            meaningful_events.csv, event_aliases.csv, channel_mapping.csv, fx_rates.csv
-  tests/            answer-key comparisons, funnel monotonicity, reconciliation
-  metrics.yml       catalog: name, definition, grain, dimensions, owner, caveats
+  tests/            answer-key diffs (users, each metric, identity, pre-signup pages, duplicates),
+                    every consumed credit valued
 ```
 
-Each model gets `unique` / `not_null` / `relationships` / `accepted_values` tests where they apply, and a description, because the descriptions are what the agent reads.
+Seeds are read in place, not copied: `generator/reference/` (event catalog, channel rules) so the models and the key share one definition, and `expected/` (the answer key) into an `answer_key` schema used only by tests. "Now" is the `as_of` variable, the generator's cutoff, so results do not change with the day you run them.
+
+Every key gets `unique` / `not_null` / `relationships` / `accepted_values` tests where they apply, and every model a description, because the descriptions are what the agent reads. Not built: `dim_teams` and team revenue models (one user per team in the data), an event alias seed, FX rates, CRM, a separate `metrics.yml` catalog (the model descriptions serve).
 
 ### 7.5 Agent access
 
@@ -346,7 +353,7 @@ One PR per step, each green on its own:
 
 1. Plan and decisions (done).
 2. Generator + answer key + its test (in progress).
-3. dbt models: staging, identity, marts, the three metrics, answer-key tests.
+3. dbt models: staging, identity, marts, the three metrics, answer-key tests (done).
 4. Agent setup (`agent.duckdb`, MCP config, `SKILL.md`, golden questions) and the README with the highlighted alternatives table.
 5. Final pass by the candidate: run `make demo`, read the README and the must-know decisions.
 
@@ -379,6 +386,7 @@ The full list is in the [decision log](decisions/README.md).
 | Free-credit abuse is the bigger problem | [0010](decisions/0010-third-metric-retention-by-channel.md) | Third metric becomes free-credit abuse rate |
 | Interviewers care more about robustness than speed | [0026](decisions/0026-generator-shape-and-scope.md) | Add clock skew, late events and a rename to the generator (about 60 lines, three tests) |
 | Real Hops data is available | [0026](decisions/0026-generator-shape-and-scope.md) | Validate against a trusted reference report; keep the key for edge cases |
+| Teams have many members | [0027](decisions/0027-dbt-models-tested-against-answer-key.md) | Add `dim_teams` for paid and revenue, so a team's top-up is not counted once per member |
 | Enterprise customers require full data separation | [0022](decisions/0022-bigquery-native-access-controls.md) | Per-customer row access policies or datasets |
 | A real-time product need (question 4) | [0003](decisions/0003-keep-rudderstack.md), [0014](decisions/0014-batch-orchestration-no-streaming.md) | A stream for that one use case, batch for the rest |
 | Hops already relies on RudderStack Profiles | [0003](decisions/0003-keep-rudderstack.md), [0007](decisions/0007-identity-stitching.md) | Use Profiles, validated against our identity rules |
@@ -398,4 +406,4 @@ The final README will carry this table, highlighted the same way.
 
 ---
 
-Prices for Amplitude, BigQuery, Snowflake and RudderStack are now in [estimates.md](estimates.md); ELT and BI tool prices are still unpriced. Not checked yet: whether dbt-duckdb and MetricFlow versions install cleanly here. Main risk: the whole design rests on assumption A4 (Experiment, replay and Audiences unused); if they are used, scope grows.
+Prices for Amplitude, BigQuery, Snowflake and RudderStack are now in [estimates.md](estimates.md); ELT and BI tool prices are still unpriced. dbt-core 1.12 with dbt-duckdb 1.11 installs and builds cleanly; MetricFlow is not used (0006). Main risk: the whole design rests on assumption A4 (Experiment, replay and Audiences unused); if they are used, scope grows.

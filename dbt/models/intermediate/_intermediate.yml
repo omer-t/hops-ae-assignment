@@ -1,0 +1,26 @@
+version: 2
+models:
+  - name: int_identity_map
+    description: One row per device (anonymous_id) and the user it belongs to (decision 0007).
+    columns:
+      - name: anonymous_id
+        data_tests: [unique, not_null]
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_app__users'), field: user_id}}
+  - name: int_first_touch
+    description: Each user's earliest page view over all their devices, and its channel (decision 0010).
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+  - name: int_consumption_valued
+    description: Each credit consumption valued at the price paid for the credits it used, oldest first (decision 0020).
+    columns:
+      - name: entry_id
+        data_tests: [unique, not_null]
+  - name: int_weeks
+    description: ISO week spine (Mondays, UTC) up to the last full week before as_of.
+    columns:
+      - name: week_start
+        data_tests: [unique, not_null]

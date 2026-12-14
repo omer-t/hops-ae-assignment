@@ -1,6 +1,6 @@
 # 0020: Metrics follow Hops' credit pricing and team accounts
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-14
 - **Plan section:** [7.3 The three metrics](../plan.md#73-the-three-metrics); context in [context.md](../context.md)
 
@@ -24,6 +24,8 @@ We assumed seats with a trial, then a subscription. Hops actually charges per us
 - **Revenue in metric 3 and MRR:** usage revenue per month (credits consumed × the price paid for those credits, oldest credits consumed first, free credits worth $0), plus enterprise contract value per month. Bookings reported beside it.
 - **Churn (for the role's MRR/churn question):** a paying team with no credit consumption for 60 days, or whose balance expired unused.
 - **WAU:** the rule in 0008, with the allowlist above and an AI-active breakdown.
+
+**In the prototype** (`int_consumption_valued`): each team's credits form one queue. The free grant and each top-up cover a range of it in purchase order, each consumption takes the next range in time order, and the overlap of the two ranges is the credits it used from that lot, valued at the lot's price. Plain window sums, no loops. Enterprise deals and churn are described, not built ([0024](0024-scope-build-core-describe-rest.md)).
 
 ## Why
 

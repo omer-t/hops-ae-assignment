@@ -1,0 +1,45 @@
+version: 2
+models:
+  - name: fct_events
+    description: >
+      One row per product event, deduplicated, tied to a user, with the event catalog's flags.
+      is_meaningful = counts as active; is_key_action = funnel key action; is_lifecycle = not product use.
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_users'), field: user_id}}
+      - name: is_meaningful
+        data_tests: [not_null]
+  - name: dim_users
+    description: >
+      One row per signed-up user with every fact the three metrics need: internal flag, first-touch channel,
+      key action, paid, week-4 retention, bookings and usage revenue in the first 30 days. The metric tables
+      are sums of this one. Internal users are included and flagged; metrics exclude them.
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+      - name: is_internal
+        description: Staff email domain or a test team. Excluded from every metric.
+        data_tests: [not_null]
+      - name: channel
+        description: First-touch channel; null only for internal users, who have no marketing page views.
+        data_tests:
+          - accepted_values: {arguments: {values: [paid_search, organic, partner, direct]}}
+          - not_null: {config: {where: "not is_internal"}}
+      - name: has_key_action_14d
+        description: First agent_run or skill_run within 14 days of signup.
+      - name: is_paid_30d
+        description: The team's first top-up not refunded in full within 14 days came within 30 days of signup.
+      - name: is_retained_w4
+        description: A meaningful event 22 to 28 days after signup. False until those days are over (is_week4_observable).
+      - name: bookings_usd_30d
+        description: Top-up cash in the first 30 days, net of refunds.
+      - name: usage_revenue_usd_30d
+        description: Credits consumed in the first 30 days times the price paid per credit, oldest first, free credits at $0.
+      - name: funnel_stage
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [signed_up, key_action, paid_in_order, paid_out_of_order]}}

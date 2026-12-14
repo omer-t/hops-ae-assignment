@@ -31,7 +31,7 @@ Two kinds: events from the product (instrumentation) and tables from other syste
 1. The tracking plan lives in git. A new or changed event is a pull request: name, properties, types, owner, and whether it is a "meaningful" event for WAU.
 2. RudderStack enforces the plan at ingestion (violating events are dropped or flagged per its tracking-plan settings, set to flag-and-forward at first so nothing is lost silently).
 3. **Renames** go through the `event_aliases` seed (old name, new name, effective date) so history stays continuous. The prototype plants this case (`Signed Up` to `signup_completed` in week 8) and tests it.
-4. **Unknown events** land in raw but do not reach metrics until added to `meaningful_events`. A daily "new event names" report lists them, which also catches an engineer shipping an event without a pull request.
+4. **Unknown events** land in raw but do not reach metrics until added to the `event_catalog` seed. A daily "new event names" report lists them, which also catches an engineer shipping an event without a pull request.
 5. **Breaking changes** (removing a property, changing a type): the tracking-plan pull request must list the models using it. CI runs `dbt build` with the plan's new schema on a copy.
 
 **Downstream models**

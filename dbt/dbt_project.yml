@@ -1,0 +1,33 @@
+name: hops
+version: "1.0"
+profile: hops
+config-version: 2
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+# The reference CSVs are shared with the generator, so they are read from where it keeps them,
+# never copied: the models and the answer key cannot drift apart on what "meaningful" or "paid search" mean.
+seed-paths: ["../generator/reference", "../expected"]
+
+vars:
+  # The warehouse snapshot time. Retention and cohort completeness are judged as of this moment.
+  # In production this is the build time; here it is the generator's cutoff so results are reproducible.
+  as_of: "2026-04-27 00:00:00"
+  internal_email_domain: hops-internal.example
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  hops:
+    staging: {+materialized: view, +schema: staging}
+    intermediate: {+materialized: table, +schema: intermediate}
+    marts: {+materialized: table, +schema: marts}
+    metrics: {+materialized: table, +schema: metrics}
+
+seeds:
+  hops:
+    +schema: answer_key          # expected/*.csv: the generator's truth, used only by tests
+    event_catalog: {+schema: reference}
+    channel_mapping: {+schema: reference}
