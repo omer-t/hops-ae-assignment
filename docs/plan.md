@@ -12,7 +12,7 @@ Learn first: [0002](decisions/0002-retire-amplitude-warehouse-centric.md) (archi
 
 > **Update 2026-12-14:** public information about Hops and the role replaced several of these guesses. See [context.md](context.md). A1, A2 and A6 are revised below, and the [decision log](decisions/README.md) reflects them.
 
-We know nothing about Hops' product, so we pick a shape that is common and say so. Each assumption names what would change if it is wrong.
+Where public information is missing, we pick a shape that is common and say so. Each assumption names what would change if it is wrong.
 
 | # | Assumption | If wrong |
 |---|---|---|
@@ -29,7 +29,7 @@ We know nothing about Hops' product, so we pick a shape that is common and say s
 Asked in the hand-in, ordered by how much the answer could change the design.
 
 1. Which Amplitude features are actually used, and by how many people? (Query the Amplitude usage report, or ask.) Experiment, session replay, Audiences and the Amplitude SDK's own autocapture each change scope.
-2. Is there a warehouse today, and which? Reusing it beats picking a new one.
+2. What already lands in BigQuery today (RudderStack, app database, CRM), and who owns it?
 3. What is "active" for Hops' product, and what is the key action? We will propose definitions, but these are product decisions.
 4. Who asks analytics questions today, how often, and how fresh do answers need to be? Daily freshness is far cheaper than real time.
 5. What sensitive data flows through events today (emails in properties, free text)? Any regulatory needs (GDPR, SOC 2, HIPAA)?
@@ -84,7 +84,7 @@ Reliability comes from three rules, not from tooling:
 | dbt adapter | Mature | Mature | Good | Good (dbt-duckdb) |
 | Fit at 30M events/month | Good, cheap on-demand | Good | Very fast, more modelling care | Good, younger product |
 
-Recommendation: whichever warehouse Hops already has. If none, BigQuery or Snowflake, decided by the cloud Hops runs on. ClickHouse only if sub-second interactive exploration over billions of events becomes a requirement. The prototype runs on DuckDB because it is free, local and speaks the same SQL; the dbt project moves to BigQuery or Snowflake with an adapter change and a few function renames (we will list them).
+Hops already runs BigQuery on GCP ([context](context.md)), so that is the choice; the table shows it would also have been a sound pick from scratch. ClickHouse only if sub-second interactive exploration over billions of events becomes a requirement. The prototype runs on DuckDB because it is free, local and speaks the same SQL; the dbt project moves to BigQuery or Snowflake with an adapter change and a few function renames (we will list them).
 
 ### What we give up by choosing this
 

@@ -16,14 +16,14 @@ We assumed seats with a trial, then a subscription. Hops actually charges per us
 | Paying unit | User; team | **Team**, since the balance is shared. Funnel cohorts stay on user signup (the brief asks for signup), with "paid" meaning the user's team paid |
 | Revenue | Cash from top-ups; credits consumed valued at purchase price; enterprise contract value | **Report two numbers: bookings (cash in) and usage revenue (credits consumed × price paid per credit, free credits at $0)**. Enterprise contract value is added as monthly contract value |
 | "MRR" | Bookings per month; usage revenue per month; trailing 3-month average | **Usage revenue per month, plus enterprise monthly contract value**. Bookings shown beside it |
-| Active | Any meaningful action; AI actions only | **Meaningful collaboration or AI action** (message sent, doc edited, table edited, agent run, skill run, teammate invited), with "AI-active" as a breakdown |
+| Active | Any meaningful action; AI actions only | **Meaningful collaboration or AI action** (message sent, doc edited, agent run, skill run, teammate invited), with "AI-active" as a breakdown (described, not built) |
 
 ## Decision
 
 - **Funnel:** signup (app users table) → first key action (first agent or skill run, within 14 days) → paid (team's first top-up purchase not fully refunded within 14 days, or enterprise closed-won, within 30 days).
 - **Revenue in metric 3 and MRR:** usage revenue per month (credits consumed × the price paid for those credits, oldest credits consumed first, free credits worth $0), plus enterprise contract value per month. Bookings reported beside it.
 - **Churn (for the role's MRR/churn question):** a paying team with no credit consumption for 60 days, or whose balance expired unused.
-- **WAU:** the rule in 0008, with the allowlist above and an AI-active breakdown.
+- **WAU:** the rule in 0008, with the allowlist above. The AI-active breakdown is described, not built.
 
 **In the prototype** (`int_consumption_valued`): each team's credits form one queue. The free grant and each top-up cover a range of it in purchase order, each consumption takes the next range in time order, and the overlap of the two ranges is the credits it used from that lot, valued at the lot's price. Plain window sums, no loops. Enterprise deals and churn are described, not built ([0024](0024-scope-build-core-describe-rest.md)).
 

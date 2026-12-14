@@ -15,10 +15,10 @@ Four layers, from cheapest to most expensive to fix. A problem should be caught 
 
 Rules that keep this usable:
 
-- **Errors stop publishing.** `dbt build` runs in dependency order; a failed test skips downstream models, so marts and the agent keep serving yesterday's last good data rather than a half-built day. The catalog states the data's "as of" time so an agent can say "data as of 06:00 UTC".
+- **Errors stop publishing.** `dbt build` runs in dependency order and a failed test skips the models downstream of it. dbt has already written the model that failed, so the build writes to a staging dataset and swaps it into the published datasets only when every test passes (write, audit, publish). People and agents keep reading yesterday's last good data rather than a half-built day. In the prototype, `make` stops before writing the agent's database, which is the same idea on one file. The catalog states the data's "as of" time so an agent can say "data as of 06:00 UTC".
 - **Warnings go to a channel, errors page the owner in working hours.** One Slack channel, one named owner. No dashboard of dashboards.
 - **Alerts must be actionable.** Each alert text says which check, which source, the value and the usual cause. A check that fires more than twice without action is tuned or deleted.
-- **Prototype scope:** layers 2 to 4 are real tests that run in `make demo`, including the reconciliations against the answer key. Freshness thresholds and Slack delivery are documented, not wired (name what we skip).
+- **Prototype scope:** layer 2 runs in `make demo`, and the answer-key diffs stand in for layer 4's reconciliations. Freshness (layer 1), the business-rule tests (layer 3), the volume check, write-audit-publish and Slack delivery are documented, not built (name what we skip).
 
 Metric-level checks for the three prototype metrics are in the [README](../README.md#the-three-metrics); the parallel run against Amplitude (plan section 9, check 4) is the first big test of all of them.
 
@@ -30,7 +30,7 @@ Two kinds: events from the product (instrumentation) and tables from other syste
 
 1. The tracking plan lives in git. A new or changed event is a pull request: name, properties, types, owner, and whether it is a "meaningful" event for WAU.
 2. RudderStack enforces the plan at ingestion (violating events are dropped or flagged per its tracking-plan settings, set to flag-and-forward at first so nothing is lost silently).
-3. **Renames** go through the `event_aliases` seed (old name, new name, effective date) so history stays continuous. The prototype plants this case (`Signed Up` to `signup_completed` in week 8) and tests it.
+3. **Renames** go through the `event_aliases` seed (old name, new name, effective date) so history stays continuous. Described, not built: the prototype has no rename ([0026](decisions/other.md#0026-generator-shape-and-scope)).
 4. **Unknown events** land in raw but do not reach metrics until added to the `event_catalog` seed. A daily "new event names" report lists them, which also catches an engineer shipping an event without a pull request.
 5. **Breaking changes** (removing a property, changing a type): the tracking-plan pull request must list the models using it. CI runs `dbt build` with the plan's new schema on a copy.
 

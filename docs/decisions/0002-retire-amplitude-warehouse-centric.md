@@ -6,7 +6,7 @@
 
 ## Context
 
-The brief names three pains: Amplitude is expensive, inflexible, and hard to join with operational data. It also wants AI agents to self-serve analytics. Assumptions: B2B SaaS (A1), Stripe-like billing and a CRM (A2), about 30M events a month (A5), a data team of one or two (A6).
+The brief names three pains: Amplitude is expensive, inflexible, and hard to join with operational data. It also wants AI agents to self-serve analytics. Assumptions: a B2B collaborative AI workspace with prepaid team credits (A1), a credit ledger in the app database and a CRM (A2), about 30M events a month (A5), BigQuery and dbt owned by a data team of one or two (A6).
 
 ## Options considered
 
