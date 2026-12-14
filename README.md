@@ -4,7 +4,7 @@ Answer to the [Analytics Engineer assignment](ASSIGNMENT.md). The full reasoning
 
 ## Summary
 
-- **Proposal.** Keep RudderStack for collection and point it at BigQuery, next to the app database (credit ledger, by CDC) and the CRM. dbt models and tests everything; each metric is defined once in a dbt model. People read it through a BI tool, agents through a standard MCP server that can only see the metric tables and non-PII marts, guided by a short skill. Amplitude is switched off after a four-week parallel run ([0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md), [0003](docs/decisions/0003-keep-rudderstack.md)).
+- **Proposal.** Keep RudderStack for collection and point it at BigQuery, next to the app database (credit ledger, by CDC) and the CRM. dbt models and tests everything; each metric is defined once in a dbt model. People read it through a BI tool, agents through a standard MCP server that can only see the metric tables and non-PII marts, guided by a short skill. Amplitude is switched off after a four-week parallel run ([0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md), [0003](docs/decisions/other.md#0003-keep-rudderstack)).
 - **Why.** It removes the join problem at the root, gives agents governed definitions instead of raw events, and every part is a managed service a team of one or two can own. It is **not** clearly cheaper at Hops' likely size; we say so and show the arithmetic ([estimates](docs/estimates.md#5-does-it-save-money-an-honest-answer)).
 - **Prototype.** Synthetic RudderStack events and a credit ledger with five planted problems, dbt models for three metrics, tested against an answer key, and an agent setup built from existing tools. `make demo` runs it from nothing in seconds.
 
@@ -27,8 +27,8 @@ flowchart LR
 
 | Production | Prototype in this repo |
 |---|---|
-| BigQuery, dbt on a schedule in CI | DuckDB file, `dbt build` ([0005](docs/decisions/0005-prototype-duckdb-dbt.md)) |
-| RudderStack warehouse tables, CDC from the app DB | [`generator/`](generator/README.md): same schemas, seeded, with an answer key ([0026](docs/decisions/0026-generator-shape-and-scope.md)) |
+| BigQuery, dbt on a schedule in CI | DuckDB file, `dbt build` ([0005](docs/decisions/other.md#0005-prototype-on-duckdb-and-dbt)) |
+| RudderStack warehouse tables, CDC from the app DB | [`generator/`](generator/README.md): same schemas, seeded, with an answer key ([0026](docs/decisions/other.md#0026-generator-shape-and-scope)) |
 | Agent service account limited by IAM to `metrics` and `marts` | `data/agent.duckdb` holding only those tables, written after every test passes |
 | Google's MCP tools for BigQuery | Open-source `mcp-server-motherduck`, read-only, file access off ([0025](docs/decisions/0025-reuse-existing-mcp-server.md)) |
 
@@ -66,7 +66,7 @@ To ask questions yourself, open [Claude Code](https://claude.com/claude-code) in
 | Assumptions and questions for Hops | [Plan sections 2 and 3](docs/plan.md#2-assumptions-to-state-in-the-hand-in), [what we know about Hops](docs/context.md) |
 | Checks before committing to the design | [Plan section 9](docs/plan.md#9-checks-before-committing-to-the-design) |
 | Estimates and how we got them | [estimates.md](docs/estimates.md) |
-| Data quality, schema changes, sensitive data, failure risks | [operations.md](docs/operations.md), [0017](docs/decisions/0017-data-quality-gates-and-alerting.md), [0018](docs/decisions/0018-event-change-control.md), [0022](docs/decisions/0022-bigquery-native-access-controls.md) |
+| Data quality, schema changes, sensitive data, failure risks | [operations.md](docs/operations.md), [0017](docs/decisions/other.md#0017-data-quality-gates-and-few-alerts), [0018](docs/decisions/other.md#0018-event-changes-through-git), [0022](docs/decisions/other.md#0022-bigquery-native-access-controls) |
 | Built versus only described | [Plan section 0](docs/plan.md#0-scope-and-budget), [0024](docs/decisions/0024-scope-build-core-describe-rest.md) |
 
 ## If our assumptions are wrong
@@ -85,10 +85,10 @@ To ask questions yourself, open [Claude Code](https://claude.com/claude-code) in
 | Hops already has a definition of active | [0008](docs/decisions/0008-definition-of-active.md) | Use theirs |
 | Many shared devices | [0007](docs/decisions/0007-identity-stitching.md) | Don't credit anonymous events to the later user |
 | Free-credit abuse is the bigger problem | [0010](docs/decisions/0010-third-metric-retention-by-channel.md) | Third metric becomes free-credit abuse rate |
-| More than about ten metrics, or agents often misuse the tables | [0006](docs/decisions/0006-semantic-layer-metric-models.md), [0025](docs/decisions/0025-reuse-existing-mcp-server.md) | MetricFlow, or a typed metric tool for agents |
+| More than about ten metrics, or agents often misuse the tables | [0006](docs/decisions/other.md#0006-semantic-layer-is-dbt-metric-models), [0025](docs/decisions/0025-reuse-existing-mcp-server.md) | MetricFlow, or a typed metric tool for agents |
 | Agent users need different access (support versus GTM) | [0025](docs/decisions/0025-reuse-existing-mcp-server.md) | One agent service account per role, with row access policies |
-| Amplitude costs above about $60k a year, or below about $25k | [0016](docs/decisions/0016-estimate-method-and-honest-savings-claim.md) | Above: lead with cost. Below: argue on joins and agents, and cut scope |
-| A real-time product need | [0014](docs/decisions/0014-batch-orchestration-no-streaming.md) | A stream for that one use case, batch for the rest |
+| Amplitude costs above about $60k a year, or below about $25k | [0016](docs/decisions/other.md#0016-honest-estimates) | Above: lead with cost. Below: argue on joins and agents, and cut scope |
+| A real-time product need | [0014](docs/decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming) | A stream for that one use case, batch for the rest |
 
 ## What is not built
 

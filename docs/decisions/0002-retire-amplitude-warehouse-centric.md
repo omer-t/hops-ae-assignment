@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date:** 2026-12-14
-- **Plan section:** [5. Alternatives](../plan.md#5-alternatives), [6. Target architecture](../plan.md#6-target-architecture)
+- **See:** [5. Alternatives](../plan.md#5-alternatives), [README: architecture](../../README.md#architecture)
 
 ## Context
 
@@ -34,7 +34,7 @@ RudderStack loads events into a managed warehouse next to billing, CRM and app d
 - PMs' drag-and-drop funnels and retention charts, until a warehouse-native app is added (if ever).
 - Amplitude's built-in identity merge: we own that logic (decision 0007).
 - Instant metric creation: a governed metric is a pull request.
-- A migration project of about 6 to 8 weeks of AE time (plan section 10).
+- A migration project of about 6 to 8 weeks of AE time ([estimates](../estimates.md)).
 
 ## Likely challenges and our answers
 

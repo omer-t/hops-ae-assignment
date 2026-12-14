@@ -1,6 +1,6 @@
 # Operations: running it after launch
 
-Covers the brief's "ongoing ownership": data quality and monitoring, schema and event changes, sensitive-data access, and failure risks with detection. Owner: one analytics engineer (about one day a week, see [estimates](estimates.md)). Decisions: [0022](decisions/0022-bigquery-native-access-controls.md), [0021](decisions/0021-cdc-for-app-data.md), [0014](decisions/0014-batch-orchestration-no-streaming.md), [0017](decisions/0017-data-quality-gates-and-alerting.md), [0018](decisions/0018-event-change-control.md).
+Covers the brief's "ongoing ownership": data quality and monitoring, schema and event changes, sensitive-data access, and failure risks with detection. Owner: one analytics engineer (about one day a week, see [estimates](estimates.md)). Decisions: [0022](decisions/other.md#0022-bigquery-native-access-controls), [0021](decisions/other.md#0021-cdc-for-app-data), [0014](decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming), [0017](decisions/other.md#0017-data-quality-gates-and-few-alerts), [0018](decisions/other.md#0018-event-changes-through-git).
 
 ## 1. Data quality and monitoring
 
@@ -20,7 +20,7 @@ Rules that keep this usable:
 - **Alerts must be actionable.** Each alert text says which check, which source, the value and the usual cause. A check that fires more than twice without action is tuned or deleted.
 - **Prototype scope:** layers 2 to 4 are real tests that run in `make demo`, including the reconciliations against the answer key. Freshness thresholds and Slack delivery are documented, not wired (name what we skip).
 
-Metric-level checks for the three prototype metrics are in plan section 7.3; the parallel run against Amplitude (plan section 9, check 4) is the first big test of all of them.
+Metric-level checks for the three prototype metrics are in the [README](../README.md#the-three-metrics); the parallel run against Amplitude (plan section 9, check 4) is the first big test of all of them.
 
 ## 2. Schema and event changes
 
@@ -43,7 +43,7 @@ Two kinds: events from the product (instrumentation) and tables from other syste
 
 ## 3. Sensitive-data access
 
-Principle: PII stays in staging and one restricted model; everything else, including every agent, sees none. Enforced with BigQuery policy tags, masking and row access policies; customer content is never ingested ([0022](decisions/0022-bigquery-native-access-controls.md)).
+Principle: PII stays in staging and one restricted model; everything else, including every agent, sees none. Enforced with BigQuery policy tags, masking and row access policies; customer content is never ingested ([0022](decisions/other.md#0022-bigquery-native-access-controls)).
 
 | Role | Can read | Cannot read |
 |---|---|---|

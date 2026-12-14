@@ -1,6 +1,6 @@
 # Estimates: volume, cost and effort
 
-Every number below shows its inputs and arithmetic, so an interviewer can change one input and see the effect. Prices are public list prices read on 2026-12-14 (sources at the end); they are list prices, not what Hops pays. Where a number is a guess it says so. Decision record: [0016](decisions/0016-estimate-method-and-honest-savings-claim.md).
+Every number below shows its inputs and arithmetic, so an interviewer can change one input and see the effect. Prices are public list prices read on 2026-12-14 (sources at the end); they are list prices, not what Hops pays. Where a number is a guess it says so. Decision record: [0016](decisions/other.md#0016-honest-estimates).
 
 ## 1. Volume (assumption A5)
 
@@ -59,7 +59,7 @@ Snowflake costs more here because you pay for warehouse time, not bytes scanned,
 | Line | Number | Status |
 |---|---|---|
 | RudderStack | Already paid today; **unchanged by us**. Public price: Growth $265 a month for 1M events, billed per million above that at the tier rate. Taken literally 30M events is far above that tier, so Hops is almost certainly on a custom Enterprise contract. | Public price read; **real figure unknown** |
-| CDC for the app database (Datastream, [0021](decisions/0021-cdc-for-app-data.md)); ELT for an external CRM if any | Not looked up. Datastream is priced per GB processed; Fivetran per monthly active row. | **Gap**: price once row counts are known |
+| CDC for the app database (Datastream, [0021](decisions/other.md#0021-cdc-for-app-data)); ELT for an external CRM if any | Not looked up. Datastream is priced per GB processed; Fivetran per monthly active row. | **Gap**: price once row counts are known |
 | BI tool | Not looked up; depends on the tool and seat count. | **Gap** |
 | dbt | dbt Core in GitHub Actions: $0 plus CI minutes. dbt Cloud is optional. | Not material |
 | MCP server | One small stateless container. | A few dollars a month; not material |

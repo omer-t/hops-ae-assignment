@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-14
-- **Plan section:** [7.3 The three metrics](../plan.md#73-the-three-metrics); context in [context.md](../context.md)
+- **See:** [README: the three metrics](../../README.md#the-three-metrics); context in [context.md](../context.md)
 
 ## Context
 

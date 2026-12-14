@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-14
-- **Plan section:** [7.5 Agent access](../plan.md#75-agent-access)
+- **See:** [agent/SKILL.md](../../agent/SKILL.md), [README](../../README.md#run-it)
 
 ## Context
 
