@@ -24,7 +24,6 @@ We assumed seats with a trial, then a subscription. Hops actually charges per us
 - **Revenue in metric 3 and MRR:** usage revenue per month (credits consumed × the price paid for those credits, oldest credits consumed first, free credits worth $0), plus enterprise contract value per month. Bookings reported beside it.
 - **Churn (for the role's MRR/churn question):** a paying team with no credit consumption for 60 days, or whose balance expired unused.
 - **WAU:** the rule in 0008, with the allowlist above and an AI-active breakdown.
-- **Prototype:** consumed credits are valued at list price ($1 per 1,000 credits), not per purchase; see 0024.
 
 ## Why
 
