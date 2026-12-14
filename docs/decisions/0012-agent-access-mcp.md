@@ -1,6 +1,6 @@
 # 0012: Agents access data through a small MCP server, governed metrics first
 
-- **Status:** Proposed
+- **Status:** Proposed; amended by [0023](0023-agent-skill-and-wrong-answer-loop.md)
 - **Date:** 2026-12-14
 - **Plan section:** [7.5 Agent access](../plan.md#75-agent-access)
 

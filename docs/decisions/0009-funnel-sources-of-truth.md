@@ -1,6 +1,6 @@
 # 0009: Funnel uses the app database for signups and billing for paid
 
-- **Status:** Proposed
+- **Status:** Superseded by [0020](0020-metrics-for-credit-pricing.md): Hops uses prepaid credits, not subscriptions. The source-of-truth principle still holds
 - **Date:** 2026-12-14
 - **Plan section:** [7.3 Metric 2: Funnel](../plan.md#metric-2-funnel-signup--first-key-action--paid)
 

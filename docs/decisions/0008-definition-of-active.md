@@ -1,6 +1,6 @@
 # 0008: "Active" means a meaningful product action, in ISO weeks (UTC)
 
-- **Status:** Proposed
+- **Status:** Proposed; allowlist amended by [0020](0020-metrics-for-credit-pricing.md)
 - **Date:** 2026-12-14
 - **Plan section:** [7.3 Metric 1: WAU](../plan.md#metric-1-weekly-active-users-wau)
 

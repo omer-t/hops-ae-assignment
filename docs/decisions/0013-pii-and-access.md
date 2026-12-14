@@ -1,6 +1,6 @@
 # 0013: PII stays in staging and one restricted model; role-based access
 
-- **Status:** Proposed
+- **Status:** Superseded by [0022](0022-bigquery-native-access-controls.md): same principles, BigQuery-native mechanisms
 - **Date:** 2026-12-14
 - **Plan section:** [8. Sensitive data](../plan.md#sensitive-data)
 

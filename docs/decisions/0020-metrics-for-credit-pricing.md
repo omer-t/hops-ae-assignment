@@ -1,0 +1,53 @@
+# 0020: Metrics follow Hops' credit pricing and team accounts
+
+- **Status:** Proposed (supersedes [0009](0009-funnel-sources-of-truth.md); amends the revenue part of [0010](0010-third-metric-retention-by-channel.md) and the allowlist in [0008](0008-definition-of-active.md))
+- **Date:** 2026-12-14
+- **Plan section:** [7.3 The three metrics](../plan.md#73-the-three-metrics); context in [context.md](../context.md)
+
+## Context
+
+We assumed seats with a trial, then a subscription. Hops actually charges per use: every team gets 5,000 free credits, buys prepaid top-ups (20,000 credits for $20) into a shared team balance, credits expire after 12 months, and chat and documents are free while AI work uses credits. Enterprise customers sign sales-led contracts. The role asks for MRR and churn on top of this.
+
+## Options considered
+
+| Topic | Options | Chosen |
+|---|---|---|
+| "Paid" | First credit consumption past the free grant; first top-up purchase; enterprise contract | **First top-up purchase (net of a full refund within 14 days), or CRM closed-won for enterprise, whichever comes first** |
+| Paying unit | User; team | **Team**, since the balance is shared. Funnel cohorts stay on user signup (the brief asks for signup), with "paid" meaning the user's team paid |
+| Revenue | Cash from top-ups; credits consumed valued at purchase price; enterprise contract value | **Report two numbers: bookings (cash in) and usage revenue (credits consumed × price paid per credit, free credits at $0)**. Enterprise contract value is added as monthly contract value |
+| "MRR" | Bookings per month; usage revenue per month; trailing 3-month average | **Usage revenue per month, plus enterprise monthly contract value**. Bookings shown beside it |
+| Active | Any meaningful action; AI actions only | **Meaningful collaboration or AI action** (message sent, doc edited, table edited, agent run, skill run, teammate invited), with "AI-active" as a breakdown |
+
+## Decision
+
+- **Funnel:** signup (app users table) → first key action (first agent or skill run, within 14 days) → paid (team's first top-up purchase not fully refunded within 14 days, or enterprise closed-won, within 30 days).
+- **Revenue in metric 3 and MRR:** usage revenue per month (credits consumed × the price paid for those credits, oldest credits consumed first, free credits worth $0), plus enterprise contract value per month. Bookings reported beside it.
+- **Churn (for the role's MRR/churn question):** a paying team with no credit consumption for 60 days, or whose balance expired unused.
+- **WAU:** unchanged rule from 0008, with the allowlist above and an AI-active breakdown.
+
+## Why
+
+- Bookings swing with top-up timing (one $200 top-up can last months), so they are a poor monthly measure of the business. Credits consumed track value delivered and match how usage-based companies usually report revenue.
+- Free credits at $0 keep revenue honest: heavy free usage is engagement, not revenue.
+- The team is the unit that pays, so revenue and churn are team-level; the user funnel still answers the brief's question.
+- AI actions are the paid product, so splitting AI-active from collaboration-active shows whether free usage leads to paid usage.
+
+## What we give up
+
+- Simplicity: two revenue numbers instead of one. We must explain which to use for what.
+- Accuracy of "oldest credits first": if Hops spends credits in another order, usage revenue shifts slightly.
+
+## Likely challenges and our answers
+
+- **"Why isn't MRR just the top-ups this month?"** Because a team that tops up $200 in January and uses it until June would show as churned from February. Consumption reflects ongoing use.
+- **"Is this how finance recognises revenue?"** Probably close, but finance owns that. We'd confirm and align (new question 1 in context.md).
+- **"What about breakage, credits that expire unused?"** Recognised as a separate line when they expire; they are not usage revenue. Expiry also feeds the churn rule.
+
+## If our assumptions are wrong
+
+| Alternative assumption | Best choice then | Why |
+|---|---|---|
+| Finance defines MRR as bookings | Report bookings as MRR, keep usage revenue as a health metric | Match the company's definition |
+| Most revenue is enterprise contracts | Contract MRR from CRM/billing as the headline; usage as an expansion signal | Revenue follows contracts |
+| Credits are spent newest first, or per teammate | Change the consumption rule in one model | One place to change |
+| Users pay individually, not as a team | User-level paid and revenue | Unit follows who pays |
