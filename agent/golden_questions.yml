@@ -21,14 +21,14 @@
     3 of those 34 paid without an AI action in their first 14 days.
   sql: |
     select sum(signups) as signups,
-           sum(key_action_users) as key_action_users,
-           sum(paid_in_order_users) + sum(paid_out_of_order_users) as paid_users,
-           sum(paid_out_of_order_users) as paid_out_of_order_users
+           sum(key_action_14d_users) as key_action_14d_users,
+           sum(paid_in_order_30d_users) + sum(paid_out_of_order_30d_users) as paid_30d_users,
+           sum(paid_out_of_order_30d_users) as paid_out_of_order_30d_users
     from metrics.metric_signup_funnel
-    where cohort_complete
-  expected: [{signups: 503, key_action_users: 105, paid_users: 34, paid_out_of_order_users: 3}]
+    where is_cohort_complete
+  expected: [{signups: 503, key_action_14d_users: 105, paid_30d_users: 34, paid_out_of_order_30d_users: 3}]
   source: expected/signup_funnel.csv
-  pitfall: Including incomplete cohorts, or counting only paid_in_order_users.
+  pitfall: Including incomplete cohorts, or counting only paid_in_order_30d_users.
 
 - id: latest_cohort_too_early
   question: What share of last week's signups paid?
@@ -36,9 +36,9 @@
     Too early to say. 68 users signed up in the week of 20 April 2026 and none has paid yet, but they have
     up to 30 days to pay, so this cohort is not complete until late May. Use the complete cohorts instead.
   sql: |
-    select signups, paid_in_order_users + paid_out_of_order_users as paid_users, cohort_complete
+    select signups, paid_in_order_30d_users + paid_out_of_order_30d_users as paid_30d_users, is_cohort_complete
     from metrics.metric_signup_funnel where cohort_week_start = '2026-04-20'
-  expected: [{signups: 68, paid_users: 0, cohort_complete: false}]
+  expected: [{signups: 68, paid_30d_users: 0, is_cohort_complete: false}]
   source: expected/signup_funnel.csv
   pitfall: Reporting 0% conversion instead of saying the cohort is incomplete.
 
@@ -54,17 +54,17 @@
            sum(signups) as signups,
            sum(retained_w4_users) as retained_w4_users,
            round(sum(retained_w4_users) / sum(signups), 3) as retained_w4_share,
-           sum(paid_users) as paid_users,
+           sum(paid_30d_users) as paid_30d_users,
            sum(usage_revenue_usd_30d) as usage_revenue_usd_30d
     from metrics.metric_retention_by_channel
-    where cohort_complete
+    where is_cohort_complete
     group by channel
     order by retained_w4_share desc
   expected:
-    - {channel: partner,     signups: 130, retained_w4_users: 33, retained_w4_share: 0.254, paid_users: 12, usage_revenue_usd_30d: 62.50}
-    - {channel: direct,      signups: 147, retained_w4_users: 26, retained_w4_share: 0.177, paid_users: 10, usage_revenue_usd_30d: 66.50}
-    - {channel: organic,     signups: 126, retained_w4_users: 17, retained_w4_share: 0.135, paid_users: 7,  usage_revenue_usd_30d: 21.00}
-    - {channel: paid_search, signups: 100, retained_w4_users: 10, retained_w4_share: 0.100, paid_users: 5,  usage_revenue_usd_30d: 32.40}
+    - {channel: partner,     signups: 130, retained_w4_users: 33, retained_w4_share: 0.254, paid_30d_users: 12, usage_revenue_usd_30d: 62.50}
+    - {channel: direct,      signups: 147, retained_w4_users: 26, retained_w4_share: 0.177, paid_30d_users: 10, usage_revenue_usd_30d: 66.50}
+    - {channel: organic,     signups: 126, retained_w4_users: 17, retained_w4_share: 0.135, paid_30d_users: 7,  usage_revenue_usd_30d: 21.00}
+    - {channel: paid_search, signups: 100, retained_w4_users: 10, retained_w4_share: 0.100, paid_30d_users: 5,  usage_revenue_usd_30d: 32.40}
   source: expected/retention_by_channel.csv
   pitfall: Averaging the weekly shares instead of dividing the sums, or ranking channels on single small cells.
 

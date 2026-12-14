@@ -102,8 +102,8 @@ def test_ledger_reconciles(built):
 
 def test_key_invariants(built):
     for r in built["key"]["signup_funnel.csv"]:
-        assert r["key_action_users"] <= r["signups"]
-        assert r["paid_in_order_users"] <= r["key_action_users"]
+        assert r["key_action_14d_users"] <= r["signups"]
+        assert r["paid_in_order_30d_users"] <= r["key_action_14d_users"]
     for r in built["key"]["wau.csv"]:
         assert r["wau"] <= r["broad_wau"]
     ret = built["key"]["retention_by_channel.csv"]
@@ -111,7 +111,7 @@ def test_key_invariants(built):
         cell = [r for r in ret if r["cohort_week_start"] == wk]
         assert sum(r["signups"] for r in cell) == next(
             f["signups"] for f in built["key"]["signup_funnel.csv"] if f["cohort_week_start"] == wk)
-    assert sum(1 for r in built["key"]["signup_funnel.csv"] if r["cohort_complete"]) == 11
+    assert sum(1 for r in built["key"]["signup_funnel.csv"] if r["is_cohort_complete"]) == 11
 
 
 def test_usage_revenue_never_exceeds_bookings(built):

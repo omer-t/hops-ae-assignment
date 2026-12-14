@@ -368,10 +368,10 @@ def answer_key(w):
     for i in range(WEEKS):
         c = [r for r in real if r["signup_week"] == i]
         fun.append(dict(cohort_week_start=wk(i), signups=len(c),
-                        key_action_users=sum(r["key_action_within_14d"] for r in c),
-                        paid_in_order_users=sum(r["funnel_stage"] == "paid_in_order" for r in c),
-                        paid_out_of_order_users=sum(r["funnel_stage"] == "paid_out_of_order" for r in c),
-                        cohort_complete=START + (i + 1) * 7 * DAY + 30 * DAY <= CUTOFF))
+                        key_action_14d_users=sum(r["key_action_within_14d"] for r in c),
+                        paid_in_order_30d_users=sum(r["funnel_stage"] == "paid_in_order" for r in c),
+                        paid_out_of_order_30d_users=sum(r["funnel_stage"] == "paid_out_of_order" for r in c),
+                        is_cohort_complete=START + (i + 1) * 7 * DAY + 30 * DAY <= CUTOFF))
     key["signup_funnel.csv"] = fun
     ret = []
     for i in range(WEEKS):
@@ -379,10 +379,10 @@ def answer_key(w):
             c = [r for r in real if r["signup_week"] == i and r["channel"] == ch]
             ret.append(dict(cohort_week_start=wk(i), channel=ch, signups=len(c),
                             retained_w4_users=sum(r["retained_w4"] for r in c),
-                            paid_users=sum(r["paid_within_30d"] for r in c),
+                            paid_30d_users=sum(r["paid_within_30d"] for r in c),
                             bookings_usd_30d=f"{sum(float(r['bookings_usd_30d']) for r in c):.2f}",
                             usage_revenue_usd_30d=f"{sum(float(r['usage_revenue_usd_30d']) for r in c):.2f}",
-                            cohort_complete=START + (i + 1) * 7 * DAY + 30 * DAY <= CUTOFF, small_cell=len(c) < 20))
+                            is_cohort_complete=START + (i + 1) * 7 * DAY + 30 * DAY <= CUTOFF, is_small_cell=len(c) < 20))
     key["retention_by_channel.csv"] = ret
     key["identity_map.csv"] = sorted(
         ({"anonymous_id": d["anon"], "user_id": u["id"]} for u in users.values() for d in u["devices"]),

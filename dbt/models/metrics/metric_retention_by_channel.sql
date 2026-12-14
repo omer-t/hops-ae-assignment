@@ -14,11 +14,11 @@ select
     c.channel,
     count(u.user_id)                                                as signups,
     count(u.user_id) filter (where u.is_retained_w4)                as retained_w4_users,
-    count(u.user_id) filter (where u.is_paid_30d)                   as paid_users,
+    count(u.user_id) filter (where u.is_paid_30d)                   as paid_30d_users,
     coalesce(sum(u.bookings_usd_30d), 0)                            as bookings_usd_30d,
     coalesce(sum(u.usage_revenue_usd_30d), 0)                       as usage_revenue_usd_30d,
-    w.week_start + interval 37 day <= timestamp '{{ var("as_of") }}' as cohort_complete,
-    count(u.user_id) < 20                                           as small_cell
+    w.week_start + interval 37 day <= timestamp '{{ var("as_of") }}' as is_cohort_complete,
+    count(u.user_id) < 20                                           as is_small_cell
 from {{ ref('int_weeks') }} w
 cross join channels c
 left join {{ ref('dim_users') }} u

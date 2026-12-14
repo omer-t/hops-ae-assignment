@@ -10,7 +10,11 @@ with users as (
         u.signup_at,
         date_trunc('week', u.signup_at)::date                               as signup_week,
         -- Internal staff and QA sandbox teams are excluded from every metric (planted problem 4).
-        u.email_domain = '{{ var("internal_email_domain") }}' or t.is_test  as is_internal
+        u.email_domain = '{{ var("internal_email_domain") }}' or t.is_test  as is_internal,
+        -- Paying and revenue are team facts. They are credited once, to the team's first user,
+        -- so an invited teammate never counts as a new paying signup and revenue is not
+        -- counted twice (decision 0020).
+        row_number() over (partition by u.team_id order by u.signup_at, u.user_id) = 1 as is_team_first_user
     from {{ ref('stg_app__users') }} u
     join {{ ref('stg_app__teams') }} t using (team_id)
 ),
@@ -64,12 +68,12 @@ facts as (
         k.key_action_at,
         coalesce(k.key_action_at <= u.signup_at + interval 14 day, false)  as has_key_action_14d,
         p.paid_at,
-        coalesce(p.paid_at <= u.signup_at + interval 30 day, false)        as is_paid_30d,
+        u.is_team_first_user and coalesce(p.paid_at <= u.signup_at + interval 30 day, false) as is_paid_30d,
         -- Week 4 can only be judged once days 22 to 28 are over.
         u.signup_at + interval 29 day <= {{ as_of }}                       as is_week4_observable,
         u.signup_at + interval 29 day <= {{ as_of }} and w.user_id is not null as is_retained_w4,
-        coalesce(b.bookings_usd_30d, 0)::decimal(12, 2)                    as bookings_usd_30d,
-        coalesce(r.usage_revenue_usd_30d, 0)::decimal(12, 2)               as usage_revenue_usd_30d
+        case when u.is_team_first_user then coalesce(b.bookings_usd_30d, 0) else 0 end::decimal(12, 2) as bookings_usd_30d,
+        case when u.is_team_first_user then coalesce(r.usage_revenue_usd_30d, 0) else 0 end::decimal(12, 2) as usage_revenue_usd_30d
     from users u
     left join {{ ref('int_first_touch') }} f using (user_id)
     left join key_actions k using (user_id)

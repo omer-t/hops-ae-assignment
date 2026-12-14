@@ -22,7 +22,7 @@ models:
   - name: metric_retention_by_channel
     description: >
       Per signup week and first-touch channel: signups, users active 22 to 28 days after signup, users paid within
-      30 days, bookings and usage revenue in the first 30 days. small_cell marks cells under 20 signups:
+      30 days, bookings and usage revenue in the first 30 days. is_small_cell marks cells under 20 signups:
       too small to compare channels on.
     data_tests:
       - unique:
