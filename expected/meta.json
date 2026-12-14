@@ -1,0 +1,8 @@
+{
+  "seed": 42,
+  "start": "2026-01-05 00:00:00.000",
+  "cutoff": "2026-04-27 00:00:00.000",
+  "users": 791,
+  "purchases": 98,
+  "blocked_note": "see README"
+}
