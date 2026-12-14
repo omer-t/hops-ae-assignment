@@ -178,7 +178,7 @@ In the prototype, the build tests and the agent's publish-on-pass database are b
 
 <sub>In plain words: where the prototype is simpler than real life, said up front.</sub>
 
-- **One user per team in the synthetic data.** Paid and revenue are team facts, so with bigger teams `dim_users` would count a team's top-up once per member. The fix is a `dim_teams` model at team grain, with the channel from the first member's first touch; user metrics stay at user grain.
+- **One user per team in the synthetic data.** Paid and revenue are team facts, so `dim_users` credits them once, to the team's first user: an invited teammate never counts as a new paying signup, and revenue is not counted twice. A dbt test fails if two users of one team are marked paid. The synthetic data has no multi-user teams, so this guard is tested only for its rule, not against the answer key. With real team data, a `dim_teams` model at team grain would be the next step.
 - **Channel effects are planted.** The generator sets each channel's signup and AI-use rates, so metric 3 shows the pipeline recovering a known effect, not an insight about Hops.
 - **The prototype runs on DuckDB.** The SQL is standard apart from a few date and aggregate functions; the BigQuery port has not been run.
 

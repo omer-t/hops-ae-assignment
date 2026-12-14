@@ -1,4 +1,4 @@
-cohort_week_start,signups,key_action_users,paid_in_order_users,paid_out_of_order_users,cohort_complete
+cohort_week_start,signups,key_action_14d_users,paid_in_order_30d_users,paid_out_of_order_30d_users,is_cohort_complete
 2026-01-05,37,7,3,0,True
 2026-01-12,41,8,0,0,True
 2026-01-19,38,6,1,1,True

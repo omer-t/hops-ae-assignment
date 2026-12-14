@@ -1,14 +1,14 @@
 -- Metric 3 equals the answer key per signup week and channel (expected/retention_by_channel.csv).
 with model as (
-    select cohort_week_start, channel, signups, retained_w4_users, paid_users,
+    select cohort_week_start, channel, signups, retained_w4_users, paid_30d_users,
            bookings_usd_30d::decimal(12, 2), usage_revenue_usd_30d::decimal(12, 2),
-           cohort_complete, small_cell
+           is_cohort_complete, is_small_cell
     from {{ ref('metric_retention_by_channel') }}
 ),
 expected as (
-    select cohort_week_start::date, channel, signups, retained_w4_users, paid_users,
+    select cohort_week_start::date, channel, signups, retained_w4_users, paid_30d_users,
            bookings_usd_30d::decimal(12, 2), usage_revenue_usd_30d::decimal(12, 2),
-           cohort_complete, small_cell
+           is_cohort_complete, is_small_cell
     from {{ ref('retention_by_channel') }}
 )
 

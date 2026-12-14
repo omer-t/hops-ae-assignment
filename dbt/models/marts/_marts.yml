@@ -31,14 +31,22 @@ models:
           - not_null: {config: {where: "not is_internal"}}
       - name: has_key_action_14d
         description: First agent_run or skill_run within 14 days of signup.
+      - name: team_id
+        description: The paying unit. Paying and revenue are credited once per team, to its first user.
+        data_tests:
+          - unique: {config: {where: "is_paid_30d"}}
+      - name: is_team_first_user
+        description: The team's first signed-up user, who carries the team's paid flag and revenue.
       - name: is_paid_30d
-        description: The team's first top-up not refunded in full within 14 days came within 30 days of signup.
+        description: >
+          The team's first user only: the team's first top-up not refunded in full within 14 days came within
+          30 days of that user's signup. Invited teammates are never counted as paying signups.
       - name: is_retained_w4
         description: A meaningful event 22 to 28 days after signup. False until those days are over (is_week4_observable).
       - name: bookings_usd_30d
-        description: Top-up cash in the first 30 days, net of refunds.
+        description: Top-up cash in the first 30 days, net of refunds. Team first user only.
       - name: usage_revenue_usd_30d
-        description: Credits consumed in the first 30 days times the price paid per credit, oldest first, free credits at $0.
+        description: Credits consumed in the first 30 days times the price paid per credit, oldest first, free credits at $0. Team first user only.
       - name: funnel_stage
         data_tests:
           - not_null

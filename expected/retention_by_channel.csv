@@ -1,4 +1,4 @@
-cohort_week_start,channel,signups,retained_w4_users,paid_users,bookings_usd_30d,usage_revenue_usd_30d,cohort_complete,small_cell
+cohort_week_start,channel,signups,retained_w4_users,paid_30d_users,bookings_usd_30d,usage_revenue_usd_30d,is_cohort_complete,is_small_cell
 2026-01-05,paid_search,9,0,0,0.00,0.00,True,True
 2026-01-05,organic,10,2,0,0.00,0.00,True,True
 2026-01-05,direct,11,3,3,100.00,19.00,True,True

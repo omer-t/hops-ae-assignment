@@ -6,10 +6,10 @@
 select
     w.week_start                                                    as cohort_week_start,
     count(u.user_id)                                                as signups,
-    count(u.user_id) filter (where u.has_key_action_14d)            as key_action_users,
-    count(u.user_id) filter (where u.funnel_stage = 'paid_in_order')     as paid_in_order_users,
-    count(u.user_id) filter (where u.funnel_stage = 'paid_out_of_order') as paid_out_of_order_users,
-    w.week_start + interval 37 day <= timestamp '{{ var("as_of") }}' as cohort_complete
+    count(u.user_id) filter (where u.has_key_action_14d)            as key_action_14d_users,
+    count(u.user_id) filter (where u.funnel_stage = 'paid_in_order')     as paid_in_order_30d_users,
+    count(u.user_id) filter (where u.funnel_stage = 'paid_out_of_order') as paid_out_of_order_30d_users,
+    w.week_start + interval 37 day <= timestamp '{{ var("as_of") }}' as is_cohort_complete
 from {{ ref('int_weeks') }} w
 left join {{ ref('dim_users') }} u
     on u.signup_week = w.week_start and not u.is_internal

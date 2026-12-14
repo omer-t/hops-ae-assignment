@@ -1,12 +1,12 @@
 -- Metric 2 equals the answer key per signup week (expected/signup_funnel.csv). Returns differing rows.
 with model as (
-    select cohort_week_start, signups, key_action_users, paid_in_order_users,
-           paid_out_of_order_users, cohort_complete
+    select cohort_week_start, signups, key_action_14d_users, paid_in_order_30d_users,
+           paid_out_of_order_30d_users, is_cohort_complete
     from {{ ref('metric_signup_funnel') }}
 ),
 expected as (
-    select cohort_week_start::date, signups, key_action_users, paid_in_order_users,
-           paid_out_of_order_users, cohort_complete
+    select cohort_week_start::date, signups, key_action_14d_users, paid_in_order_30d_users,
+           paid_out_of_order_30d_users, is_cohort_complete
     from {{ ref('signup_funnel') }}
 )
 

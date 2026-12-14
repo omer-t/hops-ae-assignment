@@ -13,7 +13,7 @@ We assumed seats with a trial, then a subscription. Hops actually charges per us
 | Topic | Options | Chosen |
 |---|---|---|
 | "Paid" | First credit consumption past the free grant; first top-up purchase; enterprise contract | **First top-up purchase (net of a full refund within 14 days), or CRM closed-won for enterprise, whichever comes first** |
-| Paying unit | User; team | **Team**, since the balance is shared. Funnel cohorts stay on user signup (the brief asks for signup), with "paid" meaning the user's team paid |
+| Paying unit | User; team | **Team**, since the balance is shared. Funnel cohorts stay on user signup (the brief asks for signup), with "paid" and revenue credited once per team, to its first user, so an invited teammate never counts as a new paying signup |
 | Revenue | Cash from top-ups; credits consumed valued at purchase price; enterprise contract value | **Report two numbers: bookings (cash in) and usage revenue (credits consumed × price paid per credit, free credits at $0)**. Enterprise contract value is added as monthly contract value |
 | "MRR" | Bookings per month; usage revenue per month; trailing 3-month average | **Usage revenue per month, plus enterprise monthly contract value**. Bookings shown beside it |
 | Active | Any meaningful action; AI actions only | **Meaningful collaboration or AI action** (message sent, doc edited, agent run, skill run, teammate invited), with "AI-active" as a breakdown (described, not built) |
@@ -44,6 +44,7 @@ We assumed seats with a trial, then a subscription. Hops actually charges per us
 - **"Why isn't MRR just the top-ups this month?"** Because a team that tops up $200 in January and uses it until June would show as churned from February. Consumption reflects ongoing use.
 - **"Is this how finance recognises revenue?"** Probably close, but finance owns that. We'd confirm and align (new question 1 in context.md).
 - **"What about breakage, credits that expire unused?"** Recognised as a separate line when they expire; they are not usage revenue. Expiry also feeds the churn rule.
+- **"An invited teammate joins a team that already paid. Do they count as converted?"** No. Paying and revenue are credited once, to the team's first user, and a dbt test fails if two users of one team are marked paid. Otherwise every invite would inflate conversion and count the team's revenue again.
 
 ## If our assumptions are wrong
 

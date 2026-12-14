@@ -40,8 +40,8 @@ Skipped on purpose (named in the plan as production concerns, not demoed): clock
 |---|---|
 | `user_truth.csv` | One row per user: signup, internal flag, first-touch channel, first key action, first qualifying top-up, funnel stage, week-4 retained, bookings and usage revenue in the first 30 days. Every aggregate below is a sum of this file |
 | `wau.csv`, `wau_by_channel.csv` | Weekly active users (meaningful events, non-internal), plus broad WAU (any non-lifecycle event) |
-| `signup_funnel.csv` | Per signup week: signups, key action within 14 days, paid in order, paid out of order, `cohort_complete` |
-| `retention_by_channel.csv` | Per signup week and channel: signups, retained in days 22 to 28, paid within 30 days, bookings, usage revenue, `small_cell` (under 20) |
+| `signup_funnel.csv` | Per signup week: signups, key action within 14 days, paid in order, paid out of order, `is_cohort_complete` |
+| `retention_by_channel.csv` | Per signup week and channel: signups, retained in days 22 to 28, paid within 30 days, bookings, usage revenue, `is_small_cell` (under 20) |
 | `identity_map.csv`, `anonymous_page_owner.csv` | Which anonymous ids belong to which user; the true owner of every pre-signup page view |
 | `event_gaps.csv` | Per event: true count, delivered distinct, duplicate rows |
 
