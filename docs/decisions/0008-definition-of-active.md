@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-14
-- **Plan section:** [7.3 Metric 1: WAU](../plan.md#metric-1-weekly-active-users-wau)
+- **See:** [README: the three metrics](../../README.md#the-three-metrics)
 
 ## Context
 
@@ -33,7 +33,7 @@ Direct comparability with Amplitude's default active-user count. The parallel ru
 ## Likely challenges and our answers
 
 - **"Why UTC?"** It's a single macro to change. For a company whose users are mostly in one region, local time is better; we'd ask (assumption A7).
-- **"A new feature launches and its events aren't in the list."** The daily new-event-name report (plan section 8) flags it, and adding a line to the seed is the fix.
+- **"A new feature launches and its events aren't in the list."** The daily new-event-name report ([operations.md](../operations.md#2-schema-and-event-changes)) flags it, and adding a line to the seed is the fix.
 
 ## If our assumptions are wrong
 

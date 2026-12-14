@@ -2,7 +2,6 @@
 
 - **Status:** Proposed | Accepted
 - **Date:** YYYY-MM-DD
-- **Plan section:** link
 
 ## Context
 

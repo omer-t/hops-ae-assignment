@@ -2,11 +2,11 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-14
-- **Plan section:** [7.3 The three metrics](../plan.md#73-the-three-metrics), [7.4 dbt project layout](../plan.md#74-dbt-project-layout)
+- **See:** [README: the three metrics](../../README.md#the-three-metrics), [dbt/](../../dbt/models)
 
 ## Context
 
-The brief asks how we "would check the numbers are right". The generator ([0026](0026-generator-shape-and-scope.md)) writes an answer key computed from the clean world before any noise, one row per user in `expected/user_truth.csv` plus the three metric tables. The models only see the noisy raw tables. Scope is small ([0024](0024-scope-build-core-describe-rest.md)): no extra packages or tools unless they earn their place.
+The brief asks how we "would check the numbers are right". The generator ([0026](other.md#0026-generator-shape-and-scope)) writes an answer key computed from the clean world before any noise, one row per user in `expected/user_truth.csv` plus the three metric tables. The models only see the noisy raw tables. Scope is small ([0024](0024-scope-build-core-describe-rest.md)): no extra packages or tools unless they earn their place.
 
 ## Options considered
 
@@ -39,7 +39,7 @@ Layers: staging (rename, type, deduplicate, drop PII) → intermediate (`int_ide
 - **"You wrote the data and the tests. Of course they pass."** The key comes from the clean world, the models from the noisy tables, and the tests fail when a rule is broken (see Why). What they cannot catch is a business rule both sides got wrong the same way; that is what the written definitions and the parallel run are for.
 - **"Why not dbt_utils?"** It would work. Two `except` queries are simpler than a dependency, and the production tests we would add next (reconciliation, freshness, volume) are built in or one line of SQL.
 - **"Why is `dim_users` so wide?"** It is the one place each per-user rule lives. Metrics become counts, an agent can answer follow-ups from it, and new metrics reuse the same facts.
-- **"What happens on real data with no answer key?"** The generic tests stay; the singular tests are replaced by reconciliations against billing and the app database, plus week-over-week volume checks ([0017](0017-data-quality-gates-and-alerting.md)).
+- **"What happens on real data with no answer key?"** The generic tests stay; the singular tests are replaced by reconciliations against billing and the app database, plus week-over-week volume checks ([0017](other.md#0017-data-quality-gates-and-few-alerts)).
 
 ## If our assumptions are wrong
 

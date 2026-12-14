@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (built in `dbt/models/intermediate/int_identity_map.sql`)
 - **Date:** 2026-12-14
-- **Plan section:** [7.2 Synthetic data](../plan.md#72-synthetic-data), [7.3 Metrics](../plan.md#73-the-three-metrics)
+- **See:** [7. Planted problems](../plan.md#7-planted-problems-built-and-described), [README: the three metrics](../../README.md#the-three-metrics)
 
 ## Context
 

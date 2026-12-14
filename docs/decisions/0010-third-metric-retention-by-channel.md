@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-14
-- **Plan section:** [7.3 Metric 3](../plan.md#metric-3-our-choice-week-4-retention-and-revenue-by-acquisition-channel)
+- **See:** [README: the three metrics](../../README.md#the-three-metrics)
 
 ## Context
 
