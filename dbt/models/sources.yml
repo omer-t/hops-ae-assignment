@@ -1,0 +1,11 @@
+version: 2
+sources:
+  - name: rudderstack
+    database: raw
+    tables: [{name: tracks}, {name: pages}, {name: identifies}]
+  - name: app
+    database: raw
+    tables: [{name: users}, {name: teams}]
+  - name: billing
+    database: raw
+    tables: [{name: credit_purchases}, {name: credit_ledger}]

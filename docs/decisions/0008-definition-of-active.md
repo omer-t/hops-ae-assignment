@@ -1,6 +1,6 @@
 # 0008: "Active" means a meaningful product action, in ISO weeks (UTC)
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-14
 - **Plan section:** [7.3 Metric 1: WAU](../plan.md#metric-1-weekly-active-users-wau)
 
@@ -18,7 +18,7 @@ WAU is only useful if "active" means using the product. This is a product decisi
 
 ## Decision
 
-A user is active in a week if they perform at least one event from the `meaningful_events` seed list in that ISO week: collaboration actions (message sent, doc edited, table edited, teammate invited) or AI actions (agent run, skill run), with "AI-active" reported as a breakdown (Monday to Sunday, UTC). Internal users, test workspaces, bots and anonymous-only visitors are excluded. We also publish a "broad WAU" (any identified event) so the difference is visible.
+A user is active in a week if they perform at least one event flagged `is_meaningful` in the `event_catalog` seed (shared with the generator) in that ISO week: collaboration actions (message sent, doc edited, table edited, teammate invited) or AI actions (agent run, skill run), with "AI-active" reported as a breakdown (Monday to Sunday, UTC). Internal users, test workspaces, bots and anonymous-only visitors are excluded. We also publish a "broad WAU" (any non-lifecycle event, so logins and app opens count) so the difference is visible.
 
 ## Why
 

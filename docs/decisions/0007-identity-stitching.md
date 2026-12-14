@@ -1,6 +1,6 @@
 # 0007: Own identity stitching in dbt with explicit rules
 
-- **Status:** Proposed
+- **Status:** Accepted (built in `dbt/models/intermediate/int_identity_map.sql`)
 - **Date:** 2026-12-14
 - **Plan section:** [7.2 Synthetic data](../plan.md#72-synthetic-data), [7.3 Metrics](../plan.md#73-the-three-metrics)
 
@@ -19,11 +19,11 @@ The brief asks how we match anonymous and signed-in users. Every metric depends 
 
 ## Decision
 
-Build `int_identity_graph` mapping each `anonymous_id` to one canonical `user_id`:
+Build `int_identity_map` mapping each `anonymous_id` to one canonical `user_id`:
 
-1. Pairs come from `identifies` and from any event with both ids.
+1. Pairs come from `identifies` and from any event or page view with both ids.
 2. An `anonymous_id` seen with one user maps to that user, including its events before the identify (this gives pre-signup attribution).
-3. An `anonymous_id` seen with several users (a shared device): events before the first identify go to the first user; events after each identify go to that user until the next one. The device is flagged.
+3. An `anonymous_id` seen with several users (a shared device): its anonymous rows go to the first user and the device is flagged (`is_shared_device`). Rows sent while signed in keep their own `user_id`, so only anonymous browsing is at stake. (The synthetic data has no shared devices; this is the described rule, not a demonstrated one.)
 4. Anonymous ids never identified stay anonymous: counted as visitors, never as users.
 5. `user_id` from the app database is canonical. We don't chain users together through anonymous ids.
 
