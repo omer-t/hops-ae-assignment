@@ -1,0 +1,41 @@
+# 0010: Third metric is week-4 retention and revenue by acquisition channel
+
+- **Status:** Proposed
+- **Date:** 2026-12-14
+- **Plan section:** [7.3 Metric 3](../plan.md#metric-3-our-choice-week-4-retention-and-revenue-by-acquisition-channel)
+
+## Context
+
+The brief lets us choose the third metric. It should show what the new architecture makes possible and Amplitude makes hard.
+
+## Options considered
+
+| Option | For | Against |
+|---|---|---|
+| Feature adoption | Simple | Amplitude already does it well; shows nothing new |
+| Net revenue retention | Important to finance | Mostly billing data; little product data involved |
+| Account health score | Useful for GTM | Weights are arbitrary and hard to defend |
+| **Week-4 retention and revenue by acquisition channel** | Needs pre-signup attribution (identity), activity (events), revenue (billing) and lead source (CRM) in one answer; a real GTM question | Attribution rules are debatable |
+
+## Decision
+
+Per signup cohort and channel: signups, share active in days 22 to 28 after signup, share paid, and MRR per signup at day 30. Channel is first-touch UTM from the earliest stitched anonymous page view, mapped by a seed table; fallback to the CRM lead source, then "unknown". Cells under 20 users are flagged.
+
+## Why
+
+- It uses every data source and every hard part of the design in one number, so it is the best demo of the architecture.
+- It answers "which channels bring users who stay and pay?", which GTM can act on.
+- First touch is the simplest attribution model that is easy to explain.
+
+## What we give up
+
+Multi-touch attribution. First touch over-credits awareness channels.
+
+## Likely challenges and our answers
+
+- **"Why first touch?"** It's simple and explainable, and the question is about acquisition. Last touch or multi-touch are alternative models on the same data; we'd show the counts falling to each fallback so people see how much rests on the rule.
+- **"Why days 22 to 28?"** It's the fourth week after signup, using the same definition of active as WAU, so the two metrics agree.
+
+## What would change our mind
+
+Hops' GTM team already using a specific attribution model; we would match it.

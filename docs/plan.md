@@ -4,6 +4,8 @@ Status: draft for review. Nothing here is built yet. The brief is in [ASSIGNMENT
 
 This plan follows the Ponytail principles ([source](https://github.com/DietrichGebert/ponytail)): build the smallest thing that fully answers the brief, reuse what already exists before writing anything new, and never cut validation, security or tests. Every component below has to answer "does this need to exist?" and anything left out is named in [What we deliberately skip](#11-what-we-deliberately-skip).
 
+Each non-trivial decision has its own record in the [decision log](decisions/README.md), with the options, the trade-offs and the challenges we expect in the interview.
+
 ## 1. What we will hand in
 
 | Brief asks for | Deliverable | Where |
@@ -336,11 +338,13 @@ Small pull requests, each one green on its own:
 
 These are proposals; changing any of them changes the plan above.
 
-- Third metric: week-4 retention and revenue by acquisition channel.
-- Production warehouse: "whatever Hops has, else BigQuery or Snowflake", not a single pick.
-- Semantic layer in the prototype: dbt metric models + catalog, not MetricFlow.
-- Agent interface: MCP server with three tools.
-- "Active" means meaningful actions, not logins or page views.
+- Third metric: week-4 retention and revenue by acquisition channel ([0010](decisions/0010-third-metric-retention-by-channel.md)).
+- Production warehouse: "whatever Hops has, else BigQuery or Snowflake", not a single pick ([0004](decisions/0004-warehouse-choice.md)).
+- Semantic layer in the prototype: dbt metric models + catalog, not MetricFlow ([0006](decisions/0006-semantic-layer-metric-models.md)).
+- Agent interface: MCP server with three tools ([0012](decisions/0012-agent-access-mcp.md)).
+- "Active" means meaningful actions, not logins or page views ([0008](decisions/0008-definition-of-active.md)).
+
+The full list is in the [decision log](decisions/README.md).
 
 ---
 
