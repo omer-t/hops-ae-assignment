@@ -38,7 +38,7 @@ We compared the usual ways to replace or work around Amplitude. Each tool is nam
 | Switch to Mixpanel or PostHog Cloud | Product analytics tools like Amplitude, run as a service. Mixpanel is its closest rival; PostHog also lets you query with SQL and adds session replay | Still a separate copy of the data, so the join problem remains |
 | Self-host PostHog or ClickHouse | Run the analytics tool on our own servers. ClickHouse is a very fast open-source database for event data (PostHog runs on it) | Cheapest only at billions of events a month, and someone must run servers, upgrades, backups and on-call |
 | A warehouse-native analytics app (Mitzu, Kubit) | Apps that draw Amplitude-style funnels and retention charts directly on our own warehouse, without copying the data | Another licence, and it still needs the warehouse and models first; kept as an add-on if PMs need it |
-| **Chosen: BigQuery + dbt + dashboards + agents** | Hops' own data warehouse, with dbt to turn raw data into checked tables | We give up PMs' point-and-click exploration, and a new metric becomes a pull request |
+| **Chosen: BigQuery + dbt + dashboards + agents** | Hops' own data warehouse, with dbt to turn raw data into checked tables | PMs' point-and-click charts move to AI assistants and dashboards; a warehouse-native app is added if a PM trial shows the need. A new metric goes through review (a pull request), which we count as a benefit, not a loss |
 
 **Managed or self-hosted, and who runs it.** Every part is a managed service (someone else runs the servers):
 
