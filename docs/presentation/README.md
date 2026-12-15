@@ -1,6 +1,6 @@
 # Interview presentation
 
-Slide deck (16 main slides, 8 backup): https://claude.ai/artifact/6pfbcpFDQE5DDm7wCGYejt
+Slide deck (16 main slides, 9 backup): https://claude.ai/artifact/6pfbcpFDQE5DDm7wCGYejt
 
 The main slides follow the brief's four parts in order (requirements and scope, alternatives, example metrics, ongoing ownership). The deck is built from the [README](../../README.md); every slide has speaker notes and points to its decision record. The numbers on the metric slides are the prototype's real output (`metrics.*` tables, equal to `expected/`).
 
@@ -8,8 +8,8 @@ The main slides follow the brief's four parts in order (requirements and scope, 
 
 | Minutes | What |
 |---|---|
-| 20 to 25 | Slides 1 to 15: proposal, keep/replace/retire, alternatives, managed or self-hosted, architecture, dbt model lineage (where Amplitude's data meets app and billing data), identity example, three metrics, trust, agents, ownership, assumptions |
+| 20 to 25 | Slides 1 to 15: proposal, keep/replace/retire, alternatives (all managed, nothing self-hosted), architecture, dbt model lineage (where Amplitude's data meets app and billing data), identity example, three metrics, trust, agents, ownership, assumptions, checks before committing |
 | 5 | Live demo, slide 16: `make demo`, then two questions to the agent |
-| 55 to 60 | Discussion, using the backup slides when asked: cost, metric card, agents and semantic layer, deletes, access controls, data quality, data flow by layer |
+| 55 to 60 | Discussion, using the backup slides when asked: cost, metric card, agents and semantic layer, deletes, access controls, data quality, managed or self-hosted part by part, MRR and churn |
 
 If the live run fails, show [demo-output.txt](demo-output.txt), captured from `make demo` on 2026-12-14 (also backup 7).
