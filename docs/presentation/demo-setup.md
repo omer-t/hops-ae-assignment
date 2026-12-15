@@ -67,6 +67,8 @@ claude
 
 ## 2. Make the recording (20 minutes, once)
 
+The `make demo` half is already recorded: [make-demo-recording.mp4](make-demo-recording.mp4) (17 seconds, a real run from nothing, ending on the full result; pause on the last frame to talk). Steps 1 to 3 below are only needed to redo it on your own screen. Steps 4 to 7, the agent half, need your signed-in Claude Code.
+
 1. In Terminal: `cd ~/code/hops-ae-assignment`, `source .venv/bin/activate`, `rm -rf data`, `clear`. Make the font big (**Cmd +** three or four times). Close anything that shows notifications.
 2. Press **Cmd Shift 5**, choose "Record Selected Portion", drag it around the Terminal window, click **Record**.
 3. Type `make demo` and wait for `All golden questions match the answer key.` Scroll up slowly to `Done. PASS=80`, then back down.
