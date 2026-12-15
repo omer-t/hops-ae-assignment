@@ -120,15 +120,11 @@ flowchart LR
     class stg_rs,int_identity_map,int_first_touch,fct_events amp
     classDef both fill:#CDEBE6,stroke:#14213D
     class dim_users,metric_wau,metric_signup_funnel,metric_retention_by_channel both
-    subgraph LEGEND[legend]
-        direction TB
-        L1[events: what Amplitude had]:::amp
-        L2[app + billing: kept apart]
-        L3[joined: events + billing]:::both
-    end
 ```
 
-<sub>Gold boxes are the event path, what Amplitude did: take in events, merge a person's devices into one user, and find where they came from. White boxes are app and billing data: it always existed, but was never joined with the events. Teal boxes are where the two meet: `dim_users` joins events with billing, and the metrics are the charts Amplitude drew, now joined with what people actually paid.</sub>
+**Legend:** 🟨 events: what Amplitude had · ⬜ plain: app + billing, kept apart · 🟩 joined: events + billing
+
+<sub>Yellow boxes are the event path, what Amplitude did: take in events, merge a person's devices into one user, and find where they came from. Plain boxes are app and billing data: it always existed, but was never joined with the events. Green boxes are where the two meet: `dim_users` joins events with billing, and the metrics are the charts Amplitude drew, now joined with what people actually paid.</sub>
 
 **What each model is, in one line** (all are tables built by dbt; the two seeds are small CSV files dbt loads as tables):
 
