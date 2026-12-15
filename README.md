@@ -79,6 +79,47 @@ The prototype is a small, free copy of the production design that runs on a lapt
 | An agent login (service account) that Google's permission system (IAM) limits to the `metrics` and `marts` tables | `data/agent.duckdb` holding only those tables, written after every test passes |
 | Google's MCP tools for BigQuery | `mcp-server-motherduck`, a free, ready-made connector that lets an AI assistant query a DuckDB file, made by the company behind DuckDB's cloud service. Read-only, file access off ([0025](docs/decisions/0025-reuse-existing-mcp-server.md)) |
 
+## Model lineage
+
+<sub>In plain words: each box is one dbt model (a saved SQL query that builds one table). Arrows show what feeds what. Staging tidies raw tables one-for-one, intermediate does the hard working steps (who is who, where they came from, what credits are worth), marts are the clean business tables (one row per user, one row per event), and metrics are the finished numbers people and agents read. dbt works this graph out itself from the `ref()` calls in the SQL.</sub>
+
+```mermaid
+flowchart LR
+    subgraph SRC[raw sources + seeds]
+        r1[(rudderstack: identifies, tracks, pages)]
+        r2[(app: users, teams)]
+        r3[(billing: credit_ledger, credit_purchases)]
+        s1[/seeds: channel_mapping, event_catalog/]
+    end
+    r1 --> stg_rs[stg_rudderstack__*<br/>identifies, tracks, pages]
+    r2 --> stg_app[stg_app__users, stg_app__teams]
+    r3 --> stg_bill[stg_billing__credit_ledger,<br/>stg_billing__credit_purchases]
+    stg_rs --> int_identity_map
+    stg_rs --> int_first_touch
+    int_identity_map --> int_first_touch
+    s1 --> int_first_touch
+    stg_bill --> int_consumption_valued
+    stg_app --> int_weeks
+    stg_rs --> fct_events
+    int_identity_map --> fct_events
+    s1 --> fct_events
+    stg_app --> dim_users
+    stg_bill --> dim_users
+    fct_events --> dim_users
+    int_consumption_valued --> dim_users
+    int_first_touch --> dim_users
+    fct_events --> metric_wau
+    dim_users --> metric_wau
+    int_weeks --> metric_wau
+    dim_users --> metric_signup_funnel
+    int_weeks --> metric_signup_funnel
+    dim_users --> metric_retention_by_channel
+    int_weeks --> metric_retention_by_channel
+    s1 --> metric_retention_by_channel
+```
+
+For the interactive version, dbt has a built-in viewer: `dbt docs generate` then `dbt docs serve` (run inside `dbt/`) opens a clickable lineage graph in the browser, with the column descriptions and tests. It is the same graph, drawn by dbt itself, so it never goes stale; the diagram above is a copy for reading on GitHub.
+
 ## Run it
 
 <sub>In plain words: two commands install the tools and run everything, from making the data to checking the answers.</sub>
