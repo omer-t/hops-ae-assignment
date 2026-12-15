@@ -32,6 +32,6 @@ Every non-trivial decision in this project gets a record here, so we can explain
 | [0016](other.md#0016-honest-estimates) | Estimate from list prices and stated inputs; do not claim a saving we cannot show | Proposed |
 | [0021](other.md#0021-cdc-for-app-data) | App data arrives by CDC; updates and deletes are handled explicitly | Proposed |
 | [0026](other.md#0026-generator-shape-and-scope) | The generator simulates a clean world, derives the answer key from it, then plants a short list of problems | Accepted |
-| [0028](other.md#0028-short-live-demo-agent-optional) | Live demo is `make demo`; asking the agent live is optional, with the saved run as fallback | Accepted |
+| [0028](other.md#0028-recorded-demo-live-only-if-asked) | Demo is a recording of `make demo` and the agent, talked over; live only if asked | Accepted |
 
 "Proposed" means it is in the plan and not yet confirmed by the person; it becomes "Accepted" once confirmed or once the prototype is built on it.
