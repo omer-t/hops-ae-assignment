@@ -9,7 +9,7 @@ The main slides follow the brief's four parts in order (requirements and scope, 
 | Minutes | What |
 |---|---|
 | 20 to 25 | Slides 1 to 15: proposal, keep/replace/retire, alternatives (all managed, nothing self-hosted), architecture, dbt model lineage (where Amplitude's data meets app and billing data), identity example, three metrics, trust, agents, ownership, assumptions, checks before committing |
-| 2 to 3 | Live demo, slide 16: `make demo`, then one question to the agent only if there is time. Setup and script: [demo-setup.md](demo-setup.md) |
+| 2 to 3 | Demo, slide 16: play the recording of `make demo` and the agent, and talk over it; run it live only if asked. Setup, recording and script: [demo-setup.md](demo-setup.md) |
 | 55 to 60 | Discussion, using the backup slides when asked: cost, metric card, agents and semantic layer, deletes, access controls, data quality, managed or self-hosted part by part, MRR and churn |
 
-If the live run fails, show [demo-output.txt](demo-output.txt), captured from `make demo` on 2026-12-15 (also backup 7).
+If the recording won't play or a live run fails, show [demo-output.txt](demo-output.txt), captured from `make demo` on 2026-12-15 (also backup 7).

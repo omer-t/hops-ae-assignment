@@ -102,12 +102,13 @@ Moved to its own record: [0022](0022-bigquery-native-access-controls.md).
 - Real Hops data is available: sample it, compare with a trusted report, keep the key for edge cases.
 - Teams usually have many members: add invited teammates, so team-level and user-level paid differ.
 
-## 0028: Short live demo, agent optional
+## 0028: Recorded demo, live only if asked
 
-*Accepted.* **Choice:** run `make demo` live (about 10 seconds, no internet or AI needed), then ask Claude Code one question only if time allows; the saved run in `docs/presentation/demo-output.txt` is the fallback. Setup and script: [demo-setup.md](../presentation/demo-setup.md).
-**Why:** the brief asks for a prototype that answers the questions end to end, not for a live show, and the interview grades the discussion. `make demo` is deterministic, so it proves the prototype is real at almost no risk; a live AI answer varies in wording and needs internet and a login.
-**Give up:** the most vivid moment, an agent answering in its own words, becomes optional. The golden questions print the agent-ready answers instead.
-**Challenge:** "So the agent part is just canned SQL?" The golden questions are the test; the agent reads the same database through the read-only connector, and we can ask it live if they want.
+*Accepted.* **Choice:** play a 60 to 90 second recording of `make demo` and of Claude Code answering one question through the read-only connector, with its own file and command tools turned off, and talk over it. Run it live only if the interviewers ask; the saved text output in `docs/presentation/demo-output.txt` is the last fallback. Setup, recording steps and script: [demo-setup.md](../presentation/demo-setup.md).
+**Why:** the brief asks for a prototype that answers the questions end to end and grades whether the candidate can explain and defend it, not live typing. A recording keeps all the evidence and removes the live risks (environment, network, AI wording that varies), so the time goes to explaining why each check exists.
+**Give up:** the "nothing up my sleeve" effect of a live run. We offer a live run on request, so they can still have it.
+**Challenge:** "How do we know the recording is real?" Offer to run `make demo` live; it is one command and gives the same result every time. They can also clone the repository and run it themselves in about 10 seconds.
 **If our assumptions are wrong:**
-- Interviewers ask to see the agent: ask it live; the setup is already done.
-- Interview is short or the laptop is unreliable: skip the live run and show the saved output.
+- Interviewers expect a live run, or the format is hands-on: run `make demo` live from the setup guide; ask the agent only if time allows.
+- The candidate is comfortable in a terminal: run it all live; the recording becomes the fallback.
+- Interview is short: skip the demo and show the saved output on the backup slide.
