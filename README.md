@@ -122,7 +122,7 @@ flowchart LR
     class dim_users,metric_wau,metric_signup_funnel,metric_retention_by_channel both
 ```
 
-**Legend:** 🟨 events: what Amplitude had · ⬜ plain: app + billing, kept apart · 🟩 joined: events + billing
+**Legend:** 🟨 was in Amplitude · ⬜ was elsewhere · 🟩 now combined
 
 <sub>Yellow boxes are the event path, what Amplitude did: take in events, merge a person's devices into one user, and find where they came from. Plain boxes are app and billing data: it always existed, but was never joined with the events. Green boxes are where the two meet: `dim_users` joins events with billing, and the metrics are the charts Amplitude drew, now joined with what people actually paid.</sub>
 
