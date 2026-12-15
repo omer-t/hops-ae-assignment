@@ -1,7 +1,7 @@
 $ make demo   (dbt build summary, then the golden questions as the agent sees them)
-18:13:59  Finished running 10 seeds, 9 table models, 53 data tests, 7 view models in 0 hours 0 minutes and 3.23 seconds (3.23s).
-18:13:59  Completed successfully
-18:13:59  Done. PASS=79 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=79
+21:18:41  Finished running 10 seeds, 9 table models, 54 data tests, 7 view models in 0 hours 0 minutes and 2.45 seconds (2.45s).
+21:18:41  Completed successfully
+21:18:41  Done. PASS=80 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=80
 
 PASS agent database holds only 5 allowed tables and no PII columns
 
@@ -15,7 +15,7 @@ PASS latest_cohort_too_early: What share of last week's signups paid?
      Too early to say. 68 users signed up in the week of 20 April 2026 and none has paid yet, but they have up to 30 days to pay, so this cohort is not complete until late May. Use the complete cohorts instead.
 
 PASS retention_by_channel: Which acquisition channel brings users who stay?
-     Partner: 25.4% of its signups were still active in their fourth week, against 17.7% for direct, 13.5% for organic search and 10.0% for paid search (complete cohorts, signups 5 January to 22 March 2026). Each channel has 100 or more signups in total, but single weeks are small cells, so compare channels over the whole period.
+     Partner: 25.4% of its signups were still active in their fourth week, against 17.7% for direct, 13.5% for organic search and 10.0% for paid search (complete cohorts, signups 5 January to 22 March 2026). Each channel has 100 or more signups in total, but single weeks are small cells, so compare channels over the whole period. (Synthetic data: the generator gives partner signups the highest chance of becoming AI users, so this ranking is planted, and the test shows the pipeline recovers it.)
 
 PASS paying_teams_not_from_events: How many teams have paid us?
      61 teams have bought a credit top-up that was not refunded in full within 14 days (from the billing ledger, all signups to 26 April 2026).

@@ -155,11 +155,11 @@ For the interactive version, dbt has a built-in viewer: `dbt docs generate` then
 
 <sub>In plain words: two commands install the tools and run everything, from making the data to checking the answers.</sub>
 
-Needs Python 3.10+ and `make`. The agent part also needs [uv](https://docs.astral.sh/uv/), a Python tool installer that downloads and starts the connector.
+Step-by-step Mac setup and the interview demo script: [docs/presentation/demo-setup.md](docs/presentation/demo-setup.md). Needs Python 3.10+ and `make`. The agent part also needs [uv](https://docs.astral.sh/uv/), a Python tool installer that downloads and starts the connector.
 
 ```sh
 pip install -r requirements.txt
-make demo    # generate data, dbt build with its 53 tests, write the agent's database, run the golden questions
+make demo    # generate data, dbt build with its 54 tests, write the agent's database, run the golden questions
 ```
 
 To ask questions yourself, open [Claude Code](https://claude.com/claude-code), Anthropic's AI assistant for the terminal, in this folder after `make demo`. In the demo it plays the agent that a GTM or product person would ask. It picks up the read-only MCP server from [`.mcp.json`](.mcp.json) and the skill [`agent/SKILL.md`](agent/SKILL.md) (linked from `.claude/skills/`). Try "Which acquisition channel brings users who stay?" Any other MCP client can use the same server command.
