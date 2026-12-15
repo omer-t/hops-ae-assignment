@@ -118,6 +118,29 @@ flowchart LR
     s1 --> metric_retention_by_channel
 ```
 
+**What each model is, in one line** (all are tables built by dbt; the two seeds are small CSV files dbt loads as tables):
+
+| Model | Layer | What it is, in plain words |
+|---|---|---|
+| `stg_rudderstack__tracks` | staging | Every product event (a user clicked, ran something). Duplicates from delivery retries removed. |
+| `stg_rudderstack__pages` | staging | Every page view on the website or app, duplicates removed. Shows where visitors came from (UTM tags, referrer). |
+| `stg_rudderstack__identifies` | staging | The moments a browser or device was linked to a signed-in user. Email and names are dropped here (PII). |
+| `stg_app__users` | staging | The list of signed-up users and when they signed up. Only the email domain is kept, not the address. |
+| `stg_app__teams` | staging | The teams (the paying unit) and whether each is a test team. |
+| `stg_billing__credit_purchases` | staging | Successful credit top-ups and refunds: the source of truth for "paid" and revenue. |
+| `stg_billing__credit_ledger` | staging | Every credit movement per team: free grants, purchases, usage, refunds. |
+| `int_identity_map` | intermediate | Links each device to its user, so browsing before signup counts for the right person. |
+| `int_first_touch` | intermediate | Each user's first page view and the marketing channel it came from (search, social, direct...). |
+| `int_consumption_valued` | intermediate | Each use of credits priced at what the team paid for those credits (oldest credits first, free ones at $0). |
+| `int_weeks` | intermediate | A calendar of weeks, so weeks with nobody in them still show as zero. |
+| `fct_events` | mart | One clean row per event, tied to a user and flagged as meaningful, key action or login-type. |
+| `dim_users` | mart | One row per user with every fact the metrics need: channel, internal or not, key action, paid, retained, revenue. |
+| `metric_wau` | metric | Weekly active users: people with a meaningful action each week. |
+| `metric_signup_funnel` | metric | Per signup week: how many signed up, did a key action, then paid. |
+| `metric_retention_by_channel` | metric | Per signup week and channel: who is still active in week 4, who paid, and the revenue. |
+| `channel_mapping` (seed) | seed | Rules that turn UTM tags and referrer sites into a channel name. |
+| `event_catalog` (seed) | seed | The list of event names and which count as meaningful, key action or login-type. |
+
 For the interactive version, dbt has a built-in viewer: `dbt docs generate` then `dbt docs serve` (run inside `dbt/`) opens a clickable lineage graph in the browser, with the column descriptions and tests. It is the same graph, drawn by dbt itself, so it never goes stale; the diagram above is a copy for reading on GitHub.
 
 ## Run it
