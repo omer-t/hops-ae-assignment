@@ -116,7 +116,11 @@ flowchart LR
     dim_users --> metric_retention_by_channel
     int_weeks --> metric_retention_by_channel
     s1 --> metric_retention_by_channel
+    classDef amp fill:#FBE3B0,stroke:#14213D
+    class stg_rs,int_identity_map,int_first_touch,fct_events amp
 ```
+
+<sub>Gold boxes replace what Amplitude did: take in events, merge a person's devices into one user, and find where they came from. White boxes are app and billing data Amplitude never had. The metrics are where the two meet: the charts Amplitude drew, now joined with what people actually paid.</sub>
 
 **What each model is, in one line** (all are tables built by dbt; the two seeds are small CSV files dbt loads as tables):
 
