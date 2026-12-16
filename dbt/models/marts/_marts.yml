@@ -3,7 +3,7 @@ models:
   - name: fct_events
     description: >
       One row per product event, deduplicated, tied to a user, with the event catalog's flags.
-      is_meaningful = counts as active; is_key_action = funnel key action; is_lifecycle = not product use.
+      is_meaningful = counts as active; is_key_action = funnel key action; is_lifecycle = milestone events (signup and purchase), not product use.
     columns:
       - name: event_id
         data_tests: [unique, not_null]

@@ -4,7 +4,7 @@
 with pages as (
     select
         coalesce(p.user_id, m.user_id)  as user_id,
-        p.page_id,
+        p.page_view_id,
         p.viewed_at,
         lower(trim(p.utm_source))       as utm_source,
         lower(trim(p.utm_medium))       as utm_medium,
@@ -17,12 +17,12 @@ first_page as (
     select *
     from pages
     where user_id is not null
-    qualify row_number() over (partition by user_id order by viewed_at, page_id) = 1
+    qualify row_number() over (partition by user_id order by viewed_at, page_view_id) = 1
 )
 
 select
     f.user_id,
-    f.page_id                                       as first_page_id,
+    f.page_view_id                                  as first_page_view_id,
     f.viewed_at                                     as first_touch_at,
     coalesce(utm.channel, ref.channel, 'direct')    as channel
 from first_page f

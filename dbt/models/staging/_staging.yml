@@ -18,7 +18,8 @@ models:
   - name: stg_rudderstack__pages
     description: Page views, one row per message id. user_id is null before sign-in.
     columns:
-      - name: page_id
+      - name: page_view_id
+        description: RudderStack's message id, the unique id of one page view.
         data_tests: [unique, not_null]
   - name: stg_rudderstack__identifies
     description: Identify calls tying a device (anonymous_id) to a user. Email and names dropped.

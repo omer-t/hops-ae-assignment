@@ -2,6 +2,9 @@
 -- (planted problem 1), so we keep the first arrival of each id.
 -- event_at is RudderStack's `timestamp` = received_at - (sent_at - original_timestamp): it corrects
 -- a wrong device clock at the cost of adding the network transit time (seconds).
+-- A view because the prototype has about 13,000 rows. On BigQuery this is an incremental table,
+-- partitioned by event date and clustered by user id, that reprocesses the last 3 days
+-- (decision 0005, "On BigQuery").
 select
     id              as event_id,
     anonymous_id,
