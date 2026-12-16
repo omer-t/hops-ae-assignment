@@ -134,7 +134,7 @@ metric_time__month    user__channel      active_users
 
 `PASS=82` is 10 seeds (small CSV tables), 17 models and 55 tests; the exposure (the agent, as a consumer in dbt's lineage) is the one `NO-OP`. Before this run, `make test` also loads the data in two parts to prove the incremental models ([0030](../decisions/0030-incremental-event-models.md)). Total time: about 20 seconds.
 
-## 5. Talk-over script (2 to 3 minutes)
+## 5. Talk-over script (about 5 minutes with the recording)
 
 Show [demo-output.txt](demo-output.txt) (or the demo backup slide), then play the agent recording, pausing on each moment below.
 
