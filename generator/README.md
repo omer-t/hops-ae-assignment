@@ -15,7 +15,7 @@
 | `rudderstack.tracks` | `id, anonymous_id, user_id, event, event_text, original_timestamp, timestamp, sent_at, received_at, context_*`, plus event properties as columns (`run_id`, `packs`, ...). One table, not one per event: the per-event tables are a RudderStack convenience and add nothing to the demo |
 | `rudderstack.pages` | `anonymous_id`, `user_id` (null before signup), `url`, `referrer`, `context_campaign_*` |
 | `rudderstack.identifies` | `anonymous_id`, `user_id`, `email`, names |
-| `app.users`, `app.teams` | Source of truth for signups. `role` is `owner` for the person who created the team (a signup) or `member` for an invited teammate (35 members in 34 teams). `credit_balance` is the app's own counter |
+| `app.users`, `app.teams` | Source of truth for signups. `role` is `owner` for the person who created the team (a signup) or `member` for an invited teammate (228 members; 150 of 791 teams have 2 to 5 people). `credit_balance` is the app's own counter |
 | `billing.credit_purchases` | Top-ups: 20,000 credits for $20, USD only, `refunded_at`, `amount_refunded` |
 | `billing.credit_ledger` | `grant_free` (5,000), `purchase`, `consumption` (`source_id` = the event's `run_id`), `refund` |
 
@@ -32,7 +32,7 @@ Events: `signup_completed, logged_in, app_opened, message_sent, doc_edited, agen
 | Dropped client purchase event | About 10 percent of `credits_purchased` events never arrive; the ledger is the truth | `test_dropped_client_purchase_event` |
 | Refunded first top-up | About 8 percent of top-ups refunded in full within 14 days; some buyers buy again | `test_refunded_first_topup` |
 
-Also simulated, as a real feature rather than a problem: **invited teammates.** About 80 percent of invites from a team's creator bring a member into the same team (own device, arrives on an `/invite` page, so channel `direct`). Members use the team's shared credits; if they would run it dry, a paying team tops up again. They are never signups and never paid: the team's payment is counted once, for its creator. Test: `test_invited_members`.
+Also simulated, as a real feature rather than a problem: **invited teammates.** About 80 percent of invites from a team's creator bring a member into the same team. More teams then get 1 to 4 members (weights 60/25/10/5) until 150 teams, about a fifth, have more than one person: an assumed share, since Hops' team sizes are unknown. Each extra invite is placed on a moment when the creator was already active, so no creator's weekly activity or week-4 retention moves, and team size does not depend on channel. Members have their own device and arrive on an `/invite` page, so channel `direct`. Members use the team's shared credits; if they would run it dry, a paying team tops up again. They are never signups and never paid: the team's payment is counted once, for its creator. Test: `test_invited_members`.
 
 Skipped on purpose (named in the plan as production concerns, not demoed): clock skew, late events, bots, event renames, shared devices, email casing, CDC updates and deletes, non-USD, credit expiry, CRM and enterprise deals. See decision 0026.
 

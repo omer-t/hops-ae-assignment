@@ -44,7 +44,7 @@ def one(con, sql):
 def test_population_shape(built):
     c = built["con"]
     assert one(c, "select count(*) from app.users where email not like '%hops-internal%' and email not like '%gmail%'") > 0
-    real = [r for r in built["key"]["user_truth.csv"] if not r["is_internal"]]
+    real = [r for r in built["key"]["user_truth.csv"] if not r["is_internal"] and r["is_team_creator"]]  # signups
     assert 600 <= len(real) <= 1000
     n = len(real)
     assert 0.12 <= sum(r["key_action_within_14d"] for r in real) / n <= 0.30
@@ -152,8 +152,8 @@ def test_key_recoverable_from_raw(built):
 def test_invited_members(built):
     """Members join teams from invites, pay nothing themselves, and the funnel counts creators only."""
     c = built["con"]
-    assert one(c, "select count(*) from app.users where role = 'member'") >= 20
-    assert one(c, "select count(*) from (select team_id from app.users group by 1 having count(*) > 1)") >= 20
+    assert one(c, "select count(*) from app.users where role = 'member'") >= 150
+    assert one(c, "select count(*) from (select team_id from app.users group by 1 having count(*) > 1)") >= 120  # about a fifth of teams
     assert one(c, "select count(*) from app.users u join app.teams t on t.id = u.team_id "
                   "where u.role = 'owner' and t.owner_user_id <> u.id") == 0
     rows = built["key"]["user_truth.csv"]

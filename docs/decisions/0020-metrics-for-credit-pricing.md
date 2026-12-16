@@ -44,7 +44,7 @@ We assumed seats with a trial, then a subscription. Hops actually charges per us
 - **"Why isn't MRR just the top-ups this month?"** Because a team that tops up $200 in January and uses it until June would show as churned from February. Consumption reflects ongoing use.
 - **"Is this how finance recognises revenue?"** Probably close, but finance owns that. We'd confirm and align (new question 1 in context.md).
 - **"What about breakage, credits that expire unused?"** Recognised as a separate line when they expire; they are not usage revenue. Expiry also feeds the churn rule.
-- **"An invited teammate joins a team that already paid. Do they count as converted?"** No, and they are not a signup either. Paying and revenue are credited once, to the team's creator, and a dbt test fails if two users of one team are marked paid. Counting every user gives 46 of 519 (8.9%) instead of 37 of 503 (7.4%): members add to the base and their team's payment is counted again. A golden question pins this trap.
+- **"An invited teammate joins a team that already paid. Do they count as converted?"** No, and they are not a signup either. Paying and revenue are credited once, to the team's creator, and a dbt test fails if two users of one team are marked paid. Counting every user gives 63 of 614 (10.3%) instead of 41 of 503 (8.2%): members add to the base and their team's payment is counted again. A golden question pins this trap.
 - **"Aren't members still worth counting?"** Yes, as activity: they count in WAU, and invites are a growth signal. They are just not new customers. If Hops wants them in the funnel, they get their own row (invited members), never mixed into signups.
 
 ## If our assumptions are wrong

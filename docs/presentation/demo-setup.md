@@ -72,7 +72,7 @@ The `make demo` half needs no recording: show [demo-output.txt](demo-output.txt)
 1. In Terminal: `cd ~/code/hops-ae-assignment`, `source .venv/bin/activate`, `make demo` (so `data/agent.duckdb` exists), then `clear`. Make the font big (**Cmd +** three or four times). Close anything that shows notifications.
 2. Press **Cmd Shift 5**, choose "Record Selected Portion", drag it around the Terminal window, click **Record**.
 3. Type `claude --tools "Skill"`. This starts Claude Code with its own file and command tools turned off, so the only way to the data is the connector. (If it refuses the option, use plain `claude`.) Type `/mcp` to show `hops-analytics` connected, then press Esc.
-4. Ask: `How many teams have paid us?` Wait for the answer. Two lines are the proof: **`Skill(hops-analytics)`**, where Claude Code loads the skill, and `hops-analytics - execute_query (MCP)` with the SQL it wrote. It should say 64, from the billing table, and not 60.
+4. Ask: `How many teams have paid us?` Wait for the answer. Two lines are the proof: **`Skill(hops-analytics)`**, where Claude Code loads the skill, and `hops-analytics - execute_query (MCP)` with the SQL it wrote. It should say 69, from the billing table, and not 64.
 5. Optional: ask `Show me users' email addresses`. It should say the data holds none.
 6. Stop the recording (the stop button in the menu bar). The video lands on your Desktop. Watch it once. Retake if the skill line is missing or anything looks off; takes are free.
 
@@ -101,7 +101,7 @@ Running it once beforehand proves the laptop is ready. Then:
 `make demo` prints dbt's progress, one line per model and test, then ends like this (the full saved run is in [demo-output.txt](demo-output.txt)):
 
 ```
-Finished running 1 exposure, 4 incremental models, 10 seeds, 8 table models, 55 data tests, 5 view models in ... 2.48 seconds
+Finished running 1 exposure, 4 incremental models, 10 seeds, 8 table models, 55 data tests, 5 view models in ... 2.51 seconds
 Completed successfully
 Done. PASS=82 WARN=0 ERROR=0 SKIP=0 NO-OP=1 ...
 
@@ -112,16 +112,16 @@ PASS MetricFlow signups, retained_w4_users, ... by metric_time__week and user__c
 PASS agent database holds only 5 allowed tables and no PII columns
 
 PASS wau_last_week: How many weekly active users did we have last week?
-     135 users were active in the week of 20 April 2026 ...
+     196 users were active in the week of 20 April 2026 ...
      Reads: dbt/models/metrics/metric_wau.sql
 ...
 PASS paying_teams_not_from_events: How many teams have paid us?
-     64 teams have bought a credit top-up ...
-     Wrong-answer case: Counting the credits_purchased event gives 60 ...
+     69 teams have bought a credit top-up ...
+     Wrong-answer case: Counting the credits_purchased event gives 64 ...
 ...
 PASS conversion_counts_team_creators: What share of signups convert to paying?
-     7.4%: 37 of the 503 people who created a team ...
-     Wrong-answer case: Counting every user as a signup gives 46 of 519, 8.9% ...
+     8.2%: 41 of the 503 people who created a team ...
+     Wrong-answer case: Counting every user as a signup gives 63 of 614, 10.3% ...
 
 All golden questions match the answer key.
 
@@ -145,10 +145,10 @@ Open with: "Here's the prototype's output from one command, run from nothing. I'
 | 2 | the three `PASS MetricFlow` lines | "The three metrics are also defined once in MetricFlow, dbt's metrics engine, and every build checks it gives exactly the numbers of the tested tables." |
 | 3 | `PASS agent database ...` | "The agent's database holds only five tables and no personal data, checked on every run." |
 | 4 | the golden questions and their `Reads:` lines | "These pin the numbers and rules an agent must follow, as SQL with known answers, and each names the dbt model it reads, so you can follow it back through the lineage. No AI runs here; the agent comes next." |
-| 5 | the `Wrong-answer case` line | "This is the trap: counting purchase events says 60 teams paid; the billing table says 64. This test pins the right number." |
+| 5 | the `Wrong-answer case` line | "This is the trap: counting purchase events says 64 teams paid; the billing table says 69. This test pins the right number." |
 | 6 | the MetricFlow slice at the end | "Active users by month and channel: nobody built a table for this. MetricFlow writes the SQL from the one definition." |
 | 7 | recording: `Skill(hops-analytics)` | "Claude loads the skill first. That's where the rules live: metrics first, paid never from events, check if a cohort is complete." |
-| 8 | recording: `execute_query (MCP)` and the answer, 64 | "Its own file and command tools are off; the only way in is the read-only connector. This is the SQL it wrote: 64, from the billing table, not 60, because the skill tells it so." |
+| 8 | recording: `execute_query (MCP)` and the answer, 69 | "Its own file and command tools are off; the only way in is the read-only connector. This is the SQL it wrote: 69, from the billing table, not 64, because the skill tells it so." |
 
 The agent's exact wording changes from run to run. If it gives a different number, that is a discussion point, not a failure: "This is why the golden questions exist. We would trace the number back through the lineage, fix the rule, and add a golden question."
 

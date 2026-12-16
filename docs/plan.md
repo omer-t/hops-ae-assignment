@@ -32,6 +32,7 @@ Where public information is missing, we pick a shape that is common and say so. 
 | A5 | Scale: about 50k monthly active users, about 30M events a month (derivation in [estimates.md](estimates.md#1-volume-assumption-a5)). | Above roughly 1B events a month, warehouse choice and partitioning matter more; the design still holds. |
 | A6 | **Known:** BigQuery and dbt on GCP, owned by this role. A data team of one or two. | Decided: BigQuery ([context](context.md)). |
 | A7 | Weeks are ISO weeks, Monday to Sunday, in UTC. | A different time zone is one small change in three models; in production I would wrap it in a macro. |
+| A8 | About a fifth of teams have 2 to 5 people. No Hops figure behind it; it sets the synthetic data only (question 9). | If most teams are large, or revenue is sales-led, build a team-level model (`dim_teams`, a team funnel) ([0026](decisions/other.md#0026-generator-shape-and-scope)). |
 
 ## 3. Questions for Hops
 
@@ -45,6 +46,7 @@ Asked in the hand-in, ordered by how much the answer could change the design.
 6. When does the Amplitude contract renew? That sets the migration deadline.
 7. How is identity handled in the app: does `user_id` exist before email verification, can users merge or change email, are there shared devices?
 8. Which agent surface do GTM, product and engineering already use (Claude, Slack, an internal tool)?
+9. How big are your teams? The share of teams with several people decides whether a team-level model should come first.
 
 ## 4. Requirements and scope: what each tool does today
 
@@ -176,7 +178,7 @@ Named so the omission is a choice, not a gap. Each can be added if a requirement
 | Robustness matters more than speed | [0026](decisions/other.md#0026-generator-shape-and-scope) | Add clock skew, late events and a rename to the generator (about 60 lines, three tests) |
 | Real Hops data is available | [0026](decisions/other.md#0026-generator-shape-and-scope) | Validate against a trusted reference report; keep the key for edge cases |
 | Hops counts every new account as a signup | [0020](decisions/0020-metrics-for-credit-pricing.md) | Count members too, as their own funnel row, with paid still once per team |
-| Teams are large and team questions dominate (seats, team retention) | [0027](decisions/0027-dbt-models-tested-against-answer-key.md) | Add `dim_teams` at team grain for paid and revenue; `dim_users` joins it |
+| Most teams are large, or revenue is sales-led (A8) | [0026](decisions/other.md#0026-generator-shape-and-scope), [0027](decisions/0027-dbt-models-tested-against-answer-key.md) | Build a team-level model (`dim_teams`, a team funnel) instead of adding members to user-level tables |
 | Enterprise customers require full data separation | [0022](decisions/0022-bigquery-native-access-controls.md) | Per-customer row access policies or datasets |
 | A real-time product need (question 4) | [0003](decisions/other.md#0003-keep-rudderstack), [0014](decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming) | A stream for that one use case, batch for the rest |
 | Hops already relies on RudderStack Profiles | [0003](decisions/other.md#0003-keep-rudderstack), [0007](decisions/0007-identity-stitching.md) | Use Profiles, validated against our identity rules |

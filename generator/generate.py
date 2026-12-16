@@ -26,6 +26,7 @@ WEEKS = 16
 CUTOFF = START + WEEKS * 7 * DAY  # the warehouse snapshot is taken here
 N_VISITORS, N_STAFF, N_QA = 3000, 12, 3
 P_INVITE_ACCEPTED = 0.8  # share of teammate_invited events after which the teammate joins
+MULTI_MEMBER_TEAMS = 150  # assumption: about a fifth of teams have more than one person (no Hops figure)
 FREE_CREDITS, PACK_CREDITS, PACK_CENTS = 5000, 20000, 2000  # 20,000 credits for $20
 AI_COST = {"agent_run": [300, 600, 1000, 1500], "skill_run": [100, 200, 400]}
 # channel: (share of visitors, signup rate, chance a signup is an "AI user")
@@ -213,34 +214,65 @@ def gen_activity(rng, u, events, pages):
 
 
 def add_members(mrng, users, teams, devices, pages, events, identifies):
-    """Most teammate_invited events from a team creator bring a new member into the same team, 0 to 5 days
-    later: own device, a page view on the invite link (no campaign, so channel direct), an identify, and
-    simple activity. Members never pay: top-ups stay with the team's creator."""
-    invites = sorted((e for e in events if e["name"] == "teammate_invited"), key=lambda e: (e["t"], e["user"]))
-    for inv in invites:
-        owner = users[inv["user"]]
-        if owner["internal"] or owner["role"] != "owner" or mrng.random() >= P_INVITE_ACCEPTED:
-            continue
-        join = draw_t(mrng, inv["t"], mrng.randint(0, 5))
-        if join > CUTOFF - 2 * DAY:
-            continue
+    """Invited teammates, from their own stream so no creator's history moves.
+    1. Most teammate_invited events from a team creator bring a new member into the same team.
+    2. More teams are then given members until about a fifth of teams have more than one person
+       (MULTI_MEMBER_TEAMS; an assumption, Hops' real team sizes are unknown). Each extra invite is placed
+       on a moment when the creator was already active, so the creator's weekly activity and week-4
+       retention cannot change. Team size does not depend on channel or anything else planted.
+    A member joins 0 to 5 days after the invite: own device, a page view on the invite link (no campaign,
+    so channel direct), an identify, and simple activity. Members never pay: top-ups stay with the creator."""
+    def join(owner, inv_t):
+        t = draw_t(mrng, inv_t, mrng.randint(0, 5))
+        if t > CUTOFF - 2 * DAY:
+            return False
         dev = dict(anon=f"{mrng.getrandbits(128):032x}", ua=mrng.choice(UAS), ip=f"203.0.113.{mrng.randint(1, 254)}")
         devices.append(dev)
         first, last = mrng.choice(FIRST), mrng.choice(LAST)
         uid = rid(mrng, "usr")
         r = mrng.random()
         persona = "ai" if r < 0.5 else "chat" if r < 0.85 else "dormant"
-        u = dict(id=uid, team=owner["team"], kind="member", signup=join, first=first, last=last, devices=[dev],
+        u = dict(id=uid, team=owner["team"], kind="member", signup=t, first=first, last=last, devices=[dev],
                  persona=persona, email=f"{first}.{last}.m{len(users)}@{owner['email'].split('@')[1]}".lower(),
                  channel="direct", last_touch=(None, None, None), second_device_ts=None,
                  key_day=min(int(mrng.expovariate(1 / 2.5)), 13) if persona == "ai" else None,
                  internal=False, role="member")
         users[uid] = u
-        pages.append(dict(t=join - mrng.randint(30, 240), dev=dev, path="/invite", ref="", src=None, med=None,
+        pages.append(dict(t=t - mrng.randint(30, 240), dev=dev, path="/invite", ref="", src=None, med=None,
                           camp=None, user=None, owner=uid))
         gen_activity(mrng, u, events, pages)
-        identifies.append(dict(t=join + 1, user=uid, dev=dev))
-        events.append(dict(t=join + mrng.randint(2, 5), name="signup_completed", user=uid, dev=dev, props={}))
+        identifies.append(dict(t=t + 1, user=uid, dev=dev))
+        events.append(dict(t=t + mrng.randint(2, 5), name="signup_completed", user=uid, dev=dev, props={}))
+        return True
+
+    def eligible(owner):
+        return not owner["internal"] and owner["role"] == "owner" and not teams[owner["team"]]["is_test"]
+
+    with_members = set()
+    invites = sorted((e for e in events if e["name"] == "teammate_invited"), key=lambda e: (e["t"], e["user"]))
+    for inv in invites:
+        owner = users[inv["user"]]
+        if eligible(owner) and mrng.random() < P_INVITE_ACCEPTED and join(owner, inv["t"]):
+            with_members.add(owner["team"])
+
+    meaningful = {k for k, c in reference.event_catalog().items() if c["meaningful"]}
+    active = defaultdict(list)  # creator -> their meaningful events early enough for a member to join
+    for e in events:
+        u = users[e["user"]]
+        if e["name"] in meaningful and eligible(u) and u["team"] not in with_members and e["t"] < CUTOFF - 7 * DAY:
+            active[u["id"]].append(e)
+    creators = sorted(active)
+    mrng.shuffle(creators)
+    for uid in creators[:max(0, MULTI_MEMBER_TEAMS - len(with_members))]:
+        owner = users[uid]
+        for _ in range(mrng.choices([1, 2, 3, 4], [60, 25, 10, 5])[0]):
+            at = mrng.choice(active[uid])
+            t = at["t"] + mrng.randint(1, 59)
+            # Same day and same day since signup as an event the creator already had, so nothing of theirs moves.
+            if t // DAY != at["t"] // DAY or (t - owner["signup"]) // DAY != (at["t"] - owner["signup"]) // DAY:
+                t = at["t"]
+            events.append(dict(t=t, name="teammate_invited", user=uid, dev=at["dev"], props={}, member_stream=True))
+            join(owner, t)
 
 
 def credit_walk(rng, users, teams, events, purchases, ledger, mrng):
