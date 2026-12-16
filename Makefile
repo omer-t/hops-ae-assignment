@@ -1,5 +1,8 @@
 .PHONY: generate build incremental agent metricflow test demo
 
+# Use the project's own Python environment when there is one, so make works without activating it first.
+export PATH := $(CURDIR)/.venv/bin:$(PATH)
+
 DBT = cd dbt && DBT_PROFILES_DIR=. dbt
 
 generate:  ## raw tables into data/raw.duckdb, answer key into expected/
