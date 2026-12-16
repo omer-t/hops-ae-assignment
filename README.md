@@ -162,6 +162,8 @@ pip install -r requirements.txt
 make demo    # generate data, dbt build with its 54 tests, write the agent's database, run the golden questions
 ```
 
+Tool versions are pinned in `requirements.txt`. GitHub Actions (GitHub's built-in way to run scripts) runs `make test` on every pull request ([workflow](.github/workflows/ci.yml)), so a change that breaks a number or a test can't be merged unnoticed. In production the same job runs on a schedule against BigQuery ([0014](docs/decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming)).
+
 To ask questions yourself, open [Claude Code](https://claude.com/claude-code), Anthropic's AI assistant for the terminal, in this folder after `make demo`. In the demo it plays the agent that a GTM or product person would ask. It picks up the read-only MCP server from [`.mcp.json`](.mcp.json) and the skill [`agent/SKILL.md`](agent/SKILL.md) (linked from `.claude/skills/`). Try "Which acquisition channel brings users who stay?" Any other MCP client can use the same server command.
 
 ## The three metrics
@@ -209,7 +211,7 @@ To ask questions yourself, open [Claude Code](https://claude.com/claude-code), A
 | An identity bug merges or splits people | Stitched users compared with app users |
 | An agent gives a wrong answer | Golden questions on every build; the agent's query log |
 
-In the prototype, the build tests and the agent's publish-on-pass database are built; the rest is described.
+In the prototype, the build tests, the unknown-event warning, CI on every pull request and the agent's publish-on-pass database are built; the rest is described.
 
 ## Where each part of the brief is answered
 
