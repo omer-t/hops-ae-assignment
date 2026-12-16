@@ -6,7 +6,7 @@
 -- the network transit time, under 4 seconds in the generator (sub-second jitter plus up to 2.5 s).
 with model as (
     select
-        user_id, team_id, is_internal,
+        user_id, team_id, is_internal, is_team_creator,
         channel,
         has_key_action_14d,
         epoch(paid_at)::bigint                              as paid_at,
@@ -20,7 +20,7 @@ with model as (
 
 expected as (
     select
-        user_id, team_id, is_internal,
+        user_id, team_id, is_internal, is_team_creator,
         nullif(channel, '')                                 as channel,
         key_action_within_14d,
         paid_at::bigint,

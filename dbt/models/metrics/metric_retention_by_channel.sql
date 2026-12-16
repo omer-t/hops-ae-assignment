@@ -3,6 +3,7 @@
 -- Revenue (decision 0020): bookings = top-up cash in the first 30 days net of refunds;
 -- usage revenue = credits consumed in the first 30 days x price paid, oldest credits first.
 -- Cells under 20 signups are flagged so nobody over-reads them.
+-- Signups are team creators: an invited member did not come from a marketing channel (decision 0020).
 with channels as (
     select distinct channel from {{ ref('channel_mapping') }}
     union
@@ -22,6 +23,6 @@ select
 from {{ ref('int_weeks') }} w
 cross join channels c
 left join {{ ref('dim_users') }} u
-    on u.signup_week = w.week_start and u.channel = c.channel and not u.is_internal
+    on u.signup_week = w.week_start and u.channel = c.channel and not u.is_internal and u.is_team_creator
 group by all
 order by cohort_week_start, channel

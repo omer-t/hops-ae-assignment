@@ -6,19 +6,21 @@
 - id: wau_last_week
   question: How many weekly active users did we have last week?
   answer: >
-    118 users were active in the week of 20 April 2026 (Monday to Sunday, UTC), meaning they sent a message,
-    edited a doc, ran an agent or skill, or invited a teammate. Counting logins and app opens too gives 137.
+    135 users were active in the week of 20 April 2026 (Monday to Sunday, UTC), meaning they sent a message,
+    edited a doc, ran an agent or skill, or invited a teammate. Invited team members count. Counting logins
+    and app opens too gives 154.
   sql: select week_start, wau, broad_wau from metrics.metric_wau where week_start = '2026-04-20'
-  expected: [{week_start: 2026-04-20, wau: 118, broad_wau: 137}]
+  expected: [{week_start: 2026-04-20, wau: 135, broad_wau: 154}]
   source: expected/wau.csv
   pitfall: Counting distinct users with any event, which includes logins and app opens.
 
 - id: funnel_complete_cohorts
   question: What share of signups reach the first AI action and what share pay?
   answer: >
-    Of 503 users who signed up from 5 January to 22 March 2026 (the cohorts that have had their full 30 days), 105 (20.9%)
-    ran an agent or skill within 14 days and 34 (6.8%) were on a team that paid within 30 days.
-    3 of those 34 paid without an AI action in their first 14 days.
+    Of 503 people who signed up and created a team from 5 January to 22 March 2026 (the cohorts that have had
+    their full 30 days), 105 (20.9%) ran an agent or skill within 14 days and 37 (7.4%) had a team that paid
+    within 30 days. 4 of those 37 paid without an AI action in their first 14 days. Invited team members are
+    not counted as signups.
   sql: |
     select sum(signups) as signups,
            sum(key_action_14d_users) as key_action_14d_users,
@@ -26,7 +28,7 @@
            sum(paid_out_of_order_30d_users) as paid_out_of_order_30d_users
     from metrics.metric_signup_funnel
     where is_cohort_complete
-  expected: [{signups: 503, key_action_14d_users: 105, paid_30d_users: 34, paid_out_of_order_30d_users: 3}]
+  expected: [{signups: 503, key_action_14d_users: 105, paid_30d_users: 37, paid_out_of_order_30d_users: 4}]
   source: expected/signup_funnel.csv
   pitfall: Including incomplete cohorts, or counting only paid_in_order_30d_users.
 
@@ -61,8 +63,8 @@
     group by channel
     order by retained_w4_share desc
   expected:
-    - {channel: partner,     signups: 130, retained_w4_users: 33, retained_w4_share: 0.254, paid_30d_users: 12, usage_revenue_usd_30d: 62.50}
-    - {channel: direct,      signups: 147, retained_w4_users: 26, retained_w4_share: 0.177, paid_30d_users: 10, usage_revenue_usd_30d: 66.50}
+    - {channel: partner,     signups: 130, retained_w4_users: 33, retained_w4_share: 0.254, paid_30d_users: 14, usage_revenue_usd_30d: 80.50}
+    - {channel: direct,      signups: 147, retained_w4_users: 26, retained_w4_share: 0.177, paid_30d_users: 11, usage_revenue_usd_30d: 71.10}
     - {channel: organic,     signups: 126, retained_w4_users: 17, retained_w4_share: 0.135, paid_30d_users: 7,  usage_revenue_usd_30d: 21.00}
     - {channel: paid_search, signups: 100, retained_w4_users: 10, retained_w4_share: 0.100, paid_30d_users: 5,  usage_revenue_usd_30d: 32.40}
   source: expected/retention_by_channel.csv
@@ -73,16 +75,45 @@
 - id: paying_teams_not_from_events
   question: How many teams have paid us?
   answer: >
-    61 teams have bought a credit top-up that was not refunded in full within 14 days (from the billing
+    64 teams have bought a credit top-up that was not refunded in full within 14 days (from the billing
     table, all signups to 26 April 2026).
   sql: select count(distinct team_id) as paying_teams from marts.dim_users where paid_at is not null
-  expected: [{paying_teams: 61}]
+  expected: [{paying_teams: 64}]
   source: expected/user_truth.csv
   wrong_sql: |
     select count(distinct user_id) as paying_teams
     from marts.fct_events where event_name = 'credits_purchased'
-  wrong_expected: [{paying_teams: 57}]
+  wrong_expected: [{paying_teams: 60}]
   pitfall: >
-    Counting the credits_purchased event gives 57: it misses 8 paying teams whose event an ad blocker
-    dropped and includes 4 teams whose only top-up was refunded. Two errors that partly cancel, so 57
+    Counting the credits_purchased event gives 60: it misses 8 paying teams whose event an ad blocker
+    dropped and includes 4 teams whose only top-up was refunded. Two errors that partly cancel, so 60
     looks plausible. Fixed by the rule in SKILL.md: paid and revenue come from the paid columns, never events.
+
+# The second planted trap. Paying is a team fact, and the signup that converts is the person who created the
+# team. Counting every user as a signup, and marking a user paid when their team paid, credits one payment
+# to every member of a paying team and adds members to the base, so the rate looks better than it is.
+- id: conversion_counts_team_creators
+  question: What share of signups convert to paying?
+  answer: >
+    7.4%: 37 of the 503 people who created a team from 5 January to 22 March 2026 had a team that paid within
+    30 days (complete cohorts). Invited members are not signups: they joined a team someone else created, and
+    their team's payment is counted once, for its creator.
+  sql: |
+    select sum(signups) as signups,
+           sum(paid_in_order_30d_users) + sum(paid_out_of_order_30d_users) as paid_30d_users
+    from metrics.metric_signup_funnel
+    where is_cohort_complete
+  expected: [{signups: 503, paid_30d_users: 37}]
+  source: expected/signup_funnel.csv
+  wrong_sql: |
+    with team_paid as (select team_id, min(paid_at) as paid_at from marts.dim_users group by team_id)
+    select count(*) as signups,
+           count(*) filter (where t.paid_at <= u.signup_at + interval 30 day) as paid_30d_users
+    from marts.dim_users u join team_paid t using (team_id)
+    where u.signup_week <= '2026-03-16'
+  wrong_expected: [{signups: 519, paid_30d_users: 46}]
+  pitfall: >
+    Counting every user as a signup gives 46 of 519, 8.9%: the 16 invited members are added to the base, and
+    9 of them are marked paid because their team paid, so one team's payment is counted several times.
+    Fixed by the rule in SKILL.md: signups and paying are counted for team creators only.
+

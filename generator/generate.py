@@ -1,5 +1,6 @@
 """Synthetic data for the Hops prototype: simulate a clean world, derive the answer key from it,
 then write RudderStack-shaped raw tables with a few planted messy cases (decisions 0011, 0020).
+Some teams get invited members, drawn from their own random streams so every other row stays the same.
 
     python3 -m generator.generate            # writes data/raw.duckdb and expected/*.csv
 
@@ -24,6 +25,7 @@ START = int(dt.datetime(2026, 1, 5, tzinfo=dt.timezone.utc).timestamp())  # a Mo
 WEEKS = 16
 CUTOFF = START + WEEKS * 7 * DAY  # the warehouse snapshot is taken here
 N_VISITORS, N_STAFF, N_QA = 3000, 12, 3
+P_INVITE_ACCEPTED = 0.8  # share of teammate_invited events after which the teammate joins
 FREE_CREDITS, PACK_CREDITS, PACK_CENTS = 5000, 20000, 2000  # 20,000 credits for $20
 AI_COST = {"agent_run": [300, 600, 1000, 1500], "skill_run": [100, 200, 400]}
 # channel: (share of visitors, signup rate, chance a signup is an "AI user")
@@ -70,7 +72,7 @@ def simulate(seed):
         uid, tid = rid(rng, "usr"), rid(rng, "team")
         u = dict(id=uid, team=tid, kind=kind, signup=ts, first=first, last=last, devices=[dev], persona="dormant",
                  email=f"{first}.{last}{len(users)}@{domain}".lower(), channel=None, last_touch=(None, None, None),
-                 second_device_ts=None, key_day=None, internal=kind in ("staff", "qa"))
+                 second_device_ts=None, key_day=None, internal=kind in ("staff", "qa"), role="owner")
         users[uid] = u
         teams[tid] = dict(id=tid, owner=uid, created=ts, is_test=kind == "qa", name=f"{first}'s team")
         return u
@@ -154,7 +156,11 @@ def simulate(seed):
             events.append(dict(t=u["second_device_ts"] + 2, name="logged_in", user=u["id"], dev=u["devices"][1],
                                props={}))
 
-    credit_walk(rng, users, teams, events, purchases, ledger)
+    # Invited teammates join after the main loop, from their own stream (seed + 2): the main stream's
+    # draws do not move, so every team creator and their history stay exactly as before.
+    mrng = random.Random(seed + 2)
+    add_members(mrng, users, teams, devices, pages, events, identifies)
+    credit_walk(rng, users, teams, events, purchases, ledger, mrng)
     events = sorted((e for e in events if e["t"] < CUTOFF - 60), key=lambda e: (e["t"], e["user"], e["name"]))
     pages = sorted((p for p in pages if p["t"] < CUTOFF - 60), key=lambda p: (p["t"], p["dev"]["anon"]))
     purchases = [p for p in purchases if p["t"] < CUTOFF - 60]
@@ -206,12 +212,47 @@ def gen_activity(rng, u, events, pages):
                                   ref="", src=None, med=None, camp=None, user=u["id"], owner=u["id"]))
 
 
-def credit_walk(rng, users, teams, events, purchases, ledger):
-    """Per team: free grant, AI consumption, top-up when the balance runs out (payers only), refunds."""
-    runs = defaultdict(list)
+def add_members(mrng, users, teams, devices, pages, events, identifies):
+    """Most teammate_invited events from a team creator bring a new member into the same team, 0 to 5 days
+    later: own device, a page view on the invite link (no campaign, so channel direct), an identify, and
+    simple activity. Members never pay: top-ups stay with the team's creator."""
+    invites = sorted((e for e in events if e["name"] == "teammate_invited"), key=lambda e: (e["t"], e["user"]))
+    for inv in invites:
+        owner = users[inv["user"]]
+        if owner["internal"] or owner["role"] != "owner" or mrng.random() >= P_INVITE_ACCEPTED:
+            continue
+        join = draw_t(mrng, inv["t"], mrng.randint(0, 5))
+        if join > CUTOFF - 2 * DAY:
+            continue
+        dev = dict(anon=f"{mrng.getrandbits(128):032x}", ua=mrng.choice(UAS), ip=f"203.0.113.{mrng.randint(1, 254)}")
+        devices.append(dev)
+        first, last = mrng.choice(FIRST), mrng.choice(LAST)
+        uid = rid(mrng, "usr")
+        r = mrng.random()
+        persona = "ai" if r < 0.5 else "chat" if r < 0.85 else "dormant"
+        u = dict(id=uid, team=owner["team"], kind="member", signup=join, first=first, last=last, devices=[dev],
+                 persona=persona, email=f"{first}.{last}.m{len(users)}@{owner['email'].split('@')[1]}".lower(),
+                 channel="direct", last_touch=(None, None, None), second_device_ts=None,
+                 key_day=min(int(mrng.expovariate(1 / 2.5)), 13) if persona == "ai" else None,
+                 internal=False, role="member")
+        users[uid] = u
+        pages.append(dict(t=join - mrng.randint(30, 240), dev=dev, path="/invite", ref="", src=None, med=None,
+                          camp=None, user=None, owner=uid))
+        gen_activity(mrng, u, events, pages)
+        identifies.append(dict(t=join + 1, user=uid, dev=dev))
+        events.append(dict(t=join + mrng.randint(2, 5), name="signup_completed", user=uid, dev=dev, props={}))
+
+
+def credit_walk(rng, users, teams, events, purchases, ledger, mrng):
+    """Per team: free grant, AI consumption, top-up when the balance runs out (payers only), refunds.
+    The creator's runs are walked first with the main stream, exactly as before members existed. Members'
+    runs are then fitted in with their own stream: a run goes ahead if the balance stays enough for every
+    later creator run; otherwise a paying team tops up once more, and a non-paying team's run is blocked."""
+    runs, member_runs = defaultdict(list), defaultdict(list)
     for e in events:
         if e["name"] in AI_COST:
-            runs[users[e["user"]]["team"]].append(e)
+            u = users[e["user"]]
+            (runs if u["role"] == "owner" else member_runs)[u["team"]].append(e)
     dropped = set()
 
     def buy(team, u, t, packs=None):
@@ -273,9 +314,39 @@ def credit_walk(rng, users, teams, events, purchases, ledger):
             bal -= cost
             ledger.append(dict(id=rid(rng, "led"), team=team["id"], user=u["id"], type="consumption", credits=-cost,
                                t=e["t"], source=e["props"]["run_id"]))
+    for tid, mruns in member_runs.items():
+        team, owner = teams[tid], users[teams[tid]["owner"]]
+        for e in sorted(mruns, key=lambda e: e["t"]):
+            cost = e["props"]["cost"]
+            mine = sorted((x for x in ledger if x["team"] == tid), key=lambda x: x["t"])
+            before = sum(x["credits"] for x in mine if x["t"] <= e["t"])
+            low = min([before] + [before + sum(y["credits"] for y in mine if e["t"] < y["t"] <= x["t"])
+                                  for x in mine if x["t"] > e["t"]])  # lowest balance from now on
+            if low < cost:
+                if not team["will_pay"]:
+                    dropped.add(id(e))
+                    continue
+                extra_topup(mrng, team, owner, e["t"] - mrng.randint(60, 600), purchases, ledger, events)
+            ledger.append(dict(id=rid(mrng, "led"), team=tid, user=e["user"], type="consumption", credits=-cost,
+                               t=e["t"], source=e["props"]["run_id"]))
     events[:] = [e for e in events if id(e) not in dropped]
     for e in events:
         e["props"].pop("cost", None)
+
+
+def extra_topup(mrng, team, owner, t, purchases, ledger, events):
+    """A top-up a team needs only because its members used credits: bought by the creator, never refunded,
+    drawn from the members' stream. Marked so its delivery noise also comes from the members' stream."""
+    while abs(t - (owner["signup"] + 30 * DAY)) < 45:  # keep the 30-day window unambiguous
+        t -= 97
+    t = max(t, team["created"] + 60)
+    p = dict(id=rid(mrng, "pur"), team=team["id"], user=owner["id"], packs=1, amount=PACK_CENTS, t=t,
+             refunded_t=None, refunded_amount=0)
+    purchases.append(p)
+    ledger.append(dict(id=rid(mrng, "led"), team=team["id"], user=owner["id"], type="purchase", credits=PACK_CREDITS,
+                       t=t, source=p["id"]))
+    events.append(dict(t=t + mrng.randint(2, 8), name="credits_purchased", user=owner["id"], dev=owner["devices"][0],
+                       props=dict(packs=1, amount=PACK_CENTS, currency="USD"), member_stream=True))
 
 
 # ---------------------------------------------------------------- 2. the answer key (from the clean world)
@@ -328,7 +399,8 @@ def answer_key(w):
         keys = [e["t"] for e in evs if cat[e["name"]]["key"]]
         key_ts = min(keys) if keys else None
         qual = sorted(p["t"] for p in pays[u["team"]] if qualifying_purchase(p))
-        paid_at = qual[0] if qual else None
+        creator = u["role"] == "owner"  # paying is a team fact, credited once, to the team's creator
+        paid_at = qual[0] if qual and creator else None
         key14 = key_ts is not None and key_ts - u["signup"] <= 14 * DAY
         paid30 = paid_at is not None and paid_at - u["signup"] <= 30 * DAY
         in_order = paid30 and key14 and paid_at >= key_ts
@@ -336,17 +408,18 @@ def answer_key(w):
         retained = eligible and any(cat[e["name"]]["meaningful"] and 22 * DAY <= e["t"] - u["signup"] < 29 * DAY
                                     for e in evs)
         rev = sum(p["amount"] - p["refunded_amount"] for p in pays[u["team"]]
-                  if u["signup"] <= p["t"] < u["signup"] + 30 * DAY) / 100
-        use = sum(v for t, v in usage[u["team"]] if u["signup"] <= t < u["signup"] + 30 * DAY)
+                  if creator and u["signup"] <= p["t"] < u["signup"] + 30 * DAY) / 100
+        use = sum(v for t, v in usage[u["team"]] if creator and u["signup"] <= t < u["signup"] + 30 * DAY)
         fp = first_page.get(u["id"])
         rows.append(dict(
             user_id=u["id"], team_id=u["team"], signup_ts=u["signup"], signup_week=week_of(u["signup"]),
-            is_internal=u["internal"], channel=reference.classify_touch(fp["src"], fp["med"], fp["ref"]) if fp else "",
+            is_internal=u["internal"], is_team_creator=creator, channel=reference.classify_touch(fp["src"], fp["med"], fp["ref"]) if fp else "",
             key_action_ts=key_ts or "", key_action_within_14d=key14, paid_at=paid_at or "",
             paid_within_30d=paid30, funnel_stage="paid_in_order" if in_order else
             "paid_out_of_order" if paid30 else "key_action" if key14 else "signed_up",
             retained_w4=retained, bookings_usd_30d=f"{rev:.2f}", usage_revenue_usd_30d=f"{use:.2f}"))
-    real = [r for r in rows if not r["is_internal"]]
+    # Funnel and channel table count team creators: an invited member is not a new signup (decision 0020).
+    real = [r for r in rows if not r["is_internal"] and r["is_team_creator"]]
     key = {"user_truth.csv": rows}
     def wk(i):
         return dt.datetime.fromtimestamp(START + i * 7 * DAY, dt.timezone.utc).date().isoformat()
@@ -398,11 +471,24 @@ def iso(ms):
 
 def raw_tables(w, seed):
     """Wrap clean rows in RudderStack envelopes; plant duplicate delivery and the dropped credits_purchased."""
-    rng = random.Random(seed + 1)  # noise has its own stream so it never changes the truth
+    # Noise has its own stream so it never changes the truth; invited members' rows use a second one
+    # (seed + 3), so adding them does not move the noise on anyone else's rows.
+    main = random.Random(seed + 1)
     users = w["users"]
-    ids = iter(f"{rng.getrandbits(128):032x}" for _ in range(10 ** 7))
+    streams = {False: main, True: random.Random(seed + 3)}
+    def id_stream(r):
+        return iter(f"{r.getrandbits(128):032x}" for _ in range(10 ** 7))
+    id_iters = {k: id_stream(r) for k, r in streams.items()}
+    pick = dict(rng=main, ids=id_iters[False])
+
+    def use(member):  # route the following draws to the member stream or the main one
+        pick["rng"], pick["ids"] = streams[member], id_iters[member]
+
+    def is_member(uid):
+        return uid is not None and users[uid]["role"] == "member"
 
     def env(t, dev):
+        rng = pick["rng"]
         j, lat = rng.randrange(1000), rng.randint(80, 2500)
         sent = t * 1000 + j + rng.randint(0, 20000)
         recv = sent + lat
@@ -411,6 +497,7 @@ def raw_tables(w, seed):
                     context_ip=dev["ip"], context_user_agent=dev["ua"], context_library_name="rudder-js")
 
     def deliver(rows, table, row, dup_p=0.015):
+        rng = pick["rng"]
         rows[table].append(row)
         if rng.random() < dup_p:  # SDK retry: same id delivered again
             rows[table].append(dict(row, received_at=iso(rng.randint(2, 300) * 1000 + int(
@@ -419,12 +506,13 @@ def raw_tables(w, seed):
     out = defaultdict(list)
     gaps = defaultdict(lambda: dict(true_events=0, delivered_distinct=0, duplicate_rows=0))
     for e in w["events"]:
+        use(is_member(e["user"]) or e.get("member_stream", False))
         g = gaps[e["name"]]
         g["true_events"] += 1
-        if e["name"] == "credits_purchased" and rng.random() < 0.10:
+        if e["name"] == "credits_purchased" and pick["rng"].random() < 0.10:
             continue  # ad blocker / network: the ledger still has the purchase
         u = users[e["user"]]
-        row = dict(id=next(ids), user_id=u["id"], event=e["name"], event_text=e["name"], **env(e["t"], e["dev"]))
+        row = dict(id=next(pick["ids"]), user_id=u["id"], event=e["name"], event_text=e["name"], **env(e["t"], e["dev"]))
         if e["name"] == "signup_completed":
             row.update(zip(("context_campaign_source", "context_campaign_medium", "context_campaign_name"),
                            u["last_touch"]))
@@ -432,21 +520,23 @@ def raw_tables(w, seed):
         deliver(out, "rudderstack.tracks", row)
         g["delivered_distinct"] += 1
     for p in w["pages"]:
+        use(is_member(p["owner"]))
         uid = p["user"]
-        row = dict(id=next(ids), user_id=uid, path=p["path"], url=SITE + p["path"] + (
+        row = dict(id=next(pick["ids"]), user_id=uid, path=p["path"], url=SITE + p["path"] + (
             f"?utm_source={p['src']}&utm_medium={p['med']}" if p["src"] else ""), referrer=p["ref"],
             context_campaign_source=p["src"], context_campaign_medium=p["med"], context_campaign_name=p["camp"],
             **env(p["t"], p["dev"]))
         p["id"] = row["id"]
         deliver(out, "rudderstack.pages", row)
     for i in w["identifies"]:
+        use(is_member(i["user"]))
         u = users[i["user"]]
         deliver(out, "rudderstack.identifies",
-                dict(id=next(ids), user_id=u["id"], email=u["email"], first_name=u["first"], last_name=u["last"],
+                dict(id=next(pick["ids"]), user_id=u["id"], email=u["email"], first_name=u["first"], last_name=u["last"],
                      **env(i["t"], i["dev"])))
     for u in users.values():
         out["app.users"].append(dict(id=u["id"], email=u["email"], first_name=u["first"], last_name=u["last"],
-                                     team_id=u["team"], role="owner", created_at=iso(u["signup"] * 1000)))
+                                     team_id=u["team"], role=u["role"], created_at=iso(u["signup"] * 1000)))
     bal = defaultdict(int)
     for x in w["ledger"]:
         bal[x["team"]] += x["credits"]

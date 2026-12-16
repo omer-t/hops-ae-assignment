@@ -142,8 +142,21 @@ def test_key_recoverable_from_raw(built):
     for r in built["key"]["wau.csv"]:
         assert wau.get(r["week_start"], 0) == r["wau"], r["week_start"]
     paid = one(c, """select count(*) from app.users u join app.teams t on t.id = u.team_id
-        where u.email not like '%@hops-internal.example' and not t.is_test and exists (
+        where u.email not like '%@hops-internal.example' and not t.is_test and u.role = 'owner' and exists (
           select 1 from billing.credit_purchases p where p.team_id = t.id and p.status = 'succeeded'
             and not (p.amount_refunded >= p.amount_cents and p.refunded_at <= p.created_at + interval 14 day)
             and p.created_at <= u.created_at + interval 30 day)""")
     assert paid == sum(r["paid_within_30d"] for r in built["key"]["user_truth.csv"] if not r["is_internal"])
+
+
+def test_invited_members(built):
+    """Members join teams from invites, pay nothing themselves, and the funnel counts creators only."""
+    c = built["con"]
+    assert one(c, "select count(*) from app.users where role = 'member'") >= 20
+    assert one(c, "select count(*) from (select team_id from app.users group by 1 having count(*) > 1)") >= 20
+    assert one(c, "select count(*) from app.users u join app.teams t on t.id = u.team_id "
+                  "where u.role = 'owner' and t.owner_user_id <> u.id") == 0
+    rows = built["key"]["user_truth.csv"]
+    assert not any(r["paid_within_30d"] for r in rows if not r["is_team_creator"])
+    creators = sum(1 for r in rows if r["is_team_creator"] and not r["is_internal"])
+    assert sum(r["signups"] for r in built["key"]["signup_funnel.csv"]) == creators

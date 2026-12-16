@@ -59,6 +59,9 @@ semantic_models:
         type: categorical
       - name: is_internal
         type: categorical
+      - name: is_team_creator
+        type: categorical
+        description: Created the team. Signups, paying and revenue count creators only; invited members count as active users.
       - name: is_week4_observable
         type: categorical
         description: Signed up at least 28 days before the data's cutoff, so week-4 activity can be judged.
@@ -106,31 +109,32 @@ metrics:
 
   # Signup funnel and retention (decisions 0020 and 0010). Time is the signup date, so
   # metric_time__week is the signup cohort week. Rates are ratios: sum, then divide.
+  # A signup is a team creator: invited members are filtered out of every metric below.
   - name: signups
     label: Signups
     type: simple
     type_params: {measure: signups}
-    filter: &external "not {{ Dimension('user__is_internal') }}"
+    filter: &creators "not {{ Dimension('user__is_internal') }} and {{ Dimension('user__is_team_creator') }}"
   - name: key_action_14d_users
     label: Signups with an AI action within 14 days
     type: simple
     type_params: {measure: key_action_14d_users}
-    filter: *external
+    filter: *creators
   - name: paid_30d_users
     label: Signups whose team paid within 30 days
     type: simple
     type_params: {measure: paid_30d_users}
-    filter: *external
+    filter: *creators
   - name: retained_w4_users
     label: Signups active in week 4
     type: simple
     type_params: {measure: retained_w4_users}
-    filter: *external
+    filter: *creators
   - name: usage_revenue_usd_30d
     label: Usage revenue in the first 30 days (USD)
     type: simple
     type_params: {measure: usage_revenue_usd_30d}
-    filter: *external
+    filter: *creators
   - name: key_action_rate
     label: Share of signups with an AI action within 14 days
     type: ratio

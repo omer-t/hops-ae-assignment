@@ -1,9 +1,9 @@
 event,true_events,delivered_distinct,duplicate_rows
-agent_run,2012,2012,36
-credits_purchased,98,89,2
-doc_edited,2491,2491,31
-logged_in,1429,1429,19
-message_sent,5793,5793,93
-signup_completed,791,791,9
-skill_run,407,407,2
-teammate_invited,48,48,1
+agent_run,2124,2124,39
+credits_purchased,106,97,2
+doc_edited,2598,2598,32
+logged_in,1490,1490,21
+message_sent,6085,6085,97
+signup_completed,826,826,11
+skill_run,461,461,2
+teammate_invited,55,55,1
