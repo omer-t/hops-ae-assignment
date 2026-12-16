@@ -33,7 +33,7 @@ Every non-trivial decision in this project gets a record here, so it can be expl
 | [0016](other.md#0016-honest-estimates) | Estimate from list prices and stated inputs; do not claim a saving we cannot show | Proposed |
 | [0021](other.md#0021-cdc-for-app-data) | App data arrives by CDC; updates and deletes are handled explicitly | Proposed |
 | [0026](other.md#0026-generator-shape-and-scope) | The generator simulates a clean world, derives the answer key from it, then plants a short list of problems | Accepted |
-| [0028](other.md#0028-demo-saved-output-and-a-recorded-agent-run) | Demo: `make demo`'s saved output, then a recording of the agent loading the skill; live only if asked | Accepted |
+| [0028](other.md#0028-proof-it-runs-saved-output-optional-agent-step) | Proof it runs: `make demo`'s saved output on a slide in the talk; seeing the agent answer is optional (live, recorded or skipped) | Accepted |
 | [0029](other.md#0029-keep-amplitudes-history) | Export Amplitude's history once into BigQuery before the contract ends | Proposed |
 
 **Status:** "Accepted" means the prototype is built on it. "Proposed" means it is our recommendation for Hops' production setup, described but not built, and open to their input.
