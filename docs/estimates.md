@@ -64,7 +64,7 @@ Not priced: Hops already runs BigQuery ([context](context.md)).
 | Metrics, catalog, agent server, golden questions | 1 to 2 | Prototype already proves the shape |
 | Parallel run against Amplitude, then cutover | 2 | Section 9 of the plan, check 4 |
 | **Build and migration** | **6 to 8** | One analytics engineer |
-| **Steady state** | **about 1 day a week** (20%) | Tracking plan reviews, test failures, new metrics, access requests |
+| **Steady state** | **up to 1 day a week** (20%), a rough estimate; section 5 shows what 2 days a week would do | Tracking plan reviews, test failures, new metrics, access requests |
 
 Money, using an assumed loaded cost of **$3,000 per engineer-week** (about $150k a year; change it to Hops' number):
 

@@ -16,7 +16,7 @@ The brief names three pains: Amplitude is expensive, inflexible, and hard to joi
 | Switch to Mixpanel or PostHog Cloud | Fast; familiar UI; PostHog has SQL | Still a separate copy of the data, so the join problem remains |
 | Self-host (PostHog self-hosted, ClickHouse) | Cheapest per event at very large scale | Someone must run it: upgrades, backups, on-call. Wrong trade for one or two AEs |
 | Warehouse-native analytics app (Mitzu, Kubit, Amplitude warehouse-native) | PM-friendly UI, no data copy | Another licence, and still needs the warehouse and models first |
-| **Warehouse + dbt + semantic layer + BI + agent interface** | One copy of all data; any join; governed metrics for humans and agents; fully managed | PMs' point-and-click charts move to agents and dashboards (warehouse-native app if a PM trial shows the need) |
+| **Warehouse + dbt + semantic layer + BI + agent interface** | One copy of all data; any join; governed metrics for humans and agents; fully managed | Build work up front, then ongoing upkeep; small BigQuery costs; PMs' point-and-click charts move to agents and dashboards (warehouse-native app if a PM trial shows the need) |
 
 ### Managed or self-hosted, part by part
 
@@ -53,6 +53,8 @@ RudderStack loads events into a managed warehouse next to billing, CRM and app d
 - Amplitude's built-in identity merge: we own that logic (decision 0007).
 - Instant metric creation by clicks. A governed metric is a pull request: reviewed, tested and defined once, which is a benefit. The real cost is a short wait for a new governed metric; ad hoc questions go through dashboards and agents without one.
 - A migration project of about 6 to 8 weeks of AE time ([estimates](../estimates.md)).
+- Ongoing ownership: someone must keep the pipeline, tests and definitions running, up to a day a week by a rough estimate.
+- Storage and processing costs we did not have: BigQuery for events, about $20 a month at the assumed volume.
 
 ## Likely challenges and our answers
 

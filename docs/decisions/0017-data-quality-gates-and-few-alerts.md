@@ -8,7 +8,7 @@
 
 ## Context
 
-The brief asks for data quality, monitoring, the main failure risks and how we would detect them. One analytics engineer owns the platform (A6), about a day a week once migrated ([estimates](../estimates.md#4-people)). Wrong numbers that look plausible are the worst outcome, because people and agents act on them. dbt writes a model before running its tests, so a failed test alone does not stop BI from reading the bad table.
+The brief asks for data quality, monitoring, the main failure risks and how we would detect them. One analytics engineer owns the platform (A6), up to a day a week once migrated, a rough estimate ([estimates](../estimates.md#4-people)). Wrong numbers that look plausible are the worst outcome, because people and agents act on them. dbt writes a model before running its tests, so a failed test alone does not stop BI from reading the bad table.
 
 ## Options considered
 
