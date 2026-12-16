@@ -100,16 +100,16 @@ Moved to its own record: [0022](0022-bigquery-native-access-controls.md).
 - Real Hops data is available: sample it, compare with a trusted report, keep the key for edge cases.
 - Most Hops teams have many members, or revenue is sales-led: build a team-level model (`dim_teams`, a team funnel) instead of adding more members to user-level tables ([0027](0027-dbt-models-tested-against-answer-key.md)).
 
-## 0028: Demo: saved output and a recorded agent run
+## 0028: Proof it runs: saved output, optional agent step
 
-*Accepted.* **Choice:** show the saved text output of `make demo` ([demo-output.txt](../presentation/demo-output.txt)): dbt's summary, the MetricFlow check, the golden questions with the models they read, and a MetricFlow slice. Then play a short recording of Claude Code answering one question with its own file and command tools off, where you can see it load the `hops-analytics` skill and call the read-only connector. Run anything live only if asked. Setup, recording steps and script: [demo-setup.md](../presentation/demo-setup.md).
-**Why:** for dbt, text is enough: every line is a check that passed, and a video of text scrolling adds nothing. For the agent, the point is that the skill is actually used, which only a run shows. Recording it removes the live risks (environment, network, AI wording that varies), so the time goes to explaining why each check exists.
-**Give up:** the "nothing up my sleeve" effect of a live run. We offer a live run on request, so they can still have it.
+*Accepted.* **Choice:** the saved text output of `make demo` ([demo-output.txt](../presentation/demo-output.txt)) is shown on a slide in the talk as proof that the prototype runs: dbt's summary, the MetricFlow check, the golden questions with the models they read, and a MetricFlow slice. It is not called a demo, because nothing runs live. Seeing the agent answer is a separate, optional step, decided before the interview: live, recorded or skipped. The talk does not depend on it, because the agent slide already shows the answer the agent must give. Setup and script: [demo-setup.md](../presentation/demo-setup.md).
+**Why:** for dbt, text is enough: every line is a check that passed, and a live run or a video of text scrolling adds nothing. For the agent, only a run shows the skill being used, but a live AI run brings risks (environment, network, wording that varies), so it is a choice made in advance, not something the talk relies on.
+**Give up:** the "nothing up my sleeve" effect of a live run. We offer one on request, so they can still have it.
 **Challenge:** "How do we know the output is real?" Offer to run `make demo` live; it is one command and gives the same result every time. They can also clone the repository and run it themselves in under a minute.
 **If our assumptions are wrong:**
-- A live run is expected, or the format is hands-on: run `make demo` live from the setup guide; ask the agent only if time allows.
-- I become comfortable in a terminal: run it all live; the recording becomes the fallback.
-- Interview is short: skip the recording and show the saved output on the backup slide.
+- The format is hands-on: run `make demo` live from the setup guide; ask the agent if time allows.
+- I become comfortable in a terminal: run the agent live, with the recording as fallback.
+- The interview is short: skip the agent step.
 
 ## 0029: Keep Amplitude's history
 

@@ -2,7 +2,7 @@
 
 <sub>In plain words: what to install on a Mac once, the commands to run on the day, what a good run looks like, and what to do if it fails during the call.</sub>
 
-**The plan: show the saved output of `make demo` as text, then a short recording of the agent answering through the skill; run anything live only if asked** ([decision 0028](../decisions/other.md#0028-demo-saved-output-and-a-recorded-agent-run)). The [brief](../../ASSIGNMENT.md) asks for a prototype that answers the questions end to end, and asks me to explain and defend it. Typing live proves little and is where things go wrong.
+**The plan: show the saved output of `make demo` as text, then a short recording of the agent answering through the skill; run anything live only if asked** ([decision 0028](../decisions/other.md#0028-proof-it-runs-saved-output-optional-agent-step)). The [brief](../../ASSIGNMENT.md) asks for a prototype that answers the questions end to end, and asks me to explain and defend it. Typing live proves little and is where things go wrong.
 
 The demo has two halves:
 
