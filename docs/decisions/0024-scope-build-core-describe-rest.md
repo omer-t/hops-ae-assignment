@@ -27,7 +27,7 @@ The prototype demonstrates seven things, and nothing else is built:
 6. Six golden questions with known answers.
 7. `make demo` running it all.
 
-Everything else is described, not built: clock skew, late events, bots, event renames, CDC deletes, CRM and enterprise deals, BigQuery access controls, monitoring. Each is covered in a decision record or in `operations.md`.
+Everything else is described, not built: clock skew, late events, bots, event renames, CDC deletes, CRM and enterprise deals, a monthly MRR table and churn, BigQuery access controls, monitoring. Each is covered in a decision record or in `operations.md`.
 
 Documents are cut too: no separate `assumptions.md` or `defense.md`. Assumptions live in the plan and README; the defense lives in each decision record's "Likely challenges" section. The README opens with a short summary and a reading path; the rest of it is reference.
 
