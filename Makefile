@@ -6,7 +6,7 @@ generate:  ## raw tables into data/raw.duckdb, answer key into expected/
 	python3 -m generator.generate
 
 build: generate  ## dbt seeds, models and tests into data/warehouse.duckdb; fails if any number differs from the answer key
-	$(DBT) build
+	$(DBT) build --full-refresh  # the data is regenerated each run, so rebuild the incremental models too; a stale warehouse file can't break it
 
 incremental: generate  ## proves the incremental event models: load all but the last two weeks, then the rest, then every test
 	rm -f data/warehouse.duckdb
