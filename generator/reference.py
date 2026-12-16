@@ -1,4 +1,4 @@
-"""Definitions shared by the generator's answer key and the dbt seeds (copy these CSVs into dbt/seeds)."""
+"""Definitions shared by the generator's answer key and the dbt seeds (dbt reads these CSVs as seeds from generator/reference, see seed-paths)."""
 import csv
 from functools import lru_cache
 from pathlib import Path

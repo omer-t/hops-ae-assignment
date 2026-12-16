@@ -1,5 +1,5 @@
 """Synthetic data for the Hops prototype: simulate a clean world, derive the answer key from it,
-then write RudderStack-shaped raw tables with a few planted messy cases (decisions 0011, 0019, 0020).
+then write RudderStack-shaped raw tables with a few planted messy cases (decisions 0011, 0020).
 
     python3 -m generator.generate            # writes data/raw.duckdb and expected/*.csv
 
