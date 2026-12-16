@@ -59,6 +59,9 @@ semantic_models:
         type: categorical
       - name: is_internal
         type: categorical
+      - name: is_team_creator
+        type: categorical
+        description: Created the team (a team-creator signup); false for an invited signup. Funnel steps, paying and revenue follow team creators.
       - name: is_week4_observable
         type: categorical
         description: Signed up at least 28 days before the data's cutoff, so week-4 activity can be judged.
@@ -106,43 +109,55 @@ metrics:
 
   # Signup funnel and retention (decisions 0020 and 0010). Time is the signup date, so
   # metric_time__week is the signup cohort week. Rates are ratios: sum, then divide.
+  # Two kinds of signup: team-creator (a new team) and invited (joined an existing team). The funnel steps
+  # and revenue follow team-creator signups, because paying is a team fact (decision 0020).
   - name: signups
-    label: Signups
+    label: Signups, both kinds
     type: simple
     type_params: {measure: signups}
-    filter: &external "not {{ Dimension('user__is_internal') }}"
+    filter: "not {{ Dimension('user__is_internal') }}"
+  - name: team_creator_signups
+    label: Team-creator signups
+    type: simple
+    type_params: {measure: signups}
+    filter: &creators "not {{ Dimension('user__is_internal') }} and {{ Dimension('user__is_team_creator') }}"
+  - name: invited_signups
+    label: Invited signups
+    type: simple
+    type_params: {measure: signups}
+    filter: "not {{ Dimension('user__is_internal') }} and not {{ Dimension('user__is_team_creator') }}"
   - name: key_action_14d_users
-    label: Signups with an AI action within 14 days
+    label: Team-creator signups with an AI action within 14 days
     type: simple
     type_params: {measure: key_action_14d_users}
-    filter: *external
+    filter: *creators
   - name: paid_30d_users
-    label: Signups whose team paid within 30 days
+    label: Team-creator signups whose team paid within 30 days
     type: simple
     type_params: {measure: paid_30d_users}
-    filter: *external
+    filter: *creators
   - name: retained_w4_users
-    label: Signups active in week 4
+    label: Team-creator signups active in week 4
     type: simple
     type_params: {measure: retained_w4_users}
-    filter: *external
+    filter: *creators
   - name: usage_revenue_usd_30d
     label: Usage revenue in the first 30 days (USD)
     type: simple
     type_params: {measure: usage_revenue_usd_30d}
-    filter: *external
+    filter: *creators
   - name: key_action_rate
-    label: Share of signups with an AI action within 14 days
+    label: Share of team-creator signups with an AI action within 14 days
     type: ratio
-    type_params: {numerator: key_action_14d_users, denominator: signups}
+    type_params: {numerator: key_action_14d_users, denominator: team_creator_signups}
   - name: paid_rate
-    label: Share of signups whose team paid within 30 days
+    label: Share of team-creator signups whose team paid within 30 days
     type: ratio
-    type_params: {numerator: paid_30d_users, denominator: signups}
+    type_params: {numerator: paid_30d_users, denominator: team_creator_signups}
   - name: retention_w4_rate
     label: Week-4 retention
-    description: Only signups whose week 4 has passed count, so a recent cohort is not read as zero retention.
+    description: Team-creator signups; only those whose week 4 has passed count, so a recent cohort is not read as zero retention.
     type: ratio
     type_params:
       numerator: {name: retained_w4_users, filter: "{{ Dimension('user__is_week4_observable') }}"}
-      denominator: {name: signups, filter: "{{ Dimension('user__is_week4_observable') }}"}
+      denominator: {name: team_creator_signups, filter: "{{ Dimension('user__is_week4_observable') }}"}

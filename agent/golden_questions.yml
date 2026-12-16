@@ -6,54 +6,57 @@
 - id: wau_last_week
   question: How many weekly active users did we have last week?
   answer: >
-    118 users were active in the week of 20 April 2026 (Monday to Sunday, UTC), meaning they sent a message,
-    edited a doc, ran an agent or skill, or invited a teammate. Counting logins and app opens too gives 137.
+    196 users were active in the week of 20 April 2026 (Monday to Sunday, UTC), meaning they sent a message,
+    edited a doc, ran an agent or skill, or invited a teammate. Invited team members count. Counting logins
+    and app opens too gives 218.
   sql: select week_start, wau, broad_wau from metrics.metric_wau where week_start = '2026-04-20'
-  expected: [{week_start: 2026-04-20, wau: 118, broad_wau: 137}]
+  expected: [{week_start: 2026-04-20, wau: 196, broad_wau: 218}]
   source: expected/wau.csv
   pitfall: Counting distinct users with any event, which includes logins and app opens.
 
 - id: funnel_complete_cohorts
   question: What share of signups reach the first AI action and what share pay?
   answer: >
-    Of 503 users who signed up from 5 January to 22 March 2026 (the cohorts that have had their full 30 days), 105 (20.9%)
-    ran an agent or skill within 14 days and 34 (6.8%) were on a team that paid within 30 days.
-    3 of those 34 paid without an AI action in their first 14 days.
+    614 people signed up from 5 January to 22 March 2026 (the cohorts that have had their full 30 days):
+    503 created a new team and 111 were invited into an existing one. The funnel follows the 503 team-creator
+    signups: 105 (20.9%) ran an agent or skill within 14 days and 41 (8.2%) had a team that paid within 30 days.
+    5 of those 41 paid without an AI action in their first 14 days.
   sql: |
-    select sum(signups) as signups,
+    select sum(team_creator_signups) as team_creator_signups,
+           sum(invited_signups) as invited_signups,
            sum(key_action_14d_users) as key_action_14d_users,
            sum(paid_in_order_30d_users) + sum(paid_out_of_order_30d_users) as paid_30d_users,
            sum(paid_out_of_order_30d_users) as paid_out_of_order_30d_users
     from metrics.metric_signup_funnel
     where is_cohort_complete
-  expected: [{signups: 503, key_action_14d_users: 105, paid_30d_users: 34, paid_out_of_order_30d_users: 3}]
+  expected: [{team_creator_signups: 503, invited_signups: 111, key_action_14d_users: 105, paid_30d_users: 41, paid_out_of_order_30d_users: 5}]
   source: expected/signup_funnel.csv
   pitfall: Including incomplete cohorts, or counting only paid_in_order_30d_users.
 
 - id: latest_cohort_too_early
   question: What share of last week's signups paid?
   answer: >
-    Too early to say. 68 users signed up in the week of 20 April 2026 and none has paid yet, but they have
+    Too early to say. 68 people created a team in the week of 20 April 2026 and none has paid yet, but they have
     up to 30 days to pay, so this cohort is not complete until late May. Use the complete cohorts instead.
   sql: |
-    select signups, paid_in_order_30d_users + paid_out_of_order_30d_users as paid_30d_users, is_cohort_complete
+    select team_creator_signups, paid_in_order_30d_users + paid_out_of_order_30d_users as paid_30d_users, is_cohort_complete
     from metrics.metric_signup_funnel where cohort_week_start = '2026-04-20'
-  expected: [{signups: 68, paid_30d_users: 0, is_cohort_complete: false}]
+  expected: [{team_creator_signups: 68, paid_30d_users: 0, is_cohort_complete: false}]
   source: expected/signup_funnel.csv
   pitfall: Reporting 0% conversion instead of saying the cohort is incomplete.
 
 - id: retention_by_channel
   question: Which acquisition channel brings users who stay?
   answer: >
-    Partner: 25.4% of its signups were still active in their fourth week, against 17.7% for direct, 13.5% for
+    Partner: 25.4% of its team-creator signups were still active in their fourth week, against 17.7% for direct, 13.5% for
     organic search and 10.0% for paid search (complete cohorts, signups 5 January to 22 March 2026). Each channel has
     100 or more signups in total, but single weeks are small cells, so compare channels over the whole period. (Synthetic data: the generator gives partner signups the highest
     chance of becoming AI users, so this ranking is planted, and the test shows the pipeline recovers it.)
   sql: |
     select channel,
-           sum(signups) as signups,
+           sum(team_creator_signups) as team_creator_signups,
            sum(retained_w4_users) as retained_w4_users,
-           round(sum(retained_w4_users) / sum(signups), 3) as retained_w4_share,
+           round(sum(retained_w4_users) / sum(team_creator_signups), 3) as retained_w4_share,
            sum(paid_30d_users) as paid_30d_users,
            sum(usage_revenue_usd_30d) as usage_revenue_usd_30d
     from metrics.metric_retention_by_channel
@@ -61,10 +64,10 @@
     group by channel
     order by retained_w4_share desc
   expected:
-    - {channel: partner,     signups: 130, retained_w4_users: 33, retained_w4_share: 0.254, paid_30d_users: 12, usage_revenue_usd_30d: 62.50}
-    - {channel: direct,      signups: 147, retained_w4_users: 26, retained_w4_share: 0.177, paid_30d_users: 10, usage_revenue_usd_30d: 66.50}
-    - {channel: organic,     signups: 126, retained_w4_users: 17, retained_w4_share: 0.135, paid_30d_users: 7,  usage_revenue_usd_30d: 21.00}
-    - {channel: paid_search, signups: 100, retained_w4_users: 10, retained_w4_share: 0.100, paid_30d_users: 5,  usage_revenue_usd_30d: 32.40}
+    - {channel: partner,     team_creator_signups: 130, retained_w4_users: 33, retained_w4_share: 0.254, paid_30d_users: 16, usage_revenue_usd_30d: 91.00}
+    - {channel: direct,      team_creator_signups: 147, retained_w4_users: 26, retained_w4_share: 0.177, paid_30d_users: 11, usage_revenue_usd_30d: 73.60}
+    - {channel: organic,     team_creator_signups: 126, retained_w4_users: 17, retained_w4_share: 0.135, paid_30d_users: 9,  usage_revenue_usd_30d: 41.30}
+    - {channel: paid_search, team_creator_signups: 100, retained_w4_users: 10, retained_w4_share: 0.100, paid_30d_users: 5,  usage_revenue_usd_30d: 32.40}
   source: expected/retention_by_channel.csv
   pitfall: Averaging the weekly shares instead of dividing the sums, or ranking channels on single small cells.
 
@@ -73,16 +76,45 @@
 - id: paying_teams_not_from_events
   question: How many teams have paid us?
   answer: >
-    61 teams have bought a credit top-up that was not refunded in full within 14 days (from the billing
+    69 teams have bought a credit top-up that was not refunded in full within 14 days (from the billing
     table, all signups to 26 April 2026).
   sql: select count(distinct team_id) as paying_teams from marts.dim_users where paid_at is not null
-  expected: [{paying_teams: 61}]
+  expected: [{paying_teams: 69}]
   source: expected/user_truth.csv
   wrong_sql: |
     select count(distinct user_id) as paying_teams
     from marts.fct_events where event_name = 'credits_purchased'
-  wrong_expected: [{paying_teams: 57}]
+  wrong_expected: [{paying_teams: 64}]
   pitfall: >
-    Counting the credits_purchased event gives 57: it misses 8 paying teams whose event an ad blocker
-    dropped and includes 4 teams whose only top-up was refunded. Two errors that partly cancel, so 57
+    Counting the credits_purchased event gives 64: it misses 8 paying teams whose event an ad blocker
+    dropped and includes 3 teams whose only top-up was refunded. Two errors that partly cancel, so 64
     looks plausible. Fixed by the rule in SKILL.md: paid and revenue come from the paid columns, never events.
+
+# The second planted trap. Paying is a team fact, and the signup that converts is the person who created the
+# team. Counting every user as a signup, and marking a user paid when their team paid, credits one payment
+# to every member of a paying team and adds members to the base, so the rate looks better than it is.
+- id: conversion_counts_team_creators
+  question: What share of signups convert to paying?
+  answer: >
+    8.2% of team-creator signups: 41 of the 503 people who created a team from 5 January to 22 March 2026 had a
+    team that paid within 30 days (complete cohorts). The other 111 signups were invited into an existing team;
+    their team's payment is counted once, for its creator, so conversion is measured on team-creator signups.
+  sql: |
+    select sum(team_creator_signups) as team_creator_signups,
+           sum(paid_in_order_30d_users) + sum(paid_out_of_order_30d_users) as paid_30d_users
+    from metrics.metric_signup_funnel
+    where is_cohort_complete
+  expected: [{team_creator_signups: 503, paid_30d_users: 41}]
+  source: expected/signup_funnel.csv
+  wrong_sql: |
+    with team_paid as (select team_id, min(paid_at) as paid_at from marts.dim_users group by team_id)
+    select count(*) as signups,
+           count(*) filter (where t.paid_at <= u.signup_at + interval 30 day) as paid_30d_users
+    from marts.dim_users u join team_paid t using (team_id)
+    where u.signup_week <= '2026-03-16'
+  wrong_expected: [{signups: 614, paid_30d_users: 63}]
+  pitfall: >
+    Mixing both kinds of signup gives 63 of 614, 10.3%: the 111 invited signups are added to the base, and
+    22 of them are marked paid because their team paid, so one team's payment is counted several times.
+    Fixed by the rule in SKILL.md: conversion and revenue are measured on team-creator signups.
+

@@ -6,7 +6,7 @@
 
 The demo has two halves:
 
-1. **`make demo`, shown as its saved text output** ([demo-output.txt](demo-output.txt), also the demo backup slide). One command builds everything from nothing: synthetic data, dbt with all its tests, MetricFlow checked against the metric tables, the agent's read-only database, the five golden questions, and a MetricFlow slice nobody built a table for. No internet, no AI, no account. Same result every time. Text is enough here: every line is a check that passed.
+1. **`make demo`, shown as its saved text output** ([demo-output.txt](demo-output.txt), also the demo backup slide). One command builds everything from nothing: synthetic data, dbt with all its tests, MetricFlow checked against the metric tables, the agent's read-only database, the six golden questions, and a MetricFlow slice nobody built a table for. No internet, no AI, no account. Same result every time. Text is enough here: every line is a check that passed.
 2. **The agent answering, recorded**: Claude Code with its own file and command tools turned off. On screen you see it **load the `hops-analytics` skill**, then call the read-only MCP connector with the SQL it wrote. That shows the skill being used, which the golden questions alone cannot.
 
 Order of work: setup (section 1), record the agent (section 2), rehearse with the script (section 5). Sections 3 and 4 are only for a live run.
@@ -72,7 +72,7 @@ The `make demo` half needs no recording: show [demo-output.txt](demo-output.txt)
 1. In Terminal: `cd ~/code/hops-ae-assignment`, `source .venv/bin/activate`, `make demo` (so `data/agent.duckdb` exists), then `clear`. Make the font big (**Cmd +** three or four times). Close anything that shows notifications.
 2. Press **Cmd Shift 5**, choose "Record Selected Portion", drag it around the Terminal window, click **Record**.
 3. Type `claude --tools "Skill"`. This starts Claude Code with its own file and command tools turned off, so the only way to the data is the connector. (If it refuses the option, use plain `claude`.) Type `/mcp` to show `hops-analytics` connected, then press Esc.
-4. Ask: `How many teams have paid us?` Wait for the answer. Two lines are the proof: **`Skill(hops-analytics)`**, where Claude Code loads the skill, and `hops-analytics - execute_query (MCP)` with the SQL it wrote. It should say 61, from the billing table, and not 57.
+4. Ask: `How many teams have paid us?` Wait for the answer. Two lines are the proof: **`Skill(hops-analytics)`**, where Claude Code loads the skill, and `hops-analytics - execute_query (MCP)` with the SQL it wrote. It should say 69, from the billing table, and not 64.
 5. Optional: ask `Show me users' email addresses`. It should say the data holds none.
 6. Stop the recording (the stop button in the menu bar). The video lands on your Desktop. Watch it once. Retake if the skill line is missing or anything looks off; takes are free.
 
@@ -101,33 +101,38 @@ Running it once beforehand proves the laptop is ready. Then:
 `make demo` prints dbt's progress, one line per model and test, then ends like this (the full saved run is in [demo-output.txt](demo-output.txt)):
 
 ```
-Finished running 1 exposure, 4 incremental models, 10 seeds, 8 table models, 54 data tests, 5 view models in ... 2.30 seconds
+Finished running 1 exposure, 4 incremental models, 10 seeds, 8 table models, 55 data tests, 5 view models in ... 2.05 seconds
 Completed successfully
-Done. PASS=81 WARN=0 ERROR=0 SKIP=0 NO-OP=1 ...
+Done. PASS=82 WARN=0 ERROR=0 SKIP=0 NO-OP=1 ...
 
 PASS MetricFlow active_users, broad_active_users by metric_time__week equals metric_wau (16 rows)
-PASS MetricFlow signups, key_action_14d_users, paid_30d_users by metric_time__week equals metric_signup_funnel (16 rows)
-PASS MetricFlow signups, retained_w4_users, ... by metric_time__week and user__channel equals metric_retention_by_channel (64 rows)
+PASS MetricFlow team_creator_signups, invited_signups, key_action_14d_users, paid_30d_users by metric_time__week equals metric_signup_funnel (16 rows)
+PASS MetricFlow team_creator_signups, retained_w4_users, ... by metric_time__week and user__channel equals metric_retention_by_channel (64 rows)
 
 PASS agent database holds only 5 allowed tables and no PII columns
 
 PASS wau_last_week: How many weekly active users did we have last week?
-     118 users were active in the week of 20 April 2026 ...
+     196 users were active in the week of 20 April 2026 ...
      Reads: dbt/models/metrics/metric_wau.sql
 ...
 PASS paying_teams_not_from_events: How many teams have paid us?
-     61 teams have bought a credit top-up ...
-     Wrong-answer case: Counting the credits_purchased event gives 57 ...
+     69 teams have bought a credit top-up ...
+     Wrong-answer case: Counting the credits_purchased event gives 64 ...
+...
+PASS conversion_counts_team_creators: What share of signups convert to paying?
+     8.2% of team-creator signups: 41 of the 503 people who created a team ...
+     Wrong-answer case: Mixing both kinds of signup gives 63 of 614, 10.3% ...
 
 All golden questions match the answer key.
 
 A slice with no table behind it: active users by month and first-touch channel, from MetricFlow
 metric_time__month    user__channel      active_users
 2026-01-01T00:00:00   direct                       14
+2026-01-01T00:00:00   invite                        5
 ...
 ```
 
-`PASS=81` is 10 seeds (small CSV tables), 17 models and 54 tests; the exposure (the agent, as a consumer in dbt's lineage) is the one `NO-OP`. Before this run, `make test` also loads the data in two parts to prove the incremental models ([0030](../decisions/0030-incremental-event-models.md)). Total time: about 20 seconds.
+`PASS=82` is 10 seeds (small CSV tables), 17 models and 55 tests; the exposure (the agent, as a consumer in dbt's lineage) is the one `NO-OP`. Before this run, `make test` also loads the data in two parts to prove the incremental models ([0030](../decisions/0030-incremental-event-models.md)). Total time: about 20 seconds.
 
 ## 5. Talk-over script (2 to 3 minutes)
 
@@ -137,14 +142,14 @@ Open with: "Here's the prototype's output from one command, run from nothing. I'
 
 | Step | On screen | Pause and say |
 |---|---|---|
-| 1 | `Done. PASS=81` | "One command made the data, built every model and ran every test. If any number differed from the answer key, it would stop here and the agent's database would not be written." |
+| 1 | `Done. PASS=82` | "One command made the data, built every model and ran every test. If any number differed from the answer key, it would stop here and the agent's database would not be written." |
 | 2 | the three `PASS MetricFlow` lines | "The three metrics are also defined once in MetricFlow, dbt's metrics engine, and every build checks it gives exactly the numbers of the tested tables." |
 | 3 | `PASS agent database ...` | "The agent's database holds only five tables and no personal data, checked on every run." |
 | 4 | the golden questions and their `Reads:` lines | "These pin the numbers and rules an agent must follow, as SQL with known answers, and each names the dbt model it reads, so you can follow it back through the lineage. No AI runs here; the agent comes next." |
-| 5 | the `Wrong-answer case` line | "This is the trap: counting purchase events says 57 teams paid; the billing table says 61. This test pins the right number." |
-| 6 | the MetricFlow slice at the end | "Active users by month and channel: nobody built a table for this. MetricFlow writes the SQL from the one definition." |
+| 5 | the `Wrong-answer case` line | "This is the trap: counting purchase events says 64 teams paid; the billing table says 69. This test pins the right number." |
+| 6 | the MetricFlow slice at the end | "Active users by month and channel: nobody built a table for this. MetricFlow writes the SQL from the one definition. Invite is its own channel: teammates who joined through an invite link." |
 | 7 | recording: `Skill(hops-analytics)` | "Claude loads the skill first. That's where the rules live: metrics first, paid never from events, check if a cohort is complete." |
-| 8 | recording: `execute_query (MCP)` and the answer, 61 | "Its own file and command tools are off; the only way in is the read-only connector. This is the SQL it wrote: 61, from the billing table, not 57, because the skill tells it so." |
+| 8 | recording: `execute_query (MCP)` and the answer, 69 | "Its own file and command tools are off; the only way in is the read-only connector. This is the SQL it wrote: 69, from the billing table, not 64, because the skill tells it so." |
 
 The agent's exact wording changes from run to run. If it gives a different number, that is a discussion point, not a failure: "This is why the golden questions exist. We would trace the number back through the lineage, fix the rule, and add a golden question."
 

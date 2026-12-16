@@ -90,15 +90,15 @@ Moved to its own record: [0022](0022-bigquery-native-access-controls.md).
 
 ## 0026: Generator shape and scope
 
-*Accepted; refines [0011](#0011-synthetic-data-with-an-answer-key).* **Choice:** one short module (`generator/generate.py`, about 400 lines) simulates a clean world, derives the answer key from it, then wraps the rows in RudderStack envelopes and plants six problems: duplicate delivery, anonymous browsing then identify, one user on two devices, internal and test users, a dropped `credits_purchased` event (about 10 percent), and a refunded first top-up. Billing is a credit ledger ([0020](0020-metrics-for-credit-pricing.md)); one user per team; USD only. The key is `expected/user_truth.csv`, one row per user, so a failing test can be diffed by user, and a pytest recomputes WAU and the paid count from the noisy tables with independent SQL. Shared definitions live in `generator/reference/*.csv`, read by dbt as seeds, so the key and the models cannot drift on what "meaningful" or "paid search" mean.
+*Accepted; refines [0011](#0011-synthetic-data-with-an-answer-key).* **Choice:** one short module (`generator/generate.py`, about 600 lines) simulates a clean world, derives the answer key from it, then wraps the rows in RudderStack envelopes and plants six problems: duplicate delivery, anonymous browsing then identify, one user on two devices, internal and test users, a dropped `credits_purchased` event (about 10 percent), and a refunded first top-up. Billing is a credit ledger ([0020](0020-metrics-for-credit-pricing.md)); about a fifth of teams have 2 to 5 people (150 teams, 228 invited members; an assumed share, no Hops figure), so the team-level rules for paid and revenue are tested against the key; USD only. The key is `expected/user_truth.csv`, one row per user, so a failing test can be diffed by user, and a pytest recomputes WAU and the paid count from the noisy tables with independent SQL. Shared definitions live in `generator/reference/*.csv`, read by dbt as seeds, so the key and the models cannot drift on what "meaningful" or "paid search" mean.
 **Why:** each planted problem is one sentence to explain and one test in the repo; thirteen would dilute that. The ledger gives a realistic funnel without a billing simulator.
-**Give up:** clock skew, late events, bots, renames, shared devices, email casing, CDC changes, non-USD and enterprise deals are described, not shown. Volumes are small (791 signups), so many week-and-channel cells are under 20 and flagged.
+**Give up:** clock skew, late events, bots, renames, shared devices, email casing, CDC changes, non-USD and enterprise deals are described, not shown. Volumes are small (1,019 signups: 791 team-creator, 228 invited), so many week-and-channel cells are under 20 and flagged.
 **Challenge:** "You left out the cases that hurt most." On purpose, to stay explainable; clock skew and late events are one staging rule each, listed in the plan, and adding either is under 20 lines plus a test.
 **If our assumptions are wrong:**
 - Robustness matters more than speed: add clock skew, late events and a rename (about 60 lines, three tests).
 - Most revenue is sales-led: add `crm.deals` and a CRM lead-source fallback for channel.
 - Real Hops data is available: sample it, compare with a trusted report, keep the key for edge cases.
-- Teams usually have many members: add invited teammates, so team-level and user-level paid differ.
+- Most Hops teams have many members, or revenue is sales-led: build a team-level model (`dim_teams`, a team funnel) instead of adding more members to user-level tables ([0027](0027-dbt-models-tested-against-answer-key.md)).
 
 ## 0028: Demo: saved output and a recorded agent run
 

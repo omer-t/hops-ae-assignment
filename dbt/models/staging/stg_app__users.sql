@@ -3,6 +3,7 @@
 select
     id                                  as user_id,
     team_id,
+    role,                               -- owner (created the team) or member (invited)
     created_at                          as signup_at,
     lower(split_part(email, '@', 2))    as email_domain
 from {{ source('app', 'users') }}

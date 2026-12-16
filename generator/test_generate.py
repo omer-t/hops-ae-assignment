@@ -44,7 +44,7 @@ def one(con, sql):
 def test_population_shape(built):
     c = built["con"]
     assert one(c, "select count(*) from app.users where email not like '%hops-internal%' and email not like '%gmail%'") > 0
-    real = [r for r in built["key"]["user_truth.csv"] if not r["is_internal"]]
+    real = [r for r in built["key"]["user_truth.csv"] if not r["is_internal"] and r["is_team_creator"]]  # signups
     assert 600 <= len(real) <= 1000
     n = len(real)
     assert 0.12 <= sum(r["key_action_within_14d"] for r in real) / n <= 0.30
@@ -102,15 +102,15 @@ def test_ledger_reconciles(built):
 
 def test_key_invariants(built):
     for r in built["key"]["signup_funnel.csv"]:
-        assert r["key_action_14d_users"] <= r["signups"]
+        assert r["key_action_14d_users"] <= r["team_creator_signups"]
         assert r["paid_in_order_30d_users"] <= r["key_action_14d_users"]
     for r in built["key"]["wau.csv"]:
         assert r["wau"] <= r["broad_wau"]
     ret = built["key"]["retention_by_channel.csv"]
     for wk in {r["cohort_week_start"] for r in ret}:
         cell = [r for r in ret if r["cohort_week_start"] == wk]
-        assert sum(r["signups"] for r in cell) == next(
-            f["signups"] for f in built["key"]["signup_funnel.csv"] if f["cohort_week_start"] == wk)
+        assert sum(r["team_creator_signups"] for r in cell) == next(
+            f["team_creator_signups"] for f in built["key"]["signup_funnel.csv"] if f["cohort_week_start"] == wk)
     assert sum(1 for r in built["key"]["signup_funnel.csv"] if r["is_cohort_complete"]) == 11
 
 
@@ -142,8 +142,23 @@ def test_key_recoverable_from_raw(built):
     for r in built["key"]["wau.csv"]:
         assert wau.get(r["week_start"], 0) == r["wau"], r["week_start"]
     paid = one(c, """select count(*) from app.users u join app.teams t on t.id = u.team_id
-        where u.email not like '%@hops-internal.example' and not t.is_test and exists (
+        where u.email not like '%@hops-internal.example' and not t.is_test and u.role = 'owner' and exists (
           select 1 from billing.credit_purchases p where p.team_id = t.id and p.status = 'succeeded'
             and not (p.amount_refunded >= p.amount_cents and p.refunded_at <= p.created_at + interval 14 day)
             and p.created_at <= u.created_at + interval 30 day)""")
     assert paid == sum(r["paid_within_30d"] for r in built["key"]["user_truth.csv"] if not r["is_internal"])
+
+
+def test_invited_members(built):
+    """Members join teams from invites, pay nothing themselves, and the funnel splits team-creator and invited signups."""
+    c = built["con"]
+    assert one(c, "select count(*) from app.users where role = 'member'") >= 150
+    assert one(c, "select count(*) from (select team_id from app.users group by 1 having count(*) > 1)") >= 120  # about a fifth of teams
+    assert one(c, "select count(*) from app.users u join app.teams t on t.id = u.team_id "
+                  "where u.role = 'owner' and t.owner_user_id <> u.id") == 0
+    rows = built["key"]["user_truth.csv"]
+    assert not any(r["paid_within_30d"] for r in rows if not r["is_team_creator"])
+    creators = sum(1 for r in rows if r["is_team_creator"] and not r["is_internal"])
+    assert sum(r["team_creator_signups"] for r in built["key"]["signup_funnel.csv"]) == creators
+    invited = sum(1 for r in rows if not r["is_team_creator"] and not r["is_internal"])
+    assert sum(r["invited_signups"] for r in built["key"]["signup_funnel.csv"]) == invited

@@ -19,7 +19,7 @@ The brief lets us choose the third metric. It should show what the new architect
 
 ## Decision
 
-Per signup cohort and channel: signups, share active in days 22 to 28 after signup, share whose team paid, and usage revenue per signup in the first 30 days (credits consumed × price per credit, free credits at $0; see 0020). Channel comes from the user's earliest page view over all their stitched devices, classified by the `channel_mapping` seed: a UTM rule first, then the referrer domain (organic search), else direct (in production, fall back to the CRM lead source before direct). Cells under 20 users are flagged.
+Per signup cohort and channel: team-creator signups, share active in days 22 to 28 after signup, share whose team paid, and usage revenue per signup in the first 30 days (credits consumed × price per credit, free credits at $0; see 0020). Channel comes from the user's earliest page view over all their stitched devices, classified by the `channel_mapping` seed: a UTM rule first, then the referrer domain (organic search), else direct (in production, fall back to the CRM lead source before direct). Invite links are tagged, so invited signups get the channel `invite`; they came from a teammate, not marketing, so this metric leaves them out. Cells under 20 users are flagged.
 
 ## Why
 

@@ -27,26 +27,30 @@ models:
       - name: channel
         description: First-touch channel; null only for internal users, who have no marketing page views.
         data_tests:
-          - accepted_values: {arguments: {values: [paid_search, organic, partner, direct]}}
+          - accepted_values: {arguments: {values: [paid_search, organic, partner, direct, invite]}}
           - not_null: {config: {where: "not is_internal"}}
       - name: has_key_action_14d
         description: First agent_run or skill_run within 14 days of signup.
       - name: team_id
-        description: The paying unit. Paying and revenue are credited once per team, to its first user.
+        description: The paying unit. Paying and revenue are credited once per team, to its creator.
         data_tests:
           - unique: {config: {where: "is_paid_30d"}}
-      - name: is_team_first_user
-        description: The team's first signed-up user, who carries the team's paid flag and revenue.
+      - name: is_team_creator
+        description: >
+          A team-creator signup (role owner) rather than an invited signup. Carries the team's paid flag and
+          revenue; the funnel steps and the channel table follow team-creator signups.
+        data_tests:
+          - not_null
       - name: is_paid_30d
         description: >
-          The team's first user only: the team's first top-up not refunded in full within 14 days came within
-          30 days of that user's signup. Invited teammates are never counted as paying signups.
+          The team's creator only: the team's first top-up not refunded in full within 14 days came within
+          30 days of that user's signup. Invited signups are never counted as paying.
       - name: is_retained_w4
         description: A meaningful event 22 to 28 days after signup. False until those days are over (is_week4_observable).
       - name: bookings_usd_30d
-        description: Top-up cash in the first 30 days, net of refunds. Team first user only.
+        description: Top-up cash in the first 30 days, net of refunds. Team creator only.
       - name: usage_revenue_usd_30d
-        description: Credits consumed in the first 30 days times the price paid per credit, oldest first, free credits at $0. Team first user only.
+        description: Credits consumed in the first 30 days times the price paid per credit, oldest first, free credits at $0. Team creator only.
       - name: funnel_stage
         data_tests:
           - not_null

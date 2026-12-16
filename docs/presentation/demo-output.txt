@@ -1,34 +1,39 @@
 $ make demo   (dbt build summary, MetricFlow check, the golden questions as the agent sees them, then a MetricFlow slice)
-16:29:35  Finished running 1 exposure, 4 incremental models, 10 seeds, 8 table models, 54 data tests, 5 view models in 0 hours 0 minutes and 2.30 seconds (2.30s).
-16:29:35  Completed successfully
-16:29:35  Done. PASS=81 WARN=0 ERROR=0 SKIP=0 NO-OP=1 REUSED=0 TOTAL=82
+17:50:44  Finished running 1 exposure, 4 incremental models, 10 seeds, 8 table models, 55 data tests, 5 view models in 0 hours 0 minutes and 2.05 seconds (2.05s).
+17:50:44  Completed successfully
+17:50:44  Done. PASS=82 WARN=0 ERROR=0 SKIP=0 NO-OP=1 REUSED=0 TOTAL=83
 
 PASS MetricFlow active_users, broad_active_users by metric_time__week equals metric_wau (16 rows)
-PASS MetricFlow signups, key_action_14d_users, paid_30d_users by metric_time__week equals metric_signup_funnel (16 rows)
-PASS MetricFlow signups, retained_w4_users, paid_30d_users, usage_revenue_usd_30d by metric_time__week and user__channel equals metric_retention_by_channel (64 rows)
+PASS MetricFlow team_creator_signups, invited_signups, key_action_14d_users, paid_30d_users by metric_time__week equals metric_signup_funnel (16 rows)
+PASS MetricFlow team_creator_signups, retained_w4_users, paid_30d_users, usage_revenue_usd_30d by metric_time__week and user__channel equals metric_retention_by_channel (64 rows)
 python3 agent/golden.py
 PASS agent database holds only 5 allowed tables and no PII columns
 
 PASS wau_last_week: How many weekly active users did we have last week?
-     118 users were active in the week of 20 April 2026 (Monday to Sunday, UTC), meaning they sent a message, edited a doc, ran an agent or skill, or invited a teammate. Counting logins and app opens too gives 137.
+     196 users were active in the week of 20 April 2026 (Monday to Sunday, UTC), meaning they sent a message, edited a doc, ran an agent or skill, or invited a teammate. Invited team members count. Counting logins and app opens too gives 218.
      Reads: dbt/models/metrics/metric_wau.sql
 
 PASS funnel_complete_cohorts: What share of signups reach the first AI action and what share pay?
-     Of 503 users who signed up from 5 January to 22 March 2026 (the cohorts that have had their full 30 days), 105 (20.9%) ran an agent or skill within 14 days and 34 (6.8%) were on a team that paid within 30 days. 3 of those 34 paid without an AI action in their first 14 days.
+     614 people signed up from 5 January to 22 March 2026 (the cohorts that have had their full 30 days): 503 created a new team and 111 were invited into an existing one. The funnel follows the 503 team-creator signups: 105 (20.9%) ran an agent or skill within 14 days and 41 (8.2%) had a team that paid within 30 days. 5 of those 41 paid without an AI action in their first 14 days.
      Reads: dbt/models/metrics/metric_signup_funnel.sql
 
 PASS latest_cohort_too_early: What share of last week's signups paid?
-     Too early to say. 68 users signed up in the week of 20 April 2026 and none has paid yet, but they have up to 30 days to pay, so this cohort is not complete until late May. Use the complete cohorts instead.
+     Too early to say. 68 people created a team in the week of 20 April 2026 and none has paid yet, but they have up to 30 days to pay, so this cohort is not complete until late May. Use the complete cohorts instead.
      Reads: dbt/models/metrics/metric_signup_funnel.sql
 
 PASS retention_by_channel: Which acquisition channel brings users who stay?
-     Partner: 25.4% of its signups were still active in their fourth week, against 17.7% for direct, 13.5% for organic search and 10.0% for paid search (complete cohorts, signups 5 January to 22 March 2026). Each channel has 100 or more signups in total, but single weeks are small cells, so compare channels over the whole period. (Synthetic data: the generator gives partner signups the highest chance of becoming AI users, so this ranking is planted, and the test shows the pipeline recovers it.)
+     Partner: 25.4% of its team-creator signups were still active in their fourth week, against 17.7% for direct, 13.5% for organic search and 10.0% for paid search (complete cohorts, signups 5 January to 22 March 2026). Each channel has 100 or more signups in total, but single weeks are small cells, so compare channels over the whole period. (Synthetic data: the generator gives partner signups the highest chance of becoming AI users, so this ranking is planted, and the test shows the pipeline recovers it.)
      Reads: dbt/models/metrics/metric_retention_by_channel.sql
 
 PASS paying_teams_not_from_events: How many teams have paid us?
-     61 teams have bought a credit top-up that was not refunded in full within 14 days (from the billing table, all signups to 26 April 2026).
+     69 teams have bought a credit top-up that was not refunded in full within 14 days (from the billing table, all signups to 26 April 2026).
      Reads: dbt/models/marts/dim_users.sql
-     Wrong-answer case: Counting the credits_purchased event gives 57: it misses 8 paying teams whose event an ad blocker dropped and includes 4 teams whose only top-up was refunded. Two errors that partly cancel, so 57 looks plausible. Fixed by the rule in SKILL.md: paid and revenue come from the paid columns, never events.
+     Wrong-answer case: Counting the credits_purchased event gives 64: it misses 8 paying teams whose event an ad blocker dropped and includes 3 teams whose only top-up was refunded. Two errors that partly cancel, so 64 looks plausible. Fixed by the rule in SKILL.md: paid and revenue come from the paid columns, never events.
+
+PASS conversion_counts_team_creators: What share of signups convert to paying?
+     8.2% of team-creator signups: 41 of the 503 people who created a team from 5 January to 22 March 2026 had a team that paid within 30 days (complete cohorts). The other 111 signups were invited into an existing team; their team's payment is counted once, for its creator, so conversion is measured on team-creator signups.
+     Reads: dbt/models/metrics/metric_signup_funnel.sql
+     Wrong-answer case: Mixing both kinds of signup gives 63 of 614, 10.3%: the 111 invited signups are added to the base, and 22 of them are marked paid because their team paid, so one team's payment is counted several times. Fixed by the rule in SKILL.md: conversion and revenue are measured on team-creator signups.
 
 All golden questions match the answer key.
 
@@ -37,18 +42,22 @@ A slice with no table behind it: active users by month and first-touch channel, 
 metric_time__month    user__channel      active_users
 --------------------  ---------------  --------------
 2026-01-01T00:00:00   direct                       14
+2026-01-01T00:00:00   invite                        5
 2026-01-01T00:00:00   organic                      16
 2026-01-01T00:00:00   paid_search                   9
 2026-01-01T00:00:00   partner                      23
 2026-02-01T00:00:00   direct                       40
+2026-02-01T00:00:00   invite                       36
 2026-02-01T00:00:00   organic                      30
 2026-02-01T00:00:00   paid_search                  16
 2026-02-01T00:00:00   partner                      42
 2026-03-01T00:00:00   direct                       53
+2026-03-01T00:00:00   invite                      109
 2026-03-01T00:00:00   organic                      46
 2026-03-01T00:00:00   paid_search                  32
 2026-03-01T00:00:00   partner                      62
 2026-04-01T00:00:00   direct                       74
+2026-04-01T00:00:00   invite                      144
 2026-04-01T00:00:00   organic                      59
 2026-04-01T00:00:00   paid_search                  39
 2026-04-01T00:00:00   partner                      64

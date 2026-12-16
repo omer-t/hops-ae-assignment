@@ -15,12 +15,14 @@ ROOT = Path(__file__).resolve().parent.parent
 CHECKS = [
     ("metric_wau", ["active_users", "broad_active_users"], ["metric_time__week"],
      "select week_start, wau, broad_wau from metrics.metric_wau"),
-    ("metric_signup_funnel", ["signups", "key_action_14d_users", "paid_30d_users"], ["metric_time__week"],
-     """select cohort_week_start, signups, key_action_14d_users,
+    ("metric_signup_funnel", ["team_creator_signups", "invited_signups", "key_action_14d_users", "paid_30d_users"],
+     ["metric_time__week"],
+     """select cohort_week_start, team_creator_signups, invited_signups, key_action_14d_users,
                paid_in_order_30d_users + paid_out_of_order_30d_users from metrics.metric_signup_funnel"""),
     ("metric_retention_by_channel",
-     ["signups", "retained_w4_users", "paid_30d_users", "usage_revenue_usd_30d"], ["metric_time__week", "user__channel"],
-     """select cohort_week_start, channel, signups, retained_w4_users, paid_30d_users, usage_revenue_usd_30d
+     ["team_creator_signups", "retained_w4_users", "paid_30d_users", "usage_revenue_usd_30d"],
+     ["metric_time__week", "user__channel"],
+     """select cohort_week_start, channel, team_creator_signups, retained_w4_users, paid_30d_users, usage_revenue_usd_30d
         from metrics.metric_retention_by_channel"""),
 ]
 

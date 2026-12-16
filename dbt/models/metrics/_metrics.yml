@@ -12,8 +12,9 @@ models:
         data_tests: [unique, not_null]
   - name: metric_signup_funnel
     description: >
-      Per signup week: signups (app users table), users with a key action (agent or skill run) within 14 days,
-      and users whose team paid (first top-up not refunded in full within 14 days) within 30 days, split by
+      Per signup week, from the app users table: team-creator signups (started a new team) and invited signups
+      (joined an existing team). The funnel steps follow team-creator signups, because paying is a team fact:
+      users with a key action (agent or skill run) within 14 days, and users whose team paid (first top-up not refunded in full within 14 days) within 30 days, split by
       whether they paid after the key action (in order) or not. Cohorts are incomplete until 30 days after
       the end of the week; do not read them as low conversion.
     columns:
@@ -21,8 +22,9 @@ models:
         data_tests: [unique, not_null]
   - name: metric_retention_by_channel
     description: >
-      Per signup week and first-touch channel: signups, users active 22 to 28 days after signup, users paid within
-      30 days, bookings and usage revenue in the first 30 days. is_small_cell marks cells under 20 signups:
+      Per signup week and first-touch channel: team-creator signups (invited signups came from a teammate, not a
+      channel), users active 22 to 28 days after signup, users paid within
+      30 days, bookings and usage revenue in the first 30 days. is_small_cell marks cells under 20 team-creator signups:
       too small to compare channels on.
     data_tests:
       - unique:
