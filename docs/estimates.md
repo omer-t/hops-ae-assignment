@@ -74,7 +74,7 @@ Money, using an assumed loaded cost of **$3,000 per engineer-week** (about $150k
 
 ## 5. Does it save money?
 
-<sub>In plain words: at the assumed 30 million events a month, yes. It costs about the same in the first year because of the build, then saves about $20k a year even against Amplitude's cheapest public price. The saving follows event volume: break-even is near 10 million events a month.</sub>
+<sub>In plain words: at the assumed 30 million events a month, yes. It costs about the same in the first year because of the build, then saves about $21k a year even against Amplitude's cheapest public price. The saving follows event volume: break-even is near 10 million events a month.</sub>
 
 Compare per year, using Amplitude Plus list price, the cheapest plan that fits our volume, as the baseline:
 
@@ -86,7 +86,7 @@ Compare per year, using Amplitude Plus list price, the cheapest plan that fits o
 | **Year 1** | **about $36k** | **about $33k to $39k + X** |
 | **Steady state** | **about $36k** | **about $15k + X** |
 
-**Cost is a reason to move, as the brief says.** At Plus list price the build pays for itself in about a year, and after that the new setup saves about $20k a year, minus the unpriced dashboard tool (X). The saving grows in two ways we expect: Hops' real contract is likely Growth or Enterprise, which cost more than Plus; and Amplitude's price grows with every event, while BigQuery's barely moves. The other two reasons, joins with billing and CRM data and agents on checked numbers, hold whatever the contract. The exact saving depends on the contract we have not seen, so it is our first question.
+**Cost is a reason to move, as the brief says.** At Plus list price the build pays for itself in about a year, and after that the new setup saves about $21k a year, minus the unpriced dashboard tool (X). The saving grows in two ways we expect: Hops' real contract is likely Growth or Enterprise, which cost more than Plus; and Amplitude's price grows with every event, while BigQuery's barely moves. The other two reasons, joins with billing and CRM data and agents on checked numbers, hold whatever the contract. The exact saving depends on the contract we have not seen, so it is our first question.
 
 ### The saving depends on event volume
 

@@ -17,13 +17,15 @@ Four limits shape the work: the Claude usage budget, the time to build, the time
 
 ## Decision
 
-The prototype demonstrates five things, and nothing else is built:
+The prototype demonstrates seven things, and nothing else is built:
 
 1. RudderStack-shaped events plus a credit ledger, with six planted problems: duplicates, anonymous browsing before signup, one user on two devices, internal users, a dropped client purchase event, a refunded first top-up.
 2. dbt models for the three metrics, with tests against an answer key.
-3. Agents reading the metrics through an existing MCP server (0025) and a short analytics skill.
-4. Five golden questions with known answers.
-5. `make demo` running it all.
+3. The same metrics defined once in MetricFlow and checked against the metric tables on every build ([0006](0006-metrics-layer-roadmap.md)).
+4. Incremental event models, proven by a two-part load that must give the same answers ([0030](0030-incremental-event-models.md)).
+5. Agents reading the metrics through an existing MCP server (0025) and a short analytics skill.
+6. Six golden questions with known answers.
+7. `make demo` running it all.
 
 Everything else is described, not built: clock skew, late events, bots, event renames, CDC deletes, CRM and enterprise deals, BigQuery access controls, monitoring. Each is covered in a decision record or in `operations.md`.
 

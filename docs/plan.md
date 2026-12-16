@@ -204,4 +204,4 @@ The [README](../README.md) carries this table, highlighted the same way.
 
 ---
 
-Prices for Amplitude, BigQuery and RudderStack are now in [estimates.md](estimates.md); ELT and BI tool prices are still unpriced. dbt-core 1.12.8 with dbt-duckdb 1.12.0 and dbt-metricflow 0.16.0 (pinned in `requirements.txt`) installs and builds cleanly, and CI runs `make test` on every pull request; MetricFlow is planned for stages 2 and 3, not used in the prototype (0006). Main risk: the whole design rests on assumption A4 (Experiment, replay and Audiences unused); if they are used, scope grows.
+Prices for Amplitude, BigQuery and RudderStack are now in [estimates.md](estimates.md); ELT and BI tool prices are still unpriced. dbt-core 1.12.8 with dbt-duckdb 1.12.0 and dbt-metricflow 0.16.0 (pinned in `requirements.txt`) installs and builds cleanly, and CI runs `make test` on every pull request; the metrics are also defined in MetricFlow and checked against the metric tables on every build (0006). Main risk: the whole design rests on assumption A4 (Experiment, replay and Audiences unused); if they are used, scope grows.

@@ -40,10 +40,10 @@ Skipped on purpose (named in the plan as production concerns, not demoed): clock
 
 | File | Contents |
 |---|---|
-| `user_truth.csv` | One row per user: signup, internal flag, first-touch channel, first key action, first qualifying top-up, funnel stage, week-4 retained, bookings and usage revenue in the first 30 days. Every aggregate below is a sum of this file |
+| `user_truth.csv` | One row per user: signup, internal flag, `is_team_creator` (team-creator or invited signup), first-touch channel, first key action, first qualifying top-up, funnel stage, week-4 retained, bookings and usage revenue in the first 30 days. Every aggregate below is a sum of this file |
 | `wau.csv`, `wau_by_channel.csv` | Weekly active users (meaningful events, non-internal), plus broad WAU (any non-lifecycle event) |
-| `signup_funnel.csv` | Per signup week: signups, key action within 14 days, paid in order, paid out of order, `is_cohort_complete` |
-| `retention_by_channel.csv` | Per signup week and channel: signups, retained in days 22 to 28, paid within 30 days, bookings, usage revenue, `is_small_cell` (under 20) |
+| `signup_funnel.csv` | Per signup week: team-creator signups, invited signups, then for team-creator signups: key action within 14 days, paid in order, paid out of order, `is_cohort_complete` |
+| `retention_by_channel.csv` | Per signup week and channel, team-creator signups only (invited signups, channel `invite`, are left out): signups, retained in days 22 to 28, paid within 30 days, bookings, usage revenue, `is_small_cell` (under 20) |
 | `identity_map.csv`, `anonymous_page_owner.csv` | Which anonymous ids belong to which user; the true owner of every pre-signup page view |
 | `event_gaps.csv` | Per event: true count, delivered distinct, duplicate rows |
 
@@ -51,9 +51,9 @@ Definitions the key uses (the dbt models must match them):
 
 - **Active:** at least one meaningful event in the ISO week (Monday to Sunday, UTC), by a non-internal user.
 - **Key action:** first `agent_run` or `skill_run`, within 14 days of signup.
-- **Paid:** the user's team has a successful top-up not refunded in full within 14 days of purchase, made within 30 days of signup. If the top-up came before the key action (or there was no key action in 14 days) the user is `paid_out_of_order`.
+- **Paid:** credited to the team creator only, once per team. The team has a successful top-up not refunded in full within 14 days of purchase, made within 30 days of signup. If the top-up came before the key action (or there was no key action in 14 days) the user is `paid_out_of_order`.
 - **Retained in week 4:** a meaningful event 22 to 28 days after signup (day 0 is the signup time).
-- **Channel:** `classify_touch` on the user's earliest page view over all their devices: UTM rule, then referrer domain, else direct.
+- **Channel:** `classify_touch` on the user's earliest page view over all their devices: UTM rule, then referrer domain, else direct. Invite links are tagged `utm_medium=invite`, so invited signups get `invite`.
 - **Usage revenue:** credits consumed in the first 30 days times the price paid per credit, oldest credits first, free credits at $0, fully refunded top-ups at $0. **Bookings:** cash from top-ups in the first 30 days, net of refunds.
 - **Cohorts** are complete when 30 days have passed since the end of the signup week (cutoff is 2026-04-27).
 - Event times stay at least 30 seconds away from day boundaries, so delivery jitter cannot flip a day or week.
