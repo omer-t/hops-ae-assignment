@@ -1,4 +1,4 @@
-.PHONY: generate build incremental agent metricflow test demo
+.PHONY: generate build incremental agent metricflow test demo view
 
 # Use the project's own Python environment when there is one, so make works without activating it first.
 # Called by full path, because macOS's make 3.81 ignores a PATH set here when it runs simple commands.
@@ -33,3 +33,6 @@ demo: agent metricflow  ## from nothing to answers: data, models, tests, MetricF
 	$(BIN)python3 agent/golden.py
 	@echo "\nA slice with no table behind it: active users by month and first-touch channel, from MetricFlow"
 	@cd dbt && DBT_PROFILES_DIR=. $(BIN)mf query --metrics active_users --group-by metric_time__month,user__channel --order metric_time__month,user__channel
+
+view:  ## browse every model's table in DuckDB's built-in viewer (opens the browser; read-only; press Enter to stop). Run make demo first.
+	@$(BIN)python3 -c "import duckdb; c = duckdb.connect('data/warehouse.duckdb', read_only=True); c.execute('CALL start_ui()'); input('DuckDB viewer open in your browser (http://localhost:4213). Press Enter here to stop it.')"

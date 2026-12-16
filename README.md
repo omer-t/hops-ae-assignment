@@ -171,6 +171,7 @@ Step-by-step Mac setup and the interview demo script: [docs/presentation/demo-se
 pip install -r requirements.txt
 make demo    # generate data, dbt build with its 55 tests, MetricFlow check, the agent's database, the golden questions, a MetricFlow slice
 make test    # also: the generator's tests, and an incremental load in two parts that must give the same answers
+make view    # browse every model's table in DuckDB's built-in viewer, read-only (stop it before the next make demo)
 cd dbt && DBT_PROFILES_DIR=. mf query --metrics active_users --group-by metric_time__month,user__channel   # any slice
 ```
 
