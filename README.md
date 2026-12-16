@@ -271,4 +271,4 @@ In the prototype, the build tests, the unknown-event warning, CI on every pull r
 
 ## What is not built
 
-By choice, to keep the prototype small enough to understand fully ([0024](docs/decisions/0024-scope-build-core-describe-rest.md)): clock skew, bots, event renames, CDC deletes, CRM and enterprise deals, BigQuery access controls, monitoring and a live LLM evaluation. Each has its production approach in a decision record or [operations.md](docs/operations.md).
+By choice, to keep the prototype small enough to understand fully ([0024](docs/decisions/0024-scope-build-core-describe-rest.md)): clock skew, bots, event renames, CDC deletes, CRM and enterprise deals, a monthly MRR table and churn, BigQuery access controls, monitoring and a live LLM evaluation. Each has its production approach in a decision record or [operations.md](docs/operations.md).
