@@ -1,0 +1,20 @@
+version: 2
+# The AI agent as a consumer of the models, so dbt's lineage graph (dbt docs) shows what it depends on.
+# The agent reads copies of these tables in data/agent.duckdb (agent/export.sql), through the read-only
+# MCP server, guided by agent/SKILL.md. Each golden question prints the model files it reads.
+exposures:
+  - name: analytics_agent
+    label: AI agent (MCP server + skill)
+    type: application
+    maturity: medium
+    url: https://github.com/omer-t/hops-ae-assignment/blob/main/agent/SKILL.md
+    description: >
+      Answers people's questions from the official metric tables first, the two marts second (decision 0025).
+      Guarded by the golden questions in agent/golden_questions.yml.
+    owner: {name: Analytics engineer}
+    depends_on:
+      - ref('metric_wau')
+      - ref('metric_signup_funnel')
+      - ref('metric_retention_by_channel')
+      - ref('dim_users')
+      - ref('fct_events')

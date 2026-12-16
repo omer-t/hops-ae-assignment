@@ -3,6 +3,7 @@
 The database is opened read-only, exactly as the agent's MCP server opens it. Before the
 questions, it checks that the database holds only the tables the agent is allowed to read.
 """
+import re
 import sys
 from decimal import Decimal
 from pathlib import Path
@@ -26,6 +27,11 @@ def rows(con, sql):
     return [{n: norm(v) for n, v in zip(names, r)} for r in cur.fetchall()]
 
 
+def models_read(sql):
+    """The dbt models a query reads: agent tables keep their dbt schema and model name (agent/export.sql)."""
+    return sorted({f"dbt/models/{schema}/{table}.sql" for schema, table in re.findall(r"\b(metrics|marts)\.(\w+)", sql)})
+
+
 def main():
     con = duckdb.connect(str(ROOT / "data/agent.duckdb"), read_only=True)
     failures = 0
@@ -47,6 +53,7 @@ def main():
         failures += not ok
         print(f"{'PASS' if ok else 'FAIL'} {q['id']}: {q['question']}")
         print(f"     {q['answer'].strip()}")
+        print(f"     Reads: {', '.join(models_read(q['sql']))}")
         if "wrong_sql" in q:
             print(f"     Wrong-answer case: {q['pitfall'].strip()}")
         if not ok:

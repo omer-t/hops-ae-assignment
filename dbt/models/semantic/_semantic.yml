@@ -1,0 +1,148 @@
+version: 2
+# The three metrics in MetricFlow, dbt's metrics engine (decision 0006). Each metric is defined once here,
+# and MetricFlow writes the SQL for any slice asked for (by week, month, channel...) without a new table
+# per slice. Per-user rules with dates in them (key action within 14 days, active on days 22 to 28, paid
+# within 30 days) stay in SQL in dim_users; the metrics here count and divide those flags.
+# `make metricflow` checks that MetricFlow gives exactly the numbers of the tested metric tables.
+models:
+  - name: metricflow_time_spine
+    description: One row per day; MetricFlow's calendar.
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day
+
+semantic_models:
+  - name: events
+    description: One row per product event (fct_events).
+    model: ref('fct_events')
+    defaults:
+      agg_time_dimension: event_at
+    entities:
+      - name: event
+        type: primary
+        expr: event_id
+      - name: user
+        type: foreign
+        expr: user_id
+    dimensions:
+      - name: event_at
+        type: time
+        type_params: {time_granularity: day}
+      - name: event_name
+        type: categorical
+      - name: is_meaningful
+        type: categorical
+      - name: is_lifecycle
+        type: categorical
+    measures:
+      - name: active_users
+        description: Distinct users with at least one event in the period.
+        agg: count_distinct
+        expr: user_id
+
+  - name: users
+    description: One row per user (dim_users), so any metric can be sliced by channel, signup week or paid status.
+    model: ref('dim_users')
+    entities:
+      - name: user
+        type: primary
+        expr: user_id
+    defaults:
+      agg_time_dimension: signup_at
+    dimensions:
+      - name: signup_at
+        type: time
+        type_params: {time_granularity: day}
+      - name: channel
+        type: categorical
+      - name: is_internal
+        type: categorical
+      - name: is_week4_observable
+        type: categorical
+        description: Signed up at least 28 days before the data's cutoff, so week-4 activity can be judged.
+    measures:
+      - name: signups
+        agg: count
+        expr: user_id
+      - name: key_action_14d_users
+        description: Ran an agent or skill within 14 days of signup.
+        agg: sum
+        expr: case when has_key_action_14d then 1 else 0 end
+      - name: paid_30d_users
+        description: The user's team paid (top-up not refunded in full within 14 days) within 30 days, in any order.
+        agg: sum
+        expr: case when is_paid_30d then 1 else 0 end
+      - name: retained_w4_users
+        description: A meaningful event 22 to 28 days after signup.
+        agg: sum
+        expr: case when is_retained_w4 then 1 else 0 end
+      - name: bookings_usd_30d
+        agg: sum
+      - name: usage_revenue_usd_30d
+        agg: sum
+
+metrics:
+  - name: active_users
+    label: Active users
+    description: >
+      Same definition as metric_wau.wau (decision 0008): distinct non-internal users with at least one
+      meaningful event in the period. By metric_time__week it is weekly active users; by month, monthly
+      active users; add any user dimension, such as user__channel, to slice it.
+    type: simple
+    type_params:
+      measure: active_users
+    filter: |
+      {{ Dimension('event__is_meaningful') }} and not {{ Dimension('user__is_internal') }}
+  - name: broad_active_users
+    label: Active users, logins included
+    description: Same as metric_wau.broad_wau. Any non-lifecycle event counts, logins and app opens too.
+    type: simple
+    type_params:
+      measure: active_users
+    filter: |
+      not {{ Dimension('event__is_lifecycle') }} and not {{ Dimension('user__is_internal') }}
+
+  # Signup funnel and retention (decisions 0020 and 0010). Time is the signup date, so
+  # metric_time__week is the signup cohort week. Rates are ratios: sum, then divide.
+  - name: signups
+    label: Signups
+    type: simple
+    type_params: {measure: signups}
+    filter: &external "not {{ Dimension('user__is_internal') }}"
+  - name: key_action_14d_users
+    label: Signups with an AI action within 14 days
+    type: simple
+    type_params: {measure: key_action_14d_users}
+    filter: *external
+  - name: paid_30d_users
+    label: Signups whose team paid within 30 days
+    type: simple
+    type_params: {measure: paid_30d_users}
+    filter: *external
+  - name: retained_w4_users
+    label: Signups active in week 4
+    type: simple
+    type_params: {measure: retained_w4_users}
+    filter: *external
+  - name: usage_revenue_usd_30d
+    label: Usage revenue in the first 30 days (USD)
+    type: simple
+    type_params: {measure: usage_revenue_usd_30d}
+    filter: *external
+  - name: key_action_rate
+    label: Share of signups with an AI action within 14 days
+    type: ratio
+    type_params: {numerator: key_action_14d_users, denominator: signups}
+  - name: paid_rate
+    label: Share of signups whose team paid within 30 days
+    type: ratio
+    type_params: {numerator: paid_30d_users, denominator: signups}
+  - name: retention_w4_rate
+    label: Week-4 retention
+    description: Only signups whose week 4 has passed count, so a recent cohort is not read as zero retention.
+    type: ratio
+    type_params:
+      numerator: {name: retained_w4_users, filter: "{{ Dimension('user__is_week4_observable') }}"}
+      denominator: {name: signups, filter: "{{ Dimension('user__is_week4_observable') }}"}

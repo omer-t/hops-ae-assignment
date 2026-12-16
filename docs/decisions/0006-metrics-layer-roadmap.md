@@ -1,69 +1,65 @@
-# 0006: Grow the metrics layer in two stages, from tested metric tables to MetricFlow
+# 0006: Define the metrics once in MetricFlow, checked against tested metric tables
 
-- **Status:** Accepted
-- **Date:** 2026-12-16 (replaces the short entry of 2026-12-14 in other.md; cut from three stages to two the same day)
-- **See:** [dbt/models/metrics](../../dbt/models/metrics), [agent/SKILL.md](../../agent/SKILL.md), [0025](0025-reuse-existing-mcp-server.md)
+- **Status:** Accepted (built: [dbt/models/semantic/_semantic.yml](../../dbt/models/semantic/_semantic.yml), checked by `make metricflow`, which `make test`, `make demo` and CI run)
+- **Date:** 2026-12-16 (replaces the two-stage roadmap of the same day, which put MetricFlow off until about ten metrics)
+- **See:** [dbt/models/metrics](../../dbt/models/metrics), [dbt/check_metricflow.py](../../dbt/check_metricflow.py), [agent/SKILL.md](../../agent/SKILL.md), [0025](0025-reuse-existing-mcp-server.md)
+
+*In plain words: each metric is written down once, in one file, and a tool turns that definition into the right query for any breakdown someone asks for. Hand-built tables of the same numbers stay as the tested answer, and every build checks the two agree.*
 
 ## Context
 
-Hops wants people and AI agents to answer their own questions from the same numbers. That needs one definition per metric that everyone reads: a semantic layer. The question is how much of it to build now.
+Hops wants people and AI agents to answer their own questions from the same numbers. That needs one definition per metric that everyone reads: a semantic layer. Hard-coding one table per metric and breakdown does not scale: every new slice is a new table.
 
-What we know: the brief asks for three example metrics. The role includes keeping AI-agent skills working and investigating wrong agent answers. The data is synthetic, so we cannot know which slices Hops will ask for. What we assume: the metric count starts small and grows with demand; Hops runs dbt Core, not dbt's paid platform; no BI tool with its own metric definitions (such as Looker) is in heavy use.
-
-The tool: MetricFlow is dbt's metrics engine. You define each metric once in YAML, and it writes the SQL for any slice you ask for. dbt Labs made it open source (Apache 2.0) in October 2025. dbt's paid platform adds the hosted query service (APIs and ready-made integrations); on dbt Core we would serve it ourselves. I have read the MetricFlow docs and not run it in production.
+MetricFlow is dbt's metrics engine. You describe the tables (semantic models: their keys, dimensions and measures) and the metrics in YAML, and it writes the SQL for any slice you ask for: by week or month, by channel, by any user attribute. dbt Labs made it open source (Apache 2.0) in October 2025; `dbt-metricflow` installs beside dbt Core and gives the `mf` command. dbt's paid platform adds a hosted query service (APIs and ready-made integrations); on dbt Core we run queries ourselves. Before this project I had read MetricFlow's docs, not run it in production; it now runs in the prototype.
 
 ## Options considered
 
 | Option | For | Against |
 |---|---|---|
-| Only tested metric tables, kept that way | Least machinery; every number traces to readable SQL | Each new slice is a new table; tables multiply; agents write their own SQL for everything else |
-| **Two stages: tested metric tables now, a metrics engine (MetricFlow) at about ten metrics** | Smallest thing that works today; moves on evidence, not on a guess | The move to stage 2 is real work: each metric is rewritten as MetricFlow YAML |
-| MetricFlow from day one | Any slice from one definition; a "query this metric" tool for agents | More to set up, learn and defend for three metrics; serving it on dbt Core is unproven here |
+| Only tested metric tables | Least machinery; every number traces to readable SQL | Each new slice is a new table; definitions are hard-coded per table; agents write their own SQL for everything else |
+| **MetricFlow definitions for the three metrics, beside the tested metric tables, with a check that they agree** | One definition per metric, any slice from it; the tables stay as proof; small (one YAML file, one check script) | Two forms of each metric to keep in step (the check enforces it); one more tool to learn |
+| MetricFlow only, no metric tables | One form per metric | Loses the readable SQL and the answer-key tests on metric tables; rules with dates in them are awkward in YAML |
+| Wait until about ten metrics | Least to learn now | Hard-coded tables in the meantime; the move later is a rewrite under pressure |
 
 ## Decision
 
-The semantic layer is a plan in two stages. The prototype is stage 1.
+The three metrics are defined once in MetricFlow ([_semantic.yml](../../dbt/models/semantic/_semantic.yml)), on two semantic models: `events` (from `fct_events`) and `users` (from `dim_users`). Metrics: `active_users` and `broad_active_users` (WAU when asked by week, MAU by month), `signups`, `key_action_14d_users`, `paid_30d_users`, `retained_w4_users`, `usage_revenue_usd_30d`, and the rates `key_action_rate`, `paid_rate` and `retention_w4_rate`.
 
-| Stage | What | Moves on when |
-|---|---|---|
-| **1. Now (built)** | Each metric is a dbt model at a fixed grain with its breakdowns. Its definition is written in the SQL header and in `_metrics.yml`, and it is tested against the answer key. The agent reads it through the skill; golden questions guard it. | Any trigger below |
-| **2. Scale** | Each metric is defined once in MetricFlow YAML, and MetricFlow answers metric questions for the agent (a "query this metric" tool) and for dashboards. The hand-built metric tables retire, apart from any kept for speed. The answer-key tests carry over: the same numbers must come out. | — |
+- **Rules with dates stay in SQL.** "Key action within 14 days", "active on days 22 to 28", "paid within 30 days, not refunded" are per-user facts computed once in `dim_users`. MetricFlow counts and divides them. This keeps the hardest logic in readable, tested SQL and the metric definitions short.
+- **The metric tables stay**, tested against the answer key. `make metricflow` asks MetricFlow for each metric by week (and channel) and fails if any row differs from the tables: 16 weeks for WAU and the funnel, 64 week-and-channel cells for retention.
+- **Any other slice comes from the definitions**: `make demo` ends with active users by month and channel, a breakdown nobody built a table for.
+- **Agents** still read the metric tables through the MCP server (0025). Next step: give the agent a "query this metric" tool backed by MetricFlow, so it asks for a metric and a breakdown instead of writing SQL.
 
-**Triggers for stage 2**, checked monthly by the analytics engineer:
-- About ten or more metrics.
-- New breakdowns requested more than a few times a month.
-- Wrong agent answers traced to its own SQL on the marts more than once a month (from the wrong-answer loop in 0025).
-- Unofficial questions being promoted to official metrics often (see below).
-
-**Official and unofficial questions.** The semantic layer comes first, not only. Official numbers always come from it. A new question is still allowed: the agent writes SQL on the clean, tested marts (never raw data), and the answer says it left the official metrics. A question asked often is promoted to an official metric, with a definition and tests. Governance comes from labelling answers, not from blocking questions. Promotion is also what drives the move to stage 2.
+**Official and unofficial questions.** Official numbers come from the metric definitions. A new question is still allowed: the agent writes SQL on the clean, tested marts (never raw data), and the answer says it left the official metrics. A question asked often is promoted to an official metric, with a definition and a check.
 
 ## Why
 
-- Stage 1 gives the property that matters, one tested definition read by people and agents, with the least machinery. Three metrics do not justify more.
-- Stage 2 waits for evidence. The triggers are things we measure, so the move is a decision with data behind it.
-- The marts carry over unchanged, so stage 2 rewrites only the metric definitions.
-- Unofficial questions keep people and agents able to explore. Without them, the analytics engineer becomes the bottleneck for every new question.
+- It removes hard-coding where it matters: a new breakdown is a query, not a table.
+- Keeping the tables makes MetricFlow provable. "How do you know MetricFlow is right?" has an answer that runs on every build.
+- Small: one YAML file, a daily calendar model MetricFlow needs, and a 50-line check.
+- Rules with dates are where MetricFlow gets awkward; computing them per user in SQL and counting them in MetricFlow plays to each tool's strength.
 
 ## What we give up
 
-- Arbitrary slicing of official metrics until stage 2. Until then, a slice nobody pre-built is answered from the marts and labelled unofficial.
-- Serving MetricFlow on dbt Core is not tested here. On dbt's paid platform it comes ready-made.
+- Each metric exists twice, as SQL and as YAML, until the tables are retired. The check keeps them equal.
+- One more dependency (`dbt-metricflow`, pinned) and one more concept to learn: semantic models, entities, dimensions, measures.
+- The agent does not query MetricFlow yet; it reads the tables.
+- `retention_w4_rate` counts every signup whose week 4 has passed, a slightly larger group than the "complete cohorts" in the golden question (25.5% against 25.4% for partner). The counts by cohort week are identical; only the choice of cohorts differs.
 
 ## Likely challenges and our answers
 
-- **"This isn't a real semantic layer."** It is stage 1 of one: one tested definition per metric, read by people and agents. Stage 2 moves the definitions into MetricFlow once the triggers fire.
-- **"Why not MetricFlow now?"** For three metrics it adds setup and learning without changing a single answer. The triggers say when it starts paying off.
-- **"Have you used MetricFlow?"** I have read the docs and not run it in production. That is one reason it waits for a trigger rather than going in now.
-- **"Doesn't a semantic layer stop people exploring?"** Not here. Official numbers come from it; anything else runs on the clean marts and is labelled unofficial. Popular unofficial questions become official metrics.
-- **"How do you know when to move?"** The four triggers above, reviewed monthly. The wrong-answer log from 0025 measures the third one directly.
-- **"MetricFlow needs dbt's paid platform."** Not any more: it has been open source since October 2025. The paid platform adds the hosted service; without it, we run the query service ourselves.
+- **"Why keep the hand-built tables?"** They are the tested answer: the answer-key tests run on them, and they prove MetricFlow. Once the team trusts the definitions, the tables can retire, apart from any kept for speed.
+- **"Why not put the 14-day and day-22-to-28 rules in MetricFlow?"** They are per-user facts with dates. Written once in SQL in `dim_users`, they are readable and tested; MetricFlow then only counts. Fewer places for a rule to hide.
+- **"Show me a slice nobody built."** `mf query --metrics active_users --group-by metric_time__month,user__channel`: it is the last thing `make demo` prints.
+- **"How does an agent use it?"** Today through the tables. Next, a "query this metric" tool backed by MetricFlow, so the agent picks a metric and breakdown instead of writing SQL; dbt's own MCP server offers this for its paid platform.
+- **"MetricFlow needs dbt's paid platform."** Not any more: it is open source and runs here on dbt Core. The paid platform adds the hosted service.
+- **"Have you used it in production?"** No. It runs in this prototype and is checked against tested tables on every build, which is how I would introduce it at Hops too.
 
 ## If our assumptions are wrong
 
 | Alternative assumption | Best choice then | Why |
 |---|---|---|
-| Hops already uses Looker and people rely on its definitions | Define metrics in Looker (LookML) and point the agent at them; skip stage 2 | One place for definitions; don't build a second one |
-| Hops pays for dbt's platform | Move to stage 2 earlier | The hosted query service and its integrations come ready-made |
-| Metrics must be served inside the Hops product itself, with caching | Look at a semantic layer built for serving applications before choosing MetricFlow | MetricFlow is built for analytics, not for serving an app |
-| The metric count stays small and agents rarely go wrong | Stay at stage 1 | The extra machinery would not pay for itself |
-| Many metrics and slices are needed from the start | Start at stage 2 within the first quarter | The triggers would fire almost immediately |
+| Hops already uses Looker and people rely on its definitions | Define metrics in Looker (LookML) and point the agent at them | One place for definitions; don't build a second one |
+| Hops pays for dbt's platform | Use its hosted semantic layer and its MCP server for agents | The query service and integrations come ready-made |
+| Metrics must be served inside the Hops product itself, with caching | Look at a semantic layer built for serving applications | MetricFlow is built for analytics, not for serving an app |
+| The team prefers one form per metric | Retire the metric tables once MetricFlow has matched them for a few months; keep the answer-key tests on `dim_users` | The per-user facts carry the logic, and they stay tested |

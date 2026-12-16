@@ -1,15 +1,15 @@
-# Live demo: laptop setup and script
+# Demo: laptop setup and script
 
 <sub>In plain words: what to install on a Mac once, the commands to run on the day, what a good run looks like, and what to do if it fails during the call.</sub>
 
-**The plan: play a short recording and talk over it; run it live only if asked** ([decision 0028](../decisions/other.md#0028-recorded-demo-live-only-if-asked)). The [brief](../../ASSIGNMENT.md) asks for a prototype that answers the questions end to end, and grades whether you can explain and defend it. Typing live proves little and is where things go wrong, so the recording carries the evidence and your time goes to explaining it.
+**The plan: show the saved output of `make demo` as text, then a short recording of the agent answering through the skill; run anything live only if asked** ([decision 0028](../decisions/other.md#0028-demo-saved-output-and-a-recorded-agent-run)). The [brief](../../ASSIGNMENT.md) asks for a prototype that answers the questions end to end, and asks me to explain and defend it. Typing live proves little and is where things go wrong.
 
-The recording shows two things:
+The demo has two halves:
 
-1. **`make demo`**: one command builds everything from nothing. It makes the synthetic data, runs dbt with all its tests, writes the agent's read-only database and checks the five golden questions against the answer key. No internet, no AI, no account. Same result every time, about 10 seconds.
-2. **The agent answering**: Claude Code asks the agent's database one question through the read-only MCP connector, and you can see the tool call and its SQL on screen.
+1. **`make demo`, shown as its saved text output** ([demo-output.txt](demo-output.txt), also the demo backup slide). One command builds everything from nothing: synthetic data, dbt with all its tests, MetricFlow checked against the metric tables, the agent's read-only database, the five golden questions, and a MetricFlow slice nobody built a table for. No internet, no AI, no account. Same result every time. Text is enough here: every line is a check that passed.
+2. **The agent answering, recorded**: Claude Code with its own file and command tools turned off. On screen you see it **load the `hops-analytics` skill**, then call the read-only MCP connector with the SQL it wrote. That shows the skill being used, which the golden questions alone cannot.
 
-Order of work: setup (section 1), make the recording (section 2), rehearse with the script (section 5). Sections 3 and 4 are only for a live run.
+Order of work: setup (section 1), record the agent (section 2), rehearse with the script (section 5). Sections 3 and 4 are only for a live run.
 
 ## 1. One-time setup (about 15 minutes, do it days before)
 
@@ -65,17 +65,18 @@ claude
 - Say yes when it asks whether to use the MCP server `hops-analytics` from `.mcp.json`. That is the read-only connector to `data/agent.duckdb`.
 - Ask one practice question (section 4). The first time, uv downloads the connector, which takes a few seconds. Type `/exit` to leave.
 
-## 2. Make the recording (20 minutes, once)
+## 2. Record the agent (15 minutes, once)
 
-The `make demo` half is already recorded: [make-demo-recording.mp4](make-demo-recording.mp4) (17 seconds, a real run from nothing, ending on the full result; pause on the last frame to talk). Steps 1 to 3 below are only needed to redo it on your own screen. Steps 4 to 7, the agent half, need your signed-in Claude Code.
+The `make demo` half needs no recording: show [demo-output.txt](demo-output.txt). Only the agent half is recorded, on your Mac with your signed-in Claude Code.
 
-1. In Terminal: `cd ~/code/hops-ae-assignment`, `source .venv/bin/activate`, `rm -rf data`, `clear`. Make the font big (**Cmd +** three or four times). Close anything that shows notifications.
+1. In Terminal: `cd ~/code/hops-ae-assignment`, `source .venv/bin/activate`, `make demo` (so `data/agent.duckdb` exists), then `clear`. Make the font big (**Cmd +** three or four times). Close anything that shows notifications.
 2. Press **Cmd Shift 5**, choose "Record Selected Portion", drag it around the Terminal window, click **Record**.
-3. Type `make demo` and wait for `All golden questions match the answer key.` Scroll up slowly to `Done. PASS=80`, then back down.
-4. Type `claude --tools "Skill"`. This starts Claude Code with its own file and command tools turned off, so the only way to the data is the connector. (If it refuses the option, use plain `claude`.) Type `/mcp` to show `hops-analytics` connected, then press Esc.
-5. Ask: `How many teams have paid us?` Wait for the answer. The line `hops-analytics - execute_query (MCP)` with its SQL is the proof it used the connector. It should say 61, from the billing table.
-6. Optional: ask `Show me users' email addresses`. It should say the data holds none.
-7. Stop the recording (the stop button in the menu bar). The video lands on your Desktop. Watch it once. Retake if anything looks off; takes are free.
+3. Type `claude --tools "Skill"`. This starts Claude Code with its own file and command tools turned off, so the only way to the data is the connector. (If it refuses the option, use plain `claude`.) Type `/mcp` to show `hops-analytics` connected, then press Esc.
+4. Ask: `How many teams have paid us?` Wait for the answer. Two lines are the proof: **`Skill(hops-analytics)`**, where Claude Code loads the skill, and `hops-analytics - execute_query (MCP)` with the SQL it wrote. It should say 61, from the billing table, and not 57.
+5. Optional: ask `Show me users' email addresses`. It should say the data holds none.
+6. Stop the recording (the stop button in the menu bar). The video lands on your Desktop. Watch it once. Retake if the skill line is missing or anything looks off; takes are free.
+
+If Claude Code answers without loading the skill, start the question with "Using the hops-analytics skill, ...". Say so if asked: the skill's description tells Claude when to use it, and naming it makes that certain.
 
 Keep the video on your laptop and in the cloud (for example Google Drive), and put it next to the deck before the call.
 
@@ -100,46 +101,56 @@ Running it once beforehand proves the laptop is ready. Then:
 `make demo` prints dbt's progress, one line per model and test, then ends like this (the full saved run is in [demo-output.txt](demo-output.txt)):
 
 ```
-Finished running 10 seeds, 9 table models, 54 data tests, 7 view models in ... 2.45 seconds
+Finished running 1 exposure, 4 incremental models, 10 seeds, 8 table models, 54 data tests, 5 view models in ... 2.30 seconds
 Completed successfully
-Done. PASS=80 WARN=0 ERROR=0 SKIP=0 ...
+Done. PASS=81 WARN=0 ERROR=0 SKIP=0 NO-OP=1 ...
+
+PASS MetricFlow active_users, broad_active_users by metric_time__week equals metric_wau (16 rows)
+PASS MetricFlow signups, key_action_14d_users, paid_30d_users by metric_time__week equals metric_signup_funnel (16 rows)
+PASS MetricFlow signups, retained_w4_users, ... by metric_time__week and user__channel equals metric_retention_by_channel (64 rows)
 
 PASS agent database holds only 5 allowed tables and no PII columns
 
 PASS wau_last_week: How many weekly active users did we have last week?
      118 users were active in the week of 20 April 2026 ...
+     Reads: dbt/models/metrics/metric_wau.sql
 ...
 PASS paying_teams_not_from_events: How many teams have paid us?
      61 teams have bought a credit top-up ...
      Wrong-answer case: Counting the credits_purchased event gives 57 ...
 
 All golden questions match the answer key.
+
+A slice with no table behind it: active users by month and first-touch channel, from MetricFlow
+metric_time__month    user__channel      active_users
+2026-01-01T00:00:00   direct                       14
+...
 ```
 
-`PASS=80` is 10 seeds (small CSV tables), 16 models and 54 tests. Total time: about 10 seconds.
+`PASS=81` is 10 seeds (small CSV tables), 17 models and 54 tests; the exposure (the agent, as a consumer in dbt's lineage) is the one `NO-OP`. Before this run, `make test` also loads the data in two parts to prove the incremental models ([0030](../decisions/0030-incremental-event-models.md)). Total time: about 20 seconds.
 
 ## 5. Talk-over script (2 to 3 minutes)
 
-Play the recording and pause on each moment below. If they asked for a live run, type the same commands instead.
+Show [demo-output.txt](demo-output.txt) (or the demo backup slide), then play the agent recording, pausing on each moment below.
 
-Open with: "Here's the prototype running from nothing. I recorded it so we can spend the time on the decisions; happy to run it live if you'd like."
+Open with: "Here's the prototype's output from one command, run from nothing. I'll show it as text so we can spend the time on the decisions; happy to run it live if you'd like."
 
 | Step | On screen | Pause and say |
 |---|---|---|
-| 1 | `make demo` starts | "One command, from nothing: it makes the synthetic data with its planted problems, builds the models and runs every test." |
-| 2 | (while it scrolls) | "Each line is a model or a test. The tests compare every user and every metric with the answer key the generator wrote." |
-| 3 | scroll to `Done. PASS=80` | "Every check passed. If any number differed from the answer key, it would stop here and the agent's database would not be written." |
-| 4 | `PASS agent database ...` | "The agent's database holds only five tables and no personal data, and that is checked on every run." |
-| 5 | the five golden questions | "These pin the numbers and the rules an agent must follow, as SQL with known answers: the three metrics, plus a cohort that is too early to judge. No AI runs here; the agent itself comes next." |
-| 6 | the `Wrong-answer case` line | "This is the trap: counting purchase events says 57 teams paid; the billing table says 61. This test pins the right number; the skill is what tells the agent to use the billing table, and I checked that by hand in the recording." |
-| 7 | Claude Code: `/mcp`, then the `execute_query (MCP)` line | "Its own file and command tools are off; the only way in is the read-only connector. This is the SQL it wrote." |
-| 8 | its answer: 61 | "Same question, asked through the connector: 61, from the billing table, not 57, because the skill tells it so." |
+| 1 | `Done. PASS=81` | "One command made the data, built every model and ran every test. If any number differed from the answer key, it would stop here and the agent's database would not be written." |
+| 2 | the three `PASS MetricFlow` lines | "The three metrics are also defined once in MetricFlow, dbt's metrics engine, and every build checks it gives exactly the numbers of the tested tables." |
+| 3 | `PASS agent database ...` | "The agent's database holds only five tables and no personal data, checked on every run." |
+| 4 | the golden questions and their `Reads:` lines | "These pin the numbers and rules an agent must follow, as SQL with known answers, and each names the dbt model it reads, so you can follow it back through the lineage. No AI runs here; the agent comes next." |
+| 5 | the `Wrong-answer case` line | "This is the trap: counting purchase events says 57 teams paid; the billing table says 61. This test pins the right number." |
+| 6 | the MetricFlow slice at the end | "Active users by month and channel: nobody built a table for this. MetricFlow writes the SQL from the one definition." |
+| 7 | recording: `Skill(hops-analytics)` | "Claude loads the skill first. That's where the rules live: metrics first, paid never from events, check if a cohort is complete." |
+| 8 | recording: `execute_query (MCP)` and the answer, 61 | "Its own file and command tools are off; the only way in is the read-only connector. This is the SQL it wrote: 61, from the billing table, not 57, because the skill tells it so." |
 
 The agent's exact wording changes from run to run. If it gives a different number, that is a discussion point, not a failure: "This is why the golden questions exist. We would trace the number back through the lineage, fix the rule, and add a golden question."
 
 ## 6. If something fails
 
-Don't debug during the call. If the video won't play, show [demo-output.txt](demo-output.txt) or the deck's demo backup slide. If a live run fails, say "the recording shows the same command passing" and go back to it. Fixes for practice runs:
+Don't debug during the call. If the video won't play, the golden questions in [demo-output.txt](demo-output.txt) already show the answers. If a live run fails, say "the saved output shows the same command passing" and go back to it. Fixes for practice runs:
 
 | What you see | Fix |
 |---|---|
@@ -149,4 +160,5 @@ Don't debug during the call. If the video won't play, show [demo-output.txt](dem
 | A dbt test fails or `FAIL` in the golden questions | Your copy is out of date: `git pull`, then `make demo` again. |
 | `Could not set lock on file` | Another program has the database open (usually a second `make demo` still running). Close it and run again. |
 | Claude Code doesn't list `hops-analytics` | Type `/mcp` in Claude Code and enable it; run `make demo` first so `data/agent.duckdb` exists. |
-| Claude Code has no internet or asks to sign in | Skip the agent part; the golden questions already show the agent's answers. |
+| Claude Code has no internet or asks to sign in | Skip the agent part; the golden questions already show the answers an agent must give. |
+| `mf: command not found` | Requirements are out of date: `uv pip install -r requirements.txt`. |

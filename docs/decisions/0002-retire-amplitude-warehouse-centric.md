@@ -32,6 +32,8 @@ The brief names three pains: Amplitude is expensive, inflexible, and hard to joi
 
 Self-hosting any part would save licence fees only at a scale Hops does not have, and would need someone on call for servers. With a data team of one or two (A6), that person would be the analytics engineer, taking time from metrics and models. So every part is managed; the only thing we might run is a stateless MCP container.
 
+**Fit with how Hops works.** Hops replaces bought tools with its own: it runs its CRM, support desk and project tracking on Hops, and an earlier interview confirmed that building in-house is part of the company's habits. This proposal is the analytics version of that: Amplitude's logic (who is who, what counts as active, where people came from) moves into Hops' own tested code. In-house means owning the logic, not running servers: the infrastructure stays rented (BigQuery, RudderStack Cloud), because owning servers would take the one analytics engineer away from the metrics. Dashboards and the agent can live inside Hops itself: Hops' own AI teammate reads the metric tables through the same connector and skill, with a separate dashboard tool only as a fallback.
+
 ## Decision
 
 RudderStack loads events into a managed warehouse next to billing, CRM and app data. dbt models and tests them. Metrics are defined once and read by both a BI tool and an MCP server for agents. A warehouse-native analytics app is an optional add-on after cutover, only if PMs need it.
@@ -67,4 +69,5 @@ RudderStack loads events into a managed warehouse next to billing, CRM and app d
 | No one can own dbt and the warehouse (A6) | PostHog Cloud as the single product analytics tool, with its data warehouse sync for billing and CRM | Managed end to end; the join problem is reduced, not solved, but nothing needs an owner |
 | Very large scale: billions of events a month with sub-second exploration needs (A5) | Warehouse for joins and governed metrics, ClickHouse (or PostHog self-hosted on it) for interactive event exploration | Scan-heavy exploration at that volume is ClickHouse's strength |
 | **PMs' daily work depends on point-and-click funnels** | Chosen stack plus a warehouse-native analytics app (Mitzu, Kubit or Amplitude warehouse-native) from day one | Keeps the UI without a second copy of the data |
+| Hops wants every part in-house, servers included | Same design, but self-host the parts that hold no special risk (RudderStack open source, the MCP container), keep BigQuery | Owning the logic is already in-house; servers add on-call, so add them only where the saving is real |
 | Cost is the only problem and joins don't matter | Renegotiate Amplitude or move to Mixpanel / PostHog | Cheapest migration if the join problem isn't real |
