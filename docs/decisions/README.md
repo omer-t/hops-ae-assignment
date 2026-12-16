@@ -35,5 +35,6 @@ Every non-trivial decision in this project gets a record here, so it can be expl
 | [0026](other.md#0026-generator-shape-and-scope) | The generator simulates a clean world, derives the answer key from it, then plants a short list of problems | Accepted |
 | [0028](other.md#0028-proof-it-runs-saved-output-optional-agent-step) | Proof it runs: `make demo`'s saved output on a slide in the talk; seeing the agent answer is optional (live, recorded or skipped) | Accepted |
 | [0029](other.md#0029-keep-amplitudes-history) | Export Amplitude's history once into BigQuery before the contract ends | Proposed |
+| [0031](other.md#0031-browse-the-models-with-duckdbs-built-in-viewer) | Browse the models with DuckDB's built-in viewer: `make view` | Accepted |
 
 **Status:** "Accepted" means the prototype is built on it. "Proposed" means it is our recommendation for Hops' production setup, described but not built, and open to their input.

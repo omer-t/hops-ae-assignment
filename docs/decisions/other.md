@@ -121,3 +121,13 @@ Moved to its own record: [0022](0022-bigquery-native-access-controls.md).
 - Nobody uses history older than a year: export the last year only.
 - RudderStack has been loading a warehouse for years already: use that history and skip the export.
 - The contract forbids bulk export or the volume is very large: export only the events the metrics need.
+
+## 0031: Browse the models with DuckDB's built-in viewer
+
+*Accepted.* **Choice:** `make view` opens DuckDB's own local web viewer (the "DuckDB UI", part of DuckDB since 1.2) on `data/warehouse.duckdb`, read-only. It lists every schema and table (staging, intermediate, marts, metrics, answer_key), shows rows and column summaries, and runs SQL. In VS Code, dbt Power User's "Execute Query" link above each model does the same for one model.
+**Why:** nothing to build or install: the viewer comes with the DuckDB package we already use, and read-only means it can't change the data. It is the prototype's stand-in for the BigQuery console.
+**Give up:** it needs internet on first use (DuckDB downloads the viewer once), and while it is open it holds the file, so stop it before the next `make demo`.
+**Challenge:** "Why not a BI tool?" The viewer is for checking the models while building; people would read the metrics in the BI tool in production (decision 0002).
+**If our assumptions are wrong:**
+- No internet at the interview: use "Execute Query" in VS Code or `dbt show --select <model>`.
+- Reviewers want a dashboard: Looker Studio on BigQuery in production; not built in the prototype (decision 0024).
