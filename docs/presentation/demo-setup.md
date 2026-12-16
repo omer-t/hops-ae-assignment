@@ -2,12 +2,12 @@
 
 <sub>In plain words: what to install on a Mac once, the commands to run on the day, what a good run looks like, and what to do if it fails during the call.</sub>
 
-**The plan: show the saved output of `make demo` as text, then a short recording of the agent answering through the skill; run anything live only if asked** ([decision 0028](../decisions/other.md#0028-proof-it-runs-saved-output-optional-agent-step)). The [brief](../../ASSIGNMENT.md) asks for a prototype that answers the questions end to end, and asks me to explain and defend it. Typing live proves little and is where things go wrong.
+**The plan: the saved output of `make demo` is shown on slide 18 as proof it runs. Seeing the agent answer is optional: live, recorded or none, decided before the interview** ([decision 0028](../decisions/other.md#0028-proof-it-runs-saved-output-optional-agent-step)). The [brief](../../ASSIGNMENT.md) asks for a prototype that answers the questions end to end, and asks me to explain and defend it. Typing live proves little and is where things go wrong.
 
-The demo has two halves:
+There are two parts; only the first is always shown:
 
-1. **`make demo`, shown as its saved text output** ([demo-output.txt](demo-output.txt), also the demo backup slide). One command builds everything from nothing: synthetic data, dbt with all its tests, MetricFlow checked against the metric tables, the agent's read-only database, the six golden questions, and a MetricFlow slice nobody built a table for. No internet, no AI, no account. Same result every time. Text is enough here: every line is a check that passed.
-2. **The agent answering, recorded**: Claude Code with its own file and command tools turned off. On screen you see it **load the `hops-analytics` skill**, then call the read-only MCP connector with the SQL it wrote. That shows the skill being used, which the golden questions alone cannot.
+1. **`make demo`, shown as its saved text output** ([demo-output.txt](demo-output.txt), shown on slide 18). One command builds everything from nothing: synthetic data, dbt with all its tests, MetricFlow checked against the metric tables, the agent's read-only database, the six golden questions, and a MetricFlow slice nobody built a table for. No internet, no AI, no account. Same result every time. Text is enough here: every line is a check that passed.
+2. **The agent answering (optional: live, recorded or none)**: Claude Code with its own file and command tools turned off. On screen you see it **load the `hops-analytics` skill**, then call the read-only MCP connector with the SQL it wrote. That shows the skill being used, which the golden questions alone cannot.
 
 Order of work: setup (section 1), record the agent (section 2), rehearse with the script (section 5). Sections 3 and 4 are only for a live run.
 
@@ -65,7 +65,7 @@ claude
 - Say yes when it asks whether to use the MCP server `hops-analytics` from `.mcp.json`. That is the read-only connector to `data/agent.duckdb`.
 - Ask one practice question (section 4). The first time, uv downloads the connector, which takes a few seconds. Type `/exit` to leave.
 
-## 2. Record the agent (15 minutes, once)
+## 2. Record the agent (optional, 15 minutes, once)
 
 The `make demo` half needs no recording: show [demo-output.txt](demo-output.txt). Only the agent half is recorded, on your Mac with your signed-in Claude Code.
 
@@ -136,7 +136,7 @@ metric_time__month    user__channel      active_users
 
 ## 5. Talk-over script (about 5 minutes with the recording)
 
-Show [demo-output.txt](demo-output.txt) (or the demo backup slide), then play the agent recording, pausing on each moment below.
+Show [demo-output.txt](demo-output.txt) (slide 18), then play the agent recording, pausing on each moment below.
 
 Open with: "Here's the prototype's output from one command, run from nothing. I'll show it as text so we can spend the time on the decisions; happy to run it live if you'd like."
 
