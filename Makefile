@@ -34,5 +34,5 @@ demo: agent metricflow  ## from nothing to answers: data, models, tests, MetricF
 	@echo "\nA slice with no table behind it: active users by month and first-touch channel, from MetricFlow"
 	@cd dbt && DBT_PROFILES_DIR=. $(BIN)mf query --metrics active_users --group-by metric_time__month,user__channel --order metric_time__month,user__channel
 
-view:  ## browse every model's table in DuckDB's built-in viewer (opens the browser; read-only; press Enter to stop). Run make demo first.
-	@$(BIN)python3 -c "import duckdb; c = duckdb.connect('data/warehouse.duckdb', read_only=True); c.execute('CALL start_ui()'); input('DuckDB viewer open in your browser (http://localhost:4213). Press Enter here to stop it.')"
+view:  ## browse every model's table in DuckDB's built-in viewer (opens the browser; the warehouse is attached read-only, the viewer keeps its own state in memory; press Enter to stop). Run make demo first.
+	@$(BIN)python3 -c "import duckdb; c = duckdb.connect(); c.execute(\"ATTACH 'data/warehouse.duckdb' AS warehouse (READ_ONLY)\"); c.execute('CALL start_ui()'); input('DuckDB viewer open in your browser (http://localhost:4213). Press Enter here to stop it.')"
