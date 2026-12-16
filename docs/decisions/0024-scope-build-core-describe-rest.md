@@ -6,7 +6,7 @@
 
 ## Context
 
-Four limits shape the work: the Claude usage budget, the time to build, the time the candidate has to learn every detail well enough to defend it, and the attention span of the interviewers. A prototype that does everything the plan describes would cost more on all four than it returns.
+Four limits shape the work: the Claude usage budget, the time to build, the time I have to learn every detail well enough to defend it, and the attention of the people reading it. A prototype that does everything the plan describes would cost more on all four than it returns.
 
 ## Options considered
 
@@ -27,13 +27,13 @@ The prototype demonstrates five things, and nothing else is built:
 
 Everything else is described, not built: clock skew, late events, bots, event renames, CDC deletes, CRM and enterprise deals, BigQuery access controls, monitoring. Each is covered in a decision record or in `operations.md`.
 
-Documents are cut too: no separate `assumptions.md` or `defense.md`. Assumptions live in the plan and README; the defense lives in each decision record's "Likely challenges" section. The README stays at about two pages.
+Documents are cut too: no separate `assumptions.md` or `defense.md`. Assumptions live in the plan and README; the defense lives in each decision record's "Likely challenges" section. The README opens with a short summary and a reading path; the rest of it is reference.
 
 
 ## Why
 
-- Interviewers look at a few things closely. Three metrics that are clearly right beat ten features half shown.
-- The candidate has to defend every line; less code means each part can be learned properly.
+- Reviewers look at a few things closely. Three metrics that are clearly right beat ten features half shown.
+- I have to defend every line; less code means each part can be learned properly.
 - Reuse (dbt tests, an existing MCP server) costs no build time and is easier to defend than custom code.
 
 ## What we give up
@@ -48,5 +48,5 @@ Live demos of the described topics. If asked, we answer from the decision record
 
 | Alternative assumption | Best choice then | Why |
 |---|---|---|
-| The interviewers expect a broad, production-like build | Add the described pieces in priority order: CDC deletes, then CRM, then monitoring | Most-asked topics in the role listing first |
+| A broad, production-like build is expected | Add the described pieces in priority order: CDC deletes, then CRM, then monitoring | Most-asked topics in the role listing first |
 | More time and budget than expected | Add the cut planted cases to the generator; models already have the rules described | Cheap to add once the core is done |

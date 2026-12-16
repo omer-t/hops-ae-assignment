@@ -18,7 +18,7 @@ PASS retention_by_channel: Which acquisition channel brings users who stay?
      Partner: 25.4% of its signups were still active in their fourth week, against 17.7% for direct, 13.5% for organic search and 10.0% for paid search (complete cohorts, signups 5 January to 22 March 2026). Each channel has 100 or more signups in total, but single weeks are small cells, so compare channels over the whole period. (Synthetic data: the generator gives partner signups the highest chance of becoming AI users, so this ranking is planted, and the test shows the pipeline recovers it.)
 
 PASS paying_teams_not_from_events: How many teams have paid us?
-     61 teams have bought a credit top-up that was not refunded in full within 14 days (from the billing ledger, all signups to 26 April 2026).
+     61 teams have bought a credit top-up that was not refunded in full within 14 days (from the billing table, all signups to 26 April 2026).
      Wrong-answer case: Counting the credits_purchased event gives 57: it misses 8 paying teams whose event an ad blocker dropped and includes 4 teams whose only top-up was refunded. Two errors that partly cancel, so 57 looks plausible. Fixed by the rule in SKILL.md: paid and revenue come from the paid columns, never events.
 
 All golden questions match the answer key.

@@ -24,7 +24,7 @@ The brief names three pains: Amplitude is expensive, inflexible, and hard to joi
 |---|---|---|---|---|
 | Collecting app events | RudderStack Cloud (today) | RudderStack open source on our servers | Managed, as today | RudderStack; we own the tracking plan |
 | Warehouse | BigQuery (Hops has it) | ClickHouse or Postgres on our servers | BigQuery | Google; we own datasets and access |
-| Copying the app database (CDC) | Datastream (GCP), Fivetran | Debezium with Kafka | Datastream, or what Hops already uses ([0021](other.md#0021-cdc-for-app-data)) | Google or the vendor; we watch freshness |
+| Copying the app database (CDC) | Datastream (GCP), Fivetran | An open-source CDC tool on our own servers | Datastream, or what Hops already uses ([0021](other.md#0021-cdc-for-app-data)) | Google or the vendor; we watch freshness |
 | Transformation and tests | dbt Cloud | dbt Core run by a scheduled GitHub Action | dbt Core in GitHub Actions; dbt Cloud if the team grows ([0014](other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming)) | GitHub runs the job; the analytics engineer owns the code |
 | Dashboards (BI) | Looker Studio, Looker, Metabase Cloud | Metabase or Superset on our servers | Whatever Hops already uses; otherwise Looker Studio to start (free, built for BigQuery) | The vendor; we own the metric tables it reads |
 | Agent access (MCP) | Google's MCP tools for BigQuery | MCP Toolbox as our own small container | Google's tools if they support the controls we need; otherwise one Toolbox container ([0025](0025-reuse-existing-mcp-server.md)) | Google, or the analytics engineer for one stateless container |
@@ -36,7 +36,7 @@ Self-hosting any part would save licence fees only at a scale Hops does not have
 
 RudderStack loads events into a managed warehouse next to billing, CRM and app data. dbt models and tests them. Metrics are defined once and read by both a BI tool and an MCP server for agents. A warehouse-native analytics app is an optional add-on after cutover, only if PMs need it.
 
-> **What PMs use instead of Amplitude.** Dashboards on the same tested metric tables, and AI assistants for quick questions. Before Amplitude is cancelled, the PMs who use it most try this for a week (plan section 9, check 7). If they still need drag-and-drop funnels, we add a **warehouse-native analytics app** (Mitzu, Kubit or Amplitude's warehouse mode): Amplitude-style charts drawn directly on BigQuery, with no second copy of the data. This is a named add-on, not an afterthought.
+> **What PMs use instead of Amplitude.** Dashboards on the same tested metric tables, and AI assistants for quick questions. Before Amplitude is cancelled, the PMs who use it most try this for a week (plan section 9, check 7). If they still need drag-and-drop funnels, we add a **warehouse-native analytics app** (such as Mitzu or Kubit): Amplitude-style charts drawn directly on BigQuery, with no second copy of the data. This is a named add-on, not an afterthought.
 
 ## Why
 
@@ -63,7 +63,7 @@ RudderStack loads events into a managed warehouse next to billing, CRM and app d
 
 | Alternative assumption | Best choice then | Why |
 |---|---|---|
-| Amplitude Experiment or Audiences are heavily used (A4) | Warehouse stack for analytics, but keep Amplitude Experiment (or move to a warehouse-native experimentation tool such as Eppo or Statsig) until a separate migration | Experimentation is a second product; replacing it at the same time doubles the risk |
+| Amplitude Experiment or Audiences are heavily used (A4) | Warehouse stack for analytics, but keep Amplitude Experiment (or move to a warehouse-native experimentation tool) until a separate migration | Experimentation is a second product; replacing it at the same time doubles the risk |
 | No one can own dbt and the warehouse (A6) | PostHog Cloud as the single product analytics tool, with its data warehouse sync for billing and CRM | Managed end to end; the join problem is reduced, not solved, but nothing needs an owner |
 | Very large scale: billions of events a month with sub-second exploration needs (A5) | Warehouse for joins and governed metrics, ClickHouse (or PostHog self-hosted on it) for interactive event exploration | Scan-heavy exploration at that volume is ClickHouse's strength |
 | **PMs' daily work depends on point-and-click funnels** | Chosen stack plus a warehouse-native analytics app (Mitzu, Kubit or Amplitude warehouse-native) from day one | Keeps the UI without a second copy of the data |

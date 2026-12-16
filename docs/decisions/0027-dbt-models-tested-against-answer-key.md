@@ -48,4 +48,4 @@ Layers: staging (rename, type, deduplicate, drop PII) → intermediate (`int_ide
 | Teams have many members, so paid and revenue are team facts, not user facts | Add `dim_teams` and compute paid and revenue there; `dim_users` joins it | Avoid counting one team's top-up once per member |
 | Hops already uses dbt_utils or audit_helper | Use their `equality` test | Familiar to the team, same result |
 | Real data and a trusted reference report exist (for example Amplitude during the parallel run) | Replace answer-key tests with tolerance-based reconciliations against that report | There is no exact truth on real data |
-| Volumes in the billions of events | Make `fct_events` incremental and test on a recent window | Full rebuilds and full-table diffs get expensive |
+| Production volumes on BigQuery (any real volume, not billions) | The RudderStack staging models and `fct_events` become incremental, reprocessing the last three days ([0005](other.md#0005-prototype-on-duckdb-and-dbt)); answer-key-style diffs run on a recent window | BigQuery bills by data scanned, and full rebuilds grow every month |

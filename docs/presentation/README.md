@@ -1,8 +1,6 @@
 # Interview presentation
 
-Slide deck (18 main slides, 3 backup): https://claude.ai/artifact/6pfbcpFDQE5DDm7wCGYejt
-
-Offline backup, saved 2026-12-16: [deck.pdf](deck.pdf) and [deck.pptx](deck.pptx) (speaker notes inside). The Claude deck stays the main copy.
+Slide deck (18 main slides, 3 backup): [deck.pdf](deck.pdf). The same deck with speaker notes: [deck.pptx](deck.pptx). Both are exported from the working copy of the deck, which is edited in Claude.
 
 The main slides follow the brief's four parts in order (requirements and scope, alternatives, example metrics, ongoing ownership). The deck is built from the [README](../../README.md); every slide has speaker notes and points to its decision record. The numbers on the metric slides are the prototype's real output (`metrics.*` tables, equal to `expected/`).
 

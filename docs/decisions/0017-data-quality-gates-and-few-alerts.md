@@ -16,8 +16,8 @@ The brief asks for data quality, monitoring, the main failure risks and how we w
 |---|---|---|
 | dbt tests only, results read by hand | Nothing to set up | Failures go unnoticed; a failed model is already visible to readers |
 | **dbt tests in four layers inside every build, build into a staging dataset and publish only when all pass (write, audit, publish), alerts to one channel with one owner** | Uses what dbt and BigQuery already do; readers never see a failed build; one person knows they own it | Thresholds are guesses until there is real traffic; a little CI work for the swap |
-| A data observability tool (Monte Carlo, Elementary Cloud, Metaplane) | Anomaly detection and lineage out of the box | Another licence and tool to learn, for one source and one owner |
-| Great Expectations or Soda beside dbt | Rich checks | A second test framework to run and explain |
+| A data observability tool | Anomaly detection and lineage out of the box | Another licence and tool to learn, for one source and one owner |
+| A second test framework beside dbt | Rich checks | A second test framework to run and explain |
 
 ## Decision
 
@@ -28,7 +28,7 @@ Four layers of checks run inside every `dbt build`:
 3. **Business rules:** the funnel never grows down its steps; WAU never exceeds users created; channel shares sum to 100 percent; no email-shaped text in marts.
 4. **Reconciliation and volume:** paid users against billing (exact); signups against the app's users table; each event's daily count against the median of the same weekday over the last four weeks, warning at ±25 percent and error at ±40.
 
-The build writes to a staging dataset and swaps into the published datasets only when every check passes (write, audit, publish). Every answer carries a "data as of" time. Warnings and errors go to one Slack channel with a named owner; errors page the owner in working hours.
+dbt already skips everything downstream of a failed test, but it has written the failed table itself. So the build writes to a draft dataset, which is copied over the published datasets only when every check passes (write, audit, publish). Every answer carries a "data as of" time. Warnings and errors go to one Slack channel with a named owner; errors page the owner in working hours.
 
 In the prototype, layer 2 runs, and the answer-key diffs stand in for layer 4. The agent's database is written only after every test passes, which is the same publish-on-pass idea on one file.
 

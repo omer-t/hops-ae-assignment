@@ -16,7 +16,7 @@ The brief asks for sensitive-data access. The role lists role-based access, row-
 |---|---|---|
 | Rules in the BI tool and the agent's prompt | Quick | Bypassed by anyone with SQL; not auditable |
 | **Never ingest content; PII dropped in staging; BigQuery datasets by sensitivity, IAM groups, policy tags with masking, row access policies, audit logs; EU region** | Enforced by the warehouse even when a model is wrong; native to GCP; auditable | Setup work for policy tags; some support lookups get slower |
-| A separate privacy or governance tool (Immuta, Privacera) | Central policies across many systems | A licence and a tool for one warehouse |
+| A separate privacy or governance tool | Central policies across many systems | A licence and a tool for one warehouse |
 | Encrypt or tokenise PII at the source | Strongest | Engineering work in the app; joins get harder |
 
 ## Decision

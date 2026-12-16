@@ -1,6 +1,6 @@
 # Estimates: volume, cost and effort
 
-Every number below shows its inputs and arithmetic, so an interviewer can change one input and see the effect. Prices are public list prices read on 2026-12-14 (sources at the end); they are list prices, not what Hops pays. Where a number is a guess it says so. Decision record: [0016](decisions/other.md#0016-honest-estimates).
+Every number below shows its inputs and arithmetic, so a reader can change one input and see the effect. Prices are public list prices read on 2026-12-14 (sources at the end); they are list prices, not what Hops pays. Where a number is a guess it says so. Decision record: [0016](decisions/other.md#0016-honest-estimates).
 
 ## 1. Volume (assumption A5)
 
@@ -30,7 +30,7 @@ Our 30M events sit between the 10M and 70M points. The curve is not linear (pric
 
 ### 3.1 Warehouse: BigQuery
 
-Prices (US multi-region): on-demand **$6.25 per TiB scanned, first 1 TiB a month free**; active logical storage **about $0.023 per GiB-month** (first 10 GiB free); long-term storage (untouched 90 days) about $0.016.
+Prices (US multi-region): on-demand **$6.25 per TiB scanned, first 1 TiB a month free**; active logical storage **about $0.023 per GiB-month** (first 10 GiB free); long-term storage (untouched 90 days) about $0.016. The design keeps data in the EU: Google's pricing page lists the EU multi-region at the same on-demand and storage prices (read 2026-12-16 from a cached copy); a single EU region can cost more, so check the live page for the region Hops uses.
 
 | Line | Arithmetic | Per month |
 |---|---|---|
@@ -74,7 +74,7 @@ Money, using an assumed loaded cost of **$3,000 per engineer-week** (about $150k
 
 ## 5. Does it save money?
 
-<sub>In plain words: yes. It costs about the same in the first year because of the build, then saves about $20k a year even against Amplitude's cheapest public price, and more on a bigger contract or as usage grows.</sub>
+<sub>In plain words: at the assumed 30 million events a month, yes. It costs about the same in the first year because of the build, then saves about $20k a year even against Amplitude's cheapest public price. The saving follows event volume: break-even is near 10 million events a month.</sub>
 
 Compare per year, using Amplitude Plus list price, the cheapest plan that fits our volume, as the baseline:
 
@@ -87,6 +87,20 @@ Compare per year, using Amplitude Plus list price, the cheapest plan that fits o
 | **Steady state** | **about $36k** | **about $15k + X** |
 
 **Cost is a reason to move, as the brief says.** At Plus list price the build pays for itself in about a year, and after that the new setup saves about $20k a year, minus the unpriced dashboard tool (X). The saving grows in two ways we expect: Hops' real contract is likely Growth or Enterprise, which cost more than Plus; and Amplitude's price grows with every event, while BigQuery's barely moves. The other two reasons, joins with billing and CRM data and agents on checked numbers, hold whatever the contract. The exact saving depends on the contract we have not seen, so it is our first question.
+
+### The saving depends on event volume
+
+Amplitude's price follows event volume, so the saving does too. Steady state, per year: Amplitude Plus list price plus $7.5k analyst time, against $15.3k for the proposed setup (extra upkeep plus warehouse), before the unpriced dashboard tool (X). Plus prices are annualised from the calculator points in section 2 ($94, $720 and $5,865 a month at 3M, 10M and 70M) and interpolated between them.
+
+| Events a month | Amplitude Plus per year | Saving per year after the build |
+|---|---|---|
+| 3 million | about $1.1k | about $6.7k **worse** than keeping Amplitude |
+| 10 million | about $8.6k | about $0.8k: **break-even** |
+| 20 million | about $18.9k | about $11k |
+| **30 million (assumed)** | **about $29k** | **about $21k** |
+| 70 million | about $70k | about $63k |
+
+So the first question to Hops is what Amplitude costs today and how many events they send.
 
 ### What would flip the answer
 
