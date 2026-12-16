@@ -169,7 +169,7 @@ Step-by-step Mac setup and the interview demo script: [docs/presentation/demo-se
 
 ```sh
 pip install -r requirements.txt
-make demo    # generate data, dbt build with its 54 tests, MetricFlow check, the agent's database, the golden questions, a MetricFlow slice
+make demo    # generate data, dbt build with its 55 tests, MetricFlow check, the agent's database, the golden questions, a MetricFlow slice
 make test    # also: the generator's tests, and an incremental load in two parts that must give the same answers
 cd dbt && DBT_PROFILES_DIR=. mf query --metrics active_users --group-by metric_time__month,user__channel   # any slice
 ```
@@ -184,23 +184,23 @@ To ask questions yourself, open [Claude Code](https://claude.com/claude-code), A
 
 | Metric | Definition (decision) | Answer from the prototype | Where it lives |
 |---|---|---|---|
-| Weekly active users | A stitched, non-internal user with at least one meaningful action (message, doc edit, agent or skill run, invite) in the ISO week, UTC. Logins and page views don't count ([0008](docs/decisions/0008-definition-of-active.md)) | 118 in the week of 20 April 2026 (137 if logins count) | [`metric_wau`](dbt/models/metrics/metric_wau.sql) |
-| Signup → first AI action → paid | Signup from the app table; first agent or skill run within 14 days; team's first credit top-up not refunded within 14 days, within 30 days of signup, from the billing table ([0020](docs/decisions/0020-metrics-for-credit-pricing.md)) | 503 → 105 (20.9%) → 34 (6.8%) for complete cohorts; recent cohorts flagged incomplete | [`metric_signup_funnel`](dbt/models/metrics/metric_signup_funnel.sql) |
+| Weekly active users | A stitched, non-internal user with at least one meaningful action (message, doc edit, agent or skill run, invite) in the ISO week, UTC. Logins and page views don't count ([0008](docs/decisions/0008-definition-of-active.md)) | 135 in the week of 20 April 2026 (154 if logins count) | [`metric_wau`](dbt/models/metrics/metric_wau.sql) |
+| Signup → first AI action → paid | Signup = a person who created a team, from the app table (invited members join an existing team and are not signups); first agent or skill run within 14 days; team's first credit top-up not refunded within 14 days, within 30 days of signup, from the billing table ([0020](docs/decisions/0020-metrics-for-credit-pricing.md)) | 503 → 105 (20.9%) → 37 (7.4%) for complete cohorts; recent cohorts flagged incomplete | [`metric_signup_funnel`](dbt/models/metrics/metric_signup_funnel.sql) |
 | Week-4 retention and revenue by channel (our choice) | Channel from the first page view across all of a user's devices; retained = active on days 22 to 28; usage revenue = credits consumed × price paid ([0010](docs/decisions/0010-third-metric-retention-by-channel.md)) | Partner 25.4%, direct 17.7%, organic 13.5%, paid search 10.0%. The ranking is planted by the generator; the point is that the pipeline recovers it | [`metric_retention_by_channel`](dbt/models/metrics/metric_retention_by_channel.sql) |
 
 **Metric card.** What each metric is for, and what it can't tell you.
 
 | Metric | Question and decision | Edge cases handled | Limits to say out loud | How it is checked |
 |---|---|---|---|---|
-| WAU | Is the product used each week? Product and GTM health | Logins don't count (strict 118 vs broad 137); internal users removed; devices stitched | Changes if Hops' own definition of active differs; UTC weeks | Diffed week by week with the answer key; production: parallel run with Amplitude |
-| Funnel | Do signups reach AI and pay? Onboarding and pricing work | Incomplete cohorts flagged, not shown as 0%; refunded top-ups don't count; paid from the billing table, not events; payers without an AI action counted apart | Paid is a team fact, tested only with one-member teams | Diffed per cohort and per user; production: paid users reconciled to billing |
+| WAU | Is the product used each week? Product and GTM health | Logins don't count (strict 135 vs broad 154); internal users removed; devices stitched | Changes if Hops' own definition of active differs; UTC weeks | Diffed week by week with the answer key; production: parallel run with Amplitude |
+| Funnel | Do signups reach AI and pay? Onboarding and pricing work | Incomplete cohorts flagged, not shown as 0%; refunded top-ups don't count; paid from the billing table, not events; payers without an AI action counted apart; invited members not counted as signups, so a team's payment counts once | Signups are team creators; Hops may count every new account | Diffed per cohort and per user; production: paid users reconciled to billing |
 | Retention by channel | Which channels bring users who stay and spend? Marketing budget | First touch across devices; small cells (under 20) flagged; rates as sum then divide | First touch over-credits awareness channels; synthetic ranking is planted | Diffed per cohort and channel, and every page view's owner checked |
 
 **Matching anonymous and signed-in users:** every device id that ever identified as a user belongs to that user, and that device's earlier anonymous events are credited to them, so first touch on a phone counts for a signup on a laptop ([0007](docs/decisions/0007-identity-stitching.md)). A device here means one browser or app install. Matching drives the channel metric; for weekly active users it is a safeguard for events that arrive without a user id. Real identity data is messy (cleared cookies, shared browsers, late sign-ins, account merges); [0007](docs/decisions/0007-identity-stitching.md) lists each problem and what we do about it.
 
 **How we know the numbers are right:** the generator simulates a clean world, writes the true answers, then adds the mess (duplicates, anonymous browsing, two devices, internal users, dropped purchase events, refunds). dbt tests diff every user and every metric with that key in both directions, and each planted problem has a test that fails if its rule is removed ([0027](docs/decisions/0027-dbt-models-tested-against-answer-key.md)). On real data these become reconciliations against billing and the app database plus the Amplitude parallel run ([plan section 9](docs/plan.md#9-checks-before-committing-to-the-design)).
 
-**How agents get reliable answers:** the agent sees only tested tables, read-only. The skill says which table answers what and how to state caveats. Five [golden questions](agent/golden_questions.yml) pin the numbers and the rules as SQL with known answers, on every build, and each prints the dbt model it reads, so an answer can be followed back through the lineage. No AI runs in those tests: the agent itself was checked by hand in one recorded run, and testing a live AI on every build is [check 6](docs/plan.md#9-checks-before-committing-to-the-design). One is a planted wrong answer: counting `credits_purchased` events says 57 teams paid; the billing table says 61, because ad blockers drop some events and refunded top-ups still fire one.
+**How agents get reliable answers:** the agent sees only tested tables, read-only. The skill says which table answers what and how to state caveats. Six [golden questions](agent/golden_questions.yml) pin the numbers and the rules as SQL with known answers, on every build, and each prints the dbt model it reads, so an answer can be followed back through the lineage. No AI runs in those tests: the agent itself was checked by hand in one recorded run, and testing a live AI on every build is [check 6](docs/plan.md#9-checks-before-committing-to-the-design). One is a planted wrong answer: counting `credits_purchased` events says 60 teams paid; the billing table says 64, because ad blockers drop some events and refunded top-ups still fire one. A second: counting every user as a signup gives 8.9% conversion instead of 7.4%, because invited members inflate the base and their team's payment is counted again.
 
 ## Ongoing ownership
 
@@ -250,7 +250,8 @@ In the prototype, the build tests, the unknown-event warning, CI on every pull r
 | **PMs depend daily on point-and-click funnels** | [0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md) | Add a warehouse-native analytics app from day one |
 | Finance defines MRR as top-up bookings, not credits consumed | [0020](docs/decisions/0020-metrics-for-credit-pricing.md) | Bookings as MRR, usage revenue as a health metric |
 | Most revenue is sales-led enterprise contracts | [0020](docs/decisions/0020-metrics-for-credit-pricing.md), [0010](docs/decisions/0010-third-metric-retention-by-channel.md) | Contract MRR and CRM closed-won as "paid"; channel from CRM lead source |
-| Teams have many members | [0027](docs/decisions/0027-dbt-models-tested-against-answer-key.md) | Add `dim_teams`, so a team's top-up is not counted once per member |
+| Hops counts every new account as a signup | [0020](docs/decisions/0020-metrics-for-credit-pricing.md) | Count members too, as their own row in the funnel, with paid still once per team |
+| Teams are large and team questions dominate (seats, team retention) | [0027](docs/decisions/0027-dbt-models-tested-against-answer-key.md) | Add `dim_teams` at team grain for paid and revenue; `dim_users` joins it |
 | Hops already has a definition of active | [0008](docs/decisions/0008-definition-of-active.md) | Use theirs |
 | Many shared devices | [0007](docs/decisions/0007-identity-stitching.md) | Don't credit anonymous events to the later user |
 | Free-credit abuse is the bigger problem | [0010](docs/decisions/0010-third-metric-retention-by-channel.md) | Third metric becomes free-credit abuse rate |
@@ -263,7 +264,7 @@ In the prototype, the build tests, the unknown-event warning, CI on every pull r
 
 ## Known limits
 
-- **One user per team in the synthetic data.** Paid and revenue are team facts, so `dim_users` credits them once, to the team's first user: an invited teammate never counts as a new paying signup, and revenue is not counted twice. A dbt test fails if two users of one team are marked paid. The synthetic data has no multi-user teams, so this guard is tested only for its rule, not against the answer key. With real team data, a `dim_teams` model at team grain would be the next step.
+- **Teams are small in the synthetic data.** Most invites bring a teammate into the team (35 members in 34 teams), so most teams still have one member. Paid and revenue are team facts, credited once, to the person who created the team: a member is never a signup or a paying user, and revenue is not counted twice. The answer key and a dbt test check this. Larger teams would call for a `dim_teams` model at team grain.
 - **Channel effects are planted.** The generator sets each channel's signup and AI-use rates, so metric 3 shows the pipeline recovering a known effect, not an insight about Hops.
 - **The prototype runs on DuckDB.** Moving to BigQuery is about ten function renames (dates, conditional counts, `arg_min`) ([0005](docs/decisions/other.md#0005-prototype-on-duckdb-and-dbt)); the event models are already incremental, with BigQuery's partitioning set in their config. The port has not been run.
 - **No shared device in the synthetic data.** The rule for a device used by two people is written and the device is flagged, but the rule is not exercised ([0007](docs/decisions/0007-identity-stitching.md)).

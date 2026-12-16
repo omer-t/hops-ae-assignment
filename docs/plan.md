@@ -175,7 +175,8 @@ Named so the omission is a choice, not a gap. Each can be added if a requirement
 | Free-credit abuse is the bigger problem | [0010](decisions/0010-third-metric-retention-by-channel.md) | Third metric becomes free-credit abuse rate |
 | Robustness matters more than speed | [0026](decisions/other.md#0026-generator-shape-and-scope) | Add clock skew, late events and a rename to the generator (about 60 lines, three tests) |
 | Real Hops data is available | [0026](decisions/other.md#0026-generator-shape-and-scope) | Validate against a trusted reference report; keep the key for edge cases |
-| Teams have many members | [0027](decisions/0027-dbt-models-tested-against-answer-key.md) | Add `dim_teams` for paid and revenue, so a team's top-up is not counted once per member |
+| Hops counts every new account as a signup | [0020](decisions/0020-metrics-for-credit-pricing.md) | Count members too, as their own funnel row, with paid still once per team |
+| Teams are large and team questions dominate (seats, team retention) | [0027](decisions/0027-dbt-models-tested-against-answer-key.md) | Add `dim_teams` at team grain for paid and revenue; `dim_users` joins it |
 | Enterprise customers require full data separation | [0022](decisions/0022-bigquery-native-access-controls.md) | Per-customer row access policies or datasets |
 | A real-time product need (question 4) | [0003](decisions/other.md#0003-keep-rudderstack), [0014](decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming) | A stream for that one use case, batch for the rest |
 | Hops already relies on RudderStack Profiles | [0003](decisions/other.md#0003-keep-rudderstack), [0007](decisions/0007-identity-stitching.md) | Use Profiles, validated against our identity rules |

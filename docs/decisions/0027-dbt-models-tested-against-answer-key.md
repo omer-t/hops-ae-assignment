@@ -45,7 +45,7 @@ Layers: staging (rename, type, deduplicate, drop PII) → intermediate (`int_ide
 
 | Alternative assumption | Best choice then | Why |
 |---|---|---|
-| Teams have many members, so paid and revenue are team facts, not user facts | Add `dim_teams` and compute paid and revenue there; `dim_users` joins it | Avoid counting one team's top-up once per member |
+| Teams are large and team questions dominate (seats, team retention) | Add `dim_teams` and compute paid and revenue there; `dim_users` joins it | Today `dim_users` credits paid to each team's creator (`is_team_creator`), which is enough for 35 members in 34 teams; with big teams a team-grain model is clearer |
 | Hops already uses dbt_utils or audit_helper | Use their `equality` test | Familiar to the team, same result |
 | Real data and a trusted reference report exist (for example Amplitude during the parallel run) | Replace answer-key tests with tolerance-based reconciliations against that report | There is no exact truth on real data |
 | Production volumes on BigQuery | The event models are incremental already ([0030](0030-incremental-event-models.md)); reconciliations run on a recent window | BigQuery bills by data scanned, and full-table diffs grow every month |
