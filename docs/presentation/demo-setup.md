@@ -2,11 +2,11 @@
 
 <sub>In plain words: what to install on a Mac once, the commands to run on the day, what a good run looks like, and what to do if it fails during the call.</sub>
 
-**The plan: the saved output of `make demo` is shown on slide 18 as proof it runs. Seeing the agent answer is optional: live, recorded or none, decided before the interview** ([decision 0028](../decisions/other.md#0028-proof-it-runs-saved-output-optional-agent-step)). The [brief](../../ASSIGNMENT.md) asks for a prototype that answers the questions end to end, and asks me to explain and defend it. Typing live proves little and is where things go wrong.
+**The plan: the saved output of `make demo` is shown on slide 20 as proof it runs. Seeing the agent answer is optional: live, recorded or none, decided before the interview** ([decision 0028](../decisions/other.md#0028-proof-it-runs-saved-output-optional-agent-step)). The [brief](../../ASSIGNMENT.md) asks for a prototype that answers the questions end to end, and asks me to explain and defend it. Typing live proves little and is where things go wrong.
 
 There are two parts; only the first is always shown:
 
-1. **`make demo`, shown as its saved text output** ([demo-output.txt](demo-output.txt), shown on slide 18). One command builds everything from nothing: synthetic data, dbt with all its tests, MetricFlow checked against the metric tables, the agent's read-only database, the six golden questions, and a MetricFlow slice nobody built a table for. No internet, no AI, no account. Same result every time. Text is enough here: every line is a check that passed.
+1. **`make demo`, shown as its saved text output** ([demo-output.txt](demo-output.txt), shown on slide 20). One command builds everything from nothing: synthetic data, dbt with all its tests, MetricFlow checked against the metric tables, the agent's read-only database, the six golden questions, and a MetricFlow slice nobody built a table for. No internet, no AI, no account. Same result every time. Text is enough here: every line is a check that passed.
 2. **The agent answering (optional: live, recorded or none)**: Claude Code with its own file and command tools turned off. On screen you see it **load the `hops-analytics` skill**, then call the read-only MCP connector with the SQL it wrote. That shows the skill being used, which the golden questions alone cannot.
 
 Order of work: setup (section 1), record the agent (section 2), rehearse with the script (section 5). Sections 3 and 4 are only for a live run.
@@ -65,7 +65,9 @@ claude
 - Say yes when it asks whether to use the MCP server `hops-analytics` from `.mcp.json`. That is the read-only connector to `data/agent.duckdb`.
 - Ask one practice question (section 4). The first time, uv downloads the connector, which takes a few seconds. Type `/exit` to leave.
 
-## 2. Record the agent (optional, 15 minutes, once)
+## 2. Record the agent (15 minutes, once; do it even if you won't show it)
+
+This is the hand-checked run that the README and the slides refer to. Showing it in the interview stays optional.
 
 The `make demo` half needs no recording: show [demo-output.txt](demo-output.txt). Only the agent half is recorded, on your Mac with your signed-in Claude Code.
 
@@ -134,9 +136,9 @@ metric_time__month    user__channel      active_users
 
 `PASS=82` is 10 seeds (small CSV tables), 17 models and 55 tests; the exposure (the agent, as a consumer in dbt's lineage) is the one `NO-OP`. Before this run, `make test` also loads the data in two parts to prove the incremental models ([0030](../decisions/0030-incremental-event-models.md)). Total time: about 20 seconds.
 
-## 5. Talk-over script (about 5 minutes with the recording)
+## 5. Talk-over script (about 3 minutes, about 5 with the agent step)
 
-Show [demo-output.txt](demo-output.txt) (slide 18), then play the agent recording, pausing on each moment below.
+Show [demo-output.txt](demo-output.txt) (slide 20), pausing on each moment below. Steps 7 and 8 are only for the agent step, live or recorded.
 
 Open with: "Here's the prototype's output from one command, run from nothing. I'll show it as text so we can spend the time on the decisions; happy to run it live if you'd like."
 
@@ -145,11 +147,11 @@ Open with: "Here's the prototype's output from one command, run from nothing. I'
 | 1 | `Done. PASS=82` | "One command made the data, built every model and ran every test. If any number differed from the answer key, it would stop here and the agent's database would not be written." |
 | 2 | the three `PASS MetricFlow` lines | "The three metrics are also defined once in MetricFlow, dbt's metrics engine, and every build checks it gives exactly the numbers of the tested tables." |
 | 3 | `PASS agent database ...` | "The agent's database holds only five tables and no personal data, checked on every run." |
-| 4 | the golden questions and their `Reads:` lines | "These pin the numbers and rules an agent must follow, as SQL with known answers, and each names the dbt model it reads, so you can follow it back through the lineage. No AI runs here; the agent comes next." |
+| 4 | the golden questions and their `Reads:` lines | "These pin the numbers and rules an agent must follow, as SQL with known answers, and each names the dbt model it reads, so you can follow it back through the lineage. No AI runs here." |
 | 5 | the `Wrong-answer case` line | "This is the trap: counting purchase events says 64 teams paid; the billing table says 69. This test pins the right number." |
 | 6 | the MetricFlow slice at the end | "Active users by month and channel: nobody built a table for this. MetricFlow writes the SQL from the one definition. Invite is its own channel: teammates who joined through an invite link." |
-| 7 | recording: `Skill(hops-analytics)` | "Claude loads the skill first. That's where the rules live: metrics first, paid never from events, check if a cohort is complete." |
-| 8 | recording: `execute_query (MCP)` and the answer, 69 | "Its own file and command tools are off; the only way in is the read-only connector. This is the SQL it wrote: 69, from the billing table, not 64, because the skill tells it so." |
+| 7 | only with the agent step: `Skill(hops-analytics)` | "Claude loads the skill first. That's where the rules live: metrics first, paid never from events, check if a cohort is complete." |
+| 8 | only with the agent step: `execute_query (MCP)` and the answer, 69 | "Its own file and command tools are off; the only way in is the read-only connector. This is the SQL it wrote: 69, from the billing table, not 64, because the skill tells it so." |
 
 The agent's exact wording changes from run to run. If it gives a different number, that is a discussion point, not a failure: "This is why the golden questions exist. We would trace the number back through the lineage, fix the rule, and add a golden question."
 
