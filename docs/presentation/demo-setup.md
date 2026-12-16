@@ -101,13 +101,13 @@ Running it once beforehand proves the laptop is ready. Then:
 `make demo` prints dbt's progress, one line per model and test, then ends like this (the full saved run is in [demo-output.txt](demo-output.txt)):
 
 ```
-Finished running 1 exposure, 4 incremental models, 10 seeds, 8 table models, 55 data tests, 5 view models in ... 2.51 seconds
+Finished running 1 exposure, 4 incremental models, 10 seeds, 8 table models, 55 data tests, 5 view models in ... 2.05 seconds
 Completed successfully
 Done. PASS=82 WARN=0 ERROR=0 SKIP=0 NO-OP=1 ...
 
 PASS MetricFlow active_users, broad_active_users by metric_time__week equals metric_wau (16 rows)
-PASS MetricFlow signups, key_action_14d_users, paid_30d_users by metric_time__week equals metric_signup_funnel (16 rows)
-PASS MetricFlow signups, retained_w4_users, ... by metric_time__week and user__channel equals metric_retention_by_channel (64 rows)
+PASS MetricFlow team_creator_signups, invited_signups, key_action_14d_users, paid_30d_users by metric_time__week equals metric_signup_funnel (16 rows)
+PASS MetricFlow team_creator_signups, retained_w4_users, ... by metric_time__week and user__channel equals metric_retention_by_channel (64 rows)
 
 PASS agent database holds only 5 allowed tables and no PII columns
 
@@ -120,14 +120,15 @@ PASS paying_teams_not_from_events: How many teams have paid us?
      Wrong-answer case: Counting the credits_purchased event gives 64 ...
 ...
 PASS conversion_counts_team_creators: What share of signups convert to paying?
-     8.2%: 41 of the 503 people who created a team ...
-     Wrong-answer case: Counting every user as a signup gives 63 of 614, 10.3% ...
+     8.2% of team-creator signups: 41 of the 503 people who created a team ...
+     Wrong-answer case: Mixing both kinds of signup gives 63 of 614, 10.3% ...
 
 All golden questions match the answer key.
 
 A slice with no table behind it: active users by month and first-touch channel, from MetricFlow
 metric_time__month    user__channel      active_users
 2026-01-01T00:00:00   direct                       14
+2026-01-01T00:00:00   invite                        5
 ...
 ```
 
@@ -146,7 +147,7 @@ Open with: "Here's the prototype's output from one command, run from nothing. I'
 | 3 | `PASS agent database ...` | "The agent's database holds only five tables and no personal data, checked on every run." |
 | 4 | the golden questions and their `Reads:` lines | "These pin the numbers and rules an agent must follow, as SQL with known answers, and each names the dbt model it reads, so you can follow it back through the lineage. No AI runs here; the agent comes next." |
 | 5 | the `Wrong-answer case` line | "This is the trap: counting purchase events says 64 teams paid; the billing table says 69. This test pins the right number." |
-| 6 | the MetricFlow slice at the end | "Active users by month and channel: nobody built a table for this. MetricFlow writes the SQL from the one definition." |
+| 6 | the MetricFlow slice at the end | "Active users by month and channel: nobody built a table for this. MetricFlow writes the SQL from the one definition. Invite is its own channel: teammates who joined through an invite link." |
 | 7 | recording: `Skill(hops-analytics)` | "Claude loads the skill first. That's where the rules live: metrics first, paid never from events, check if a cohort is complete." |
 | 8 | recording: `execute_query (MCP)` and the answer, 69 | "Its own file and command tools are off; the only way in is the read-only connector. This is the SQL it wrote: 69, from the billing table, not 64, because the skill tells it so." |
 

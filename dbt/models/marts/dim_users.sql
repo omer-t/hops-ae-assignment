@@ -11,10 +11,9 @@ with users as (
         date_trunc('week', u.signup_at)::date                               as signup_week,
         -- Internal staff and QA sandbox teams are excluded from every metric (planted problem 4).
         u.email_domain = '{{ var("internal_email_domain") }}' or t.is_test  as is_internal,
-        -- Team creator (role owner in the app) or invited member. Paying and revenue are team facts:
-        -- they are credited once, to the creator, so an invited member never counts as a new paying
-        -- signup and revenue is not counted twice. The funnel and channel table count creators only
-        -- (decision 0020).
+        -- Team-creator signup (role owner in the app) or invited signup. Paying and revenue are team facts:
+        -- they are credited once, to the creator, so an invited signup is never a paying user and revenue
+        -- is not counted twice. The funnel steps and the channel table follow team creators (decision 0020).
         u.role = 'owner'                                                    as is_team_creator
     from {{ ref('stg_app__users') }} u
     join {{ ref('stg_app__teams') }} t using (team_id)

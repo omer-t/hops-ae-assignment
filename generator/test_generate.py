@@ -102,15 +102,15 @@ def test_ledger_reconciles(built):
 
 def test_key_invariants(built):
     for r in built["key"]["signup_funnel.csv"]:
-        assert r["key_action_14d_users"] <= r["signups"]
+        assert r["key_action_14d_users"] <= r["team_creator_signups"]
         assert r["paid_in_order_30d_users"] <= r["key_action_14d_users"]
     for r in built["key"]["wau.csv"]:
         assert r["wau"] <= r["broad_wau"]
     ret = built["key"]["retention_by_channel.csv"]
     for wk in {r["cohort_week_start"] for r in ret}:
         cell = [r for r in ret if r["cohort_week_start"] == wk]
-        assert sum(r["signups"] for r in cell) == next(
-            f["signups"] for f in built["key"]["signup_funnel.csv"] if f["cohort_week_start"] == wk)
+        assert sum(r["team_creator_signups"] for r in cell) == next(
+            f["team_creator_signups"] for f in built["key"]["signup_funnel.csv"] if f["cohort_week_start"] == wk)
     assert sum(1 for r in built["key"]["signup_funnel.csv"] if r["is_cohort_complete"]) == 11
 
 
@@ -150,7 +150,7 @@ def test_key_recoverable_from_raw(built):
 
 
 def test_invited_members(built):
-    """Members join teams from invites, pay nothing themselves, and the funnel counts creators only."""
+    """Members join teams from invites, pay nothing themselves, and the funnel splits team-creator and invited signups."""
     c = built["con"]
     assert one(c, "select count(*) from app.users where role = 'member'") >= 150
     assert one(c, "select count(*) from (select team_id from app.users group by 1 having count(*) > 1)") >= 120  # about a fifth of teams
@@ -159,4 +159,6 @@ def test_invited_members(built):
     rows = built["key"]["user_truth.csv"]
     assert not any(r["paid_within_30d"] for r in rows if not r["is_team_creator"])
     creators = sum(1 for r in rows if r["is_team_creator"] and not r["is_internal"])
-    assert sum(r["signups"] for r in built["key"]["signup_funnel.csv"]) == creators
+    assert sum(r["team_creator_signups"] for r in built["key"]["signup_funnel.csv"]) == creators
+    invited = sum(1 for r in rows if not r["is_team_creator"] and not r["is_internal"])
+    assert sum(r["invited_signups"] for r in built["key"]["signup_funnel.csv"]) == invited

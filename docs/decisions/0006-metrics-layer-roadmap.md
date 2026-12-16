@@ -23,7 +23,7 @@ MetricFlow is dbt's metrics engine. You describe the tables (semantic models: th
 
 ## Decision
 
-The three metrics are defined once in MetricFlow ([_semantic.yml](../../dbt/models/semantic/_semantic.yml)), on two semantic models: `events` (from `fct_events`) and `users` (from `dim_users`). Metrics: `active_users` and `broad_active_users` (WAU when asked by week, MAU by month), `signups`, `key_action_14d_users`, `paid_30d_users`, `retained_w4_users`, `usage_revenue_usd_30d`, and the rates `key_action_rate`, `paid_rate` and `retention_w4_rate`.
+The three metrics are defined once in MetricFlow ([_semantic.yml](../../dbt/models/semantic/_semantic.yml)), on two semantic models: `events` (from `fct_events`) and `users` (from `dim_users`). Metrics: `active_users` and `broad_active_users` (WAU when asked by week, MAU by month), `signups` (both kinds), `team_creator_signups`, `invited_signups`, `key_action_14d_users`, `paid_30d_users`, `retained_w4_users`, `usage_revenue_usd_30d`, and the rates `key_action_rate`, `paid_rate` and `retention_w4_rate`.
 
 - **Rules with dates stay in SQL.** "Key action within 14 days", "active on days 22 to 28", "paid within 30 days, not refunded" are per-user facts computed once in `dim_users`. MetricFlow counts and divides them. This keeps the hardest logic in readable, tested SQL and the metric definitions short.
 - **The metric tables stay**, tested against the answer key. `make metricflow` asks MetricFlow for each metric by week (and channel) and fails if any row differs from the tables: 16 weeks for WAU and the funnel, 64 week-and-channel cells for retention.

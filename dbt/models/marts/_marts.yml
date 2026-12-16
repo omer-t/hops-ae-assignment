@@ -27,7 +27,7 @@ models:
       - name: channel
         description: First-touch channel; null only for internal users, who have no marketing page views.
         data_tests:
-          - accepted_values: {arguments: {values: [paid_search, organic, partner, direct]}}
+          - accepted_values: {arguments: {values: [paid_search, organic, partner, direct, invite]}}
           - not_null: {config: {where: "not is_internal"}}
       - name: has_key_action_14d
         description: First agent_run or skill_run within 14 days of signup.
@@ -37,14 +37,14 @@ models:
           - unique: {config: {where: "is_paid_30d"}}
       - name: is_team_creator
         description: >
-          The user who created the team (role owner), as opposed to an invited member. Carries the team's paid flag
-          and revenue, and is the only kind of user the funnel and the channel table count as a signup.
+          A team-creator signup (role owner) rather than an invited signup. Carries the team's paid flag and
+          revenue; the funnel steps and the channel table follow team-creator signups.
         data_tests:
           - not_null
       - name: is_paid_30d
         description: >
           The team's creator only: the team's first top-up not refunded in full within 14 days came within
-          30 days of that user's signup. Invited teammates are never counted as paying signups.
+          30 days of that user's signup. Invited signups are never counted as paying.
       - name: is_retained_w4
         description: A meaningful event 22 to 28 days after signup. False until those days are over (is_week4_observable).
       - name: bookings_usd_30d

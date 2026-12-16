@@ -220,8 +220,8 @@ def add_members(mrng, users, teams, devices, pages, events, identifies):
        (MULTI_MEMBER_TEAMS; an assumption, Hops' real team sizes are unknown). Each extra invite is placed
        on a moment when the creator was already active, so the creator's weekly activity and week-4
        retention cannot change. Team size does not depend on channel or anything else planted.
-    A member joins 0 to 5 days after the invite: own device, a page view on the invite link (no campaign,
-    so channel direct), an identify, and simple activity. Members never pay: top-ups stay with the creator."""
+    A member joins 0 to 5 days after the invite: own device, a page view on the invite link (tagged
+    utm_medium=invite, so channel invite), an identify, and simple activity. Members never pay: top-ups stay with the creator."""
     def join(owner, inv_t):
         t = draw_t(mrng, inv_t, mrng.randint(0, 5))
         if t > CUTOFF - 2 * DAY:
@@ -234,12 +234,13 @@ def add_members(mrng, users, teams, devices, pages, events, identifies):
         persona = "ai" if r < 0.5 else "chat" if r < 0.85 else "dormant"
         u = dict(id=uid, team=owner["team"], kind="member", signup=t, first=first, last=last, devices=[dev],
                  persona=persona, email=f"{first}.{last}.m{len(users)}@{owner['email'].split('@')[1]}".lower(),
-                 channel="direct", last_touch=(None, None, None), second_device_ts=None,
+                 channel="invite", last_touch=(None, None, None), second_device_ts=None,
                  key_day=min(int(mrng.expovariate(1 / 2.5)), 13) if persona == "ai" else None,
                  internal=False, role="member")
         users[uid] = u
-        pages.append(dict(t=t - mrng.randint(30, 240), dev=dev, path="/invite", ref="", src=None, med=None,
-                          camp=None, user=None, owner=uid))
+        # Invite links carry utm_source=hops, utm_medium=invite, so the member's channel is "invite".
+        pages.append(dict(t=t - mrng.randint(30, 240), dev=dev, path="/invite", ref="", src="hops", med="invite",
+                          camp="team_invite", user=None, owner=uid))
         gen_activity(mrng, u, events, pages)
         identifies.append(dict(t=t + 1, user=uid, dev=dev))
         events.append(dict(t=t + mrng.randint(2, 5), name="signup_completed", user=uid, dev=dev, props={}))
@@ -451,7 +452,8 @@ def answer_key(w):
             "paid_out_of_order" if paid30 else "key_action" if key14 else "signed_up",
             retained_w4=retained, bookings_usd_30d=f"{rev:.2f}", usage_revenue_usd_30d=f"{use:.2f}"))
     # Funnel and channel table count team creators: an invited member is not a new signup (decision 0020).
-    real = [r for r in rows if not r["is_internal"] and r["is_team_creator"]]
+    real = [r for r in rows if not r["is_internal"] and r["is_team_creator"]]  # team-creator signups
+    invited = [r for r in rows if not r["is_internal"] and not r["is_team_creator"]]
     key = {"user_truth.csv": rows}
     def wk(i):
         return dt.datetime.fromtimestamp(START + i * 7 * DAY, dt.timezone.utc).date().isoformat()
@@ -468,11 +470,12 @@ def answer_key(w):
             wau_ch[(week_of(e["t"]), u["channel"])].add(u["id"])
     key["wau.csv"] = [dict(week_start=wk(i), wau=len(wau[i]), broad_wau=len(broad[i])) for i in range(WEEKS)]
     key["wau_by_channel.csv"] = [dict(week_start=wk(i), channel=c, wau=len(wau_ch[(i, c)]))
-                                 for i in range(WEEKS) for c in CHANNELS]
+                                 for i in range(WEEKS) for c in [*CHANNELS, "invite"]]
     fun = []
     for i in range(WEEKS):
         c = [r for r in real if r["signup_week"] == i]
-        fun.append(dict(cohort_week_start=wk(i), signups=len(c),
+        fun.append(dict(cohort_week_start=wk(i), team_creator_signups=len(c),
+                        invited_signups=sum(r["signup_week"] == i for r in invited),
                         key_action_14d_users=sum(r["key_action_within_14d"] for r in c),
                         paid_in_order_30d_users=sum(r["funnel_stage"] == "paid_in_order" for r in c),
                         paid_out_of_order_30d_users=sum(r["funnel_stage"] == "paid_out_of_order" for r in c),
@@ -482,7 +485,7 @@ def answer_key(w):
     for i in range(WEEKS):
         for ch in CHANNELS:
             c = [r for r in real if r["signup_week"] == i and r["channel"] == ch]
-            ret.append(dict(cohort_week_start=wk(i), channel=ch, signups=len(c),
+            ret.append(dict(cohort_week_start=wk(i), channel=ch, team_creator_signups=len(c),
                             retained_w4_users=sum(r["retained_w4"] for r in c),
                             paid_30d_users=sum(r["paid_within_30d"] for r in c),
                             bookings_usd_30d=f"{sum(float(r['bookings_usd_30d']) for r in c):.2f}",

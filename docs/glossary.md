@@ -37,7 +37,7 @@ Short, everyday explanations of the terms used in this project. Each line is wha
 | Term | In plain words |
 |---|---|
 | **WAU (weekly active users)** | How many people did something meaningful in the app in a week. Logging in alone doesn't count. |
-| **Signup** | A person who created a new team. A teammate invited into an existing team is a member, not a signup, so a team's payment is counted once. |
+| **Signup** | A new account, of two kinds. A team-creator signup starts a new team; an invited signup joins a team someone else created. Conversion is measured on team-creator signups, so a team's payment is counted once. |
 | **Funnel** | How many people get from one step to the next: signed up, then tried AI, then paid. |
 | **Cohort** | A group of people who signed up in the same week, followed over time. |
 | **Complete cohort** | A cohort that has had its full 30 days to pay, so its numbers won't change any more. |
