@@ -23,6 +23,11 @@ Collected on 2026-12-14 from public sources (listed at the end). It replaces sev
 - Manage warehouse access and sensitive-data protections with **auditable controls**: role-based access, row- or column-level controls, masking, data separation.
 - Experience with **CDC or other ELT ingestion, including the effects of source updates and deletions**.
 
+## From the interview process (not public)
+
+- Building in-house is part of Hops' culture: it prefers replacing external services with its own (heard in an earlier interview round). See [0002](decisions/0002-retire-amplitude-warehouse-centric.md).
+- The role is about enablement: the analytics engineer keeps the context that people and AI agents rely on, so analytics still represents the business truly.
+
 ## What this changes in our plan
 
 | Topic | Before (assumed) | Now | Decision |

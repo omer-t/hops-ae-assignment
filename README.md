@@ -14,9 +14,10 @@ Everything after the summary is reference. The full reasoning is in the [plan](d
 
 *In plain words: move product data out of Amplitude into Hops' own database, next to billing and sales data, so people and AI assistants get the same checked numbers.*
 
-- **Proposal.** Keep RudderStack for collection and point it at BigQuery, next to the app database (credit ledger, by CDC) and the CRM. dbt models and tests everything; each metric is defined once in a dbt model. People read it through a BI tool, agents through a standard MCP server that can only see the metric tables and non-PII marts, guided by a short skill. Amplitude is switched off after a four-week parallel run ([0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md), [0003](docs/decisions/other.md#0003-keep-rudderstack)).
-- **Why.** The brief's three reasons. **Cost:** at the assumed 30 million events a month, break-even in year 1 because of the build, then about $20k a year saved even against Amplitude's cheapest public price. The saving follows event volume: break-even is near 10 million events a month ([estimates](docs/estimates.md#5-does-it-save-money)). **Joins:** it removes the join problem at the root. **Agents:** they get governed definitions instead of raw events. Every part is a managed service a team of one or two can own.
-- **Prototype.** Synthetic RudderStack events and a credit ledger with six planted problems, dbt models for three metrics, tested against an answer key, and an agent setup built from existing tools. `make demo` runs it from nothing in seconds.
+- **Proposal.** Keep RudderStack for collection and point it at BigQuery, next to the app database (credit ledger, by CDC) and the CRM. dbt models and tests everything; each metric is defined once in MetricFlow, dbt's metrics engine, and checked against tested metric tables. People read it through a BI tool, agents through a standard MCP server that can only see the metric tables and non-PII marts, guided by a short skill. Amplitude is switched off after a four-week parallel run ([0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md), [0003](docs/decisions/other.md#0003-keep-rudderstack)).
+- **Why.** The brief's three reasons. **Cost:** at the assumed 30 million events a month, break-even in year 1 because of the build, then about $20k a year saved even against Amplitude's cheapest public price. The saving follows event volume: break-even is near 10 million events a month ([estimates](docs/estimates.md#5-does-it-save-money)). **Joins:** it removes the join problem at the root. **Agents:** they get governed definitions instead of raw events. Every part is a managed service a team of one or two can own. It also fits how Hops works: it replaces bought tools with its own, and here Amplitude's logic becomes Hops' own tested code.
+- **Prototype.** Synthetic RudderStack events and a credit ledger with six planted problems, dbt models for three metrics, tested against an answer key, the same metrics in MetricFlow, incremental event models, and an agent setup built from existing tools. `make demo` runs it from nothing in seconds.
+- **The role.** An analytics engineer here is mostly an enabler: the person who keeps the context (definitions, rules, tests, the agent's skill) that people and AI agents rely on, so that analytics keeps telling the truth about the business as the product changes.
 
 ## Requirements and scope
 
@@ -63,7 +64,7 @@ The only thing we might run ourselves is one small MCP container (a self-run cop
 ```mermaid
 flowchart LR
     subgraph BQ[BigQuery, built by dbt on a schedule]
-        RAW[raw] --> STG[staging<br/>dedupe, PII dropped] --> INT[intermediate<br/>identity map, first touch,<br/>credits valued] --> MARTS[marts<br/>dim_users, fct_events] --> METRICS[metrics<br/>WAU, funnel, retention]
+        RAW[raw] --> STG[staging<br/>dedupe, PII dropped] --> INT[intermediate<br/>identity map, first touch,<br/>credits valued] --> MARTS[marts<br/>dim_users, fct_events] --> METRICS[metrics<br/>WAU, funnel, retention,<br/>defined in MetricFlow]
     end
     SDK[Web, desktop, mobile SDKs] --> RS[RudderStack<br/>tracking plan in git]
     RS -->|warehouse destination| RAW
@@ -130,11 +131,11 @@ flowchart LR
     style SRC fill:#F4F4F4,stroke:#999999
 ```
 
-**Legend:** 🟨 was in Amplitude · ⬜ was elsewhere · 🟩 now combined
+**Legend:** 🟨 was in Amplitude · 🟩 now combined
 
 Yellow boxes are the event path, what Amplitude did: take in events, merge a person's devices into one user, and find where they came from. Plain boxes are app and billing data: it always existed, but was never joined with the events. Green boxes are where the two meet: `dim_users` joins events with billing, and the metrics are the charts Amplitude drew, now joined with what people actually paid.
 
-**What each model is, in one line** (tables and views built by dbt: staging models are views, the rest are tables; the two seeds are small CSV files dbt loads as tables):
+**What each model is, in one line** (built by dbt: the RudderStack staging models and `fct_events` are incremental, so each run handles only the last few days of events ([0030](docs/decisions/0030-incremental-event-models.md)); the other staging models are views and the rest are tables; the two seeds are small CSV files dbt loads as tables):
 
 | Model | Layer | What it is, in plain words |
 |---|---|---|
@@ -154,10 +155,13 @@ Yellow boxes are the event path, what Amplitude did: take in events, merge a per
 | `metric_wau` | metric | Weekly active users: people with a meaningful action each week. |
 | `metric_signup_funnel` | metric | Per signup week: how many signed up, did a key action, then paid. |
 | `metric_retention_by_channel` | metric | Per signup week and channel: who is still active in week 4, who paid, and the revenue. |
+| `metricflow_time_spine` | semantic | A calendar of days that MetricFlow needs to roll days up into weeks and months. |
 | `channel_mapping` (seed) | seed | Rules that turn UTM tags and referrer sites into a channel name. |
 | `event_catalog` (seed) | seed | The list of event names and which count as meaningful, key action or milestone (signup and purchase). |
 
-For the interactive version, dbt has a built-in viewer: `dbt docs generate` then `dbt docs serve` (run inside `dbt/`) opens a clickable lineage graph in the browser, with the column descriptions and tests. It is the same graph, drawn by dbt itself, so it never goes stale; the diagram above is a copy for reading on GitHub.
+For the interactive version, dbt has a built-in viewer: `dbt docs generate` then `dbt docs serve` (run inside `dbt/`) opens a clickable lineage graph in the browser, with the column descriptions and tests. It is the same graph, drawn by dbt itself, so it never goes stale; the diagram above is a copy for reading on GitHub. dbt's graph also shows the AI agent as a consumer (an exposure, [exposures.yml](dbt/models/exposures.yml)), so you can see every model it depends on.
+
+**The metrics in MetricFlow** ([_semantic.yml](dbt/models/semantic/_semantic.yml), [0006](docs/decisions/0006-metrics-layer-roadmap.md)): each metric is defined once in YAML, on `fct_events` and `dim_users`, and MetricFlow writes the SQL for any breakdown. Per-user rules with dates in them (key action within 14 days, active on days 22 to 28) stay in SQL in `dim_users`; MetricFlow counts and divides them. Every build checks that MetricFlow gives exactly the numbers of the three tested metric tables.
 
 ## Run it
 
@@ -165,7 +169,9 @@ Step-by-step Mac setup and the interview demo script: [docs/presentation/demo-se
 
 ```sh
 pip install -r requirements.txt
-make demo    # generate data, dbt build with its 54 tests, write the agent's database, run the golden questions
+make demo    # generate data, dbt build with its 54 tests, MetricFlow check, the agent's database, the golden questions, a MetricFlow slice
+make test    # also: the generator's tests, and an incremental load in two parts that must give the same answers
+cd dbt && DBT_PROFILES_DIR=. mf query --metrics active_users --group-by metric_time__month,user__channel   # any slice
 ```
 
 Tool versions are pinned in `requirements.txt`. GitHub Actions (GitHub's built-in way to run scripts) runs `make test` on every pull request ([workflow](.github/workflows/ci.yml)), so a change that breaks a number or a test can't be merged unnoticed. In production the same job runs on a schedule against BigQuery ([0014](docs/decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming)).
@@ -190,11 +196,11 @@ To ask questions yourself, open [Claude Code](https://claude.com/claude-code), A
 | Funnel | Do signups reach AI and pay? Onboarding and pricing work | Incomplete cohorts flagged, not shown as 0%; refunded top-ups don't count; paid from the billing table, not events; payers without an AI action counted apart | Paid is a team fact, tested only with one-member teams | Diffed per cohort and per user; production: paid users reconciled to billing |
 | Retention by channel | Which channels bring users who stay and spend? Marketing budget | First touch across devices; small cells (under 20) flagged; rates as sum then divide | First touch over-credits awareness channels; synthetic ranking is planted | Diffed per cohort and channel, and every page view's owner checked |
 
-**Matching anonymous and signed-in users:** every device id that ever identified as a user belongs to that user, and that device's earlier anonymous events are credited to them, so first touch on a phone counts for a signup on a laptop ([0007](docs/decisions/0007-identity-stitching.md)). A device here means one browser or app install. Matching drives the channel metric; for weekly active users it is a safeguard for events that arrive without a user id.
+**Matching anonymous and signed-in users:** every device id that ever identified as a user belongs to that user, and that device's earlier anonymous events are credited to them, so first touch on a phone counts for a signup on a laptop ([0007](docs/decisions/0007-identity-stitching.md)). A device here means one browser or app install. Matching drives the channel metric; for weekly active users it is a safeguard for events that arrive without a user id. Real identity data is messy (cleared cookies, shared browsers, late sign-ins, account merges); [0007](docs/decisions/0007-identity-stitching.md) lists each problem and what we do about it.
 
 **How we know the numbers are right:** the generator simulates a clean world, writes the true answers, then adds the mess (duplicates, anonymous browsing, two devices, internal users, dropped purchase events, refunds). dbt tests diff every user and every metric with that key in both directions, and each planted problem has a test that fails if its rule is removed ([0027](docs/decisions/0027-dbt-models-tested-against-answer-key.md)). On real data these become reconciliations against billing and the app database plus the Amplitude parallel run ([plan section 9](docs/plan.md#9-checks-before-committing-to-the-design)).
 
-**How agents get reliable answers:** the agent sees only tested tables, read-only. The skill says which table answers what and how to state caveats. Five [golden questions](agent/golden_questions.yml) pin the numbers and the rules as SQL with known answers, on every build. No AI runs in those tests: the agent itself was checked by hand in one recorded run, and testing a live AI on every build is [check 6](docs/plan.md#9-checks-before-committing-to-the-design). One is a planted wrong answer: counting `credits_purchased` events says 57 teams paid; the billing table says 61, because ad blockers drop some events and refunded top-ups still fire one.
+**How agents get reliable answers:** the agent sees only tested tables, read-only. The skill says which table answers what and how to state caveats. Five [golden questions](agent/golden_questions.yml) pin the numbers and the rules as SQL with known answers, on every build, and each prints the dbt model it reads, so an answer can be followed back through the lineage. No AI runs in those tests: the agent itself was checked by hand in one recorded run, and testing a live AI on every build is [check 6](docs/plan.md#9-checks-before-committing-to-the-design). One is a planted wrong answer: counting `credits_purchased` events says 57 teams paid; the billing table says 61, because ad blockers drop some events and refunded top-ups still fire one.
 
 ## Ongoing ownership
 
@@ -203,9 +209,10 @@ To ask questions yourself, open [Claude Code](https://claude.com/claude-code), A
 | Topic | What we do | Decision |
 |---|---|---|
 | Data quality and monitoring | Checks in every build: freshness, keys, business rules, reconciliation to billing, daily volume per event. dbt skips everything downstream of a failed test; on BigQuery the build writes to a draft dataset that is copied over only if every check passes, so readers keep yesterday's good data. One alert channel, one owner | [0017](docs/decisions/0017-data-quality-gates-and-few-alerts.md) |
-| Schema and event changes | Tracking plan in git, reviewed; renames through an alias table; unknown events kept out of metrics and reported daily; contracts on marts so a breaking change fails in CI | [0018](docs/decisions/0018-event-changes-through-git.md) |
+| Schema and event changes | Tracking plan in git, reviewed; renames through an alias table; unknown events kept out of metrics and reported daily; contracts on marts so a breaking change fails in CI; a new property is never invented for old events, and a changed model is rebuilt with a full refresh | [0018](docs/decisions/0018-event-changes-through-git.md) |
 | Sensitive-data access | No message or document text collected; personal data dropped in staging; BigQuery roles, masking and row rules; agents see only metrics and non-PII marts; audit logs; EU region | [0022](docs/decisions/0022-bigquery-native-access-controls.md) |
 | App data and deletes | Copied by CDC; deletions honoured, published totals kept | [0021](docs/decisions/other.md#0021-cdc-for-app-data) |
+| Event volume and cost | Event models are incremental: each run reads three days, partitioned by day on BigQuery; a device that signs in late has its earlier events re-stitched | [0030](docs/decisions/0030-incremental-event-models.md) |
 
 **Main failure risks and how we detect them** (all 13 in [operations.md](docs/operations.md#4-main-failure-risks-and-how-we-detect-them)):
 
@@ -247,7 +254,9 @@ In the prototype, the build tests, the unknown-event warning, CI on every pull r
 | Hops already has a definition of active | [0008](docs/decisions/0008-definition-of-active.md) | Use theirs |
 | Many shared devices | [0007](docs/decisions/0007-identity-stitching.md) | Don't credit anonymous events to the later user |
 | Free-credit abuse is the bigger problem | [0010](docs/decisions/0010-third-metric-retention-by-channel.md) | Third metric becomes free-credit abuse rate |
-| **More than about ten metrics, or agents often misuse the tables** | [0006](docs/decisions/0006-metrics-layer-roadmap.md), [0025](docs/decisions/0025-reuse-existing-mcp-server.md) | Move to stage 2 of the metrics roadmap: MetricFlow (dbt's tool for defining a metric once and asking for any slice of it) serves agents and dashboards. Already in Looker: define metrics there |
+| **Agents often misuse the tables** | [0006](docs/decisions/0006-metrics-layer-roadmap.md), [0025](docs/decisions/0025-reuse-existing-mcp-server.md) | Give the agent a "query this metric" tool backed by the MetricFlow definitions. Already in Looker: define metrics there |
+| Volume stays a few million events a month, or events arrive more than 3 days late | [0030](docs/decisions/0030-incremental-event-models.md) | Small: full rebuilds. Late: a 7-day lookback |
+| Hops wants every part in-house, servers included | [0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md) | Self-host RudderStack and the MCP container; keep BigQuery |
 | Agent users need different access (support versus GTM) | [0025](docs/decisions/0025-reuse-existing-mcp-server.md) | One agent service account per role, with row access policies |
 | Amplitude costs above about $60k a year, or below about $8k (about 10M events a month on Plus) | [0016](docs/decisions/other.md#0016-honest-estimates) | Above: payback within months. Below: argue on joins and agents, and cut scope |
 | A real-time product need | [0014](docs/decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming) | A stream for that one use case, batch for the rest |
@@ -256,9 +265,9 @@ In the prototype, the build tests, the unknown-event warning, CI on every pull r
 
 - **One user per team in the synthetic data.** Paid and revenue are team facts, so `dim_users` credits them once, to the team's first user: an invited teammate never counts as a new paying signup, and revenue is not counted twice. A dbt test fails if two users of one team are marked paid. The synthetic data has no multi-user teams, so this guard is tested only for its rule, not against the answer key. With real team data, a `dim_teams` model at team grain would be the next step.
 - **Channel effects are planted.** The generator sets each channel's signup and AI-use rates, so metric 3 shows the pipeline recovering a known effect, not an insight about Hops.
-- **The prototype runs on DuckDB.** Moving to BigQuery is about ten function renames (dates, conditional counts, `arg_min`), and the RudderStack staging models become incremental tables partitioned by event date ([0005](docs/decisions/other.md#0005-prototype-on-duckdb-and-dbt)). The port has not been run.
+- **The prototype runs on DuckDB.** Moving to BigQuery is about ten function renames (dates, conditional counts, `arg_min`) ([0005](docs/decisions/other.md#0005-prototype-on-duckdb-and-dbt)); the event models are already incremental, with BigQuery's partitioning set in their config. The port has not been run.
 - **No shared device in the synthetic data.** The rule for a device used by two people is written and the device is flagged, but the rule is not exercised ([0007](docs/decisions/0007-identity-stitching.md)).
 
 ## What is not built
 
-By choice, to keep the prototype small enough to understand fully ([0024](docs/decisions/0024-scope-build-core-describe-rest.md)): clock skew, late events, bots, event renames, CDC deletes, CRM and enterprise deals, BigQuery access controls, monitoring and a live LLM evaluation. Each has its production approach in a decision record or [operations.md](docs/operations.md).
+By choice, to keep the prototype small enough to understand fully ([0024](docs/decisions/0024-scope-build-core-describe-rest.md)): clock skew, bots, event renames, CDC deletes, CRM and enterprise deals, BigQuery access controls, monitoring and a live LLM evaluation. Each has its production approach in a decision record or [operations.md](docs/operations.md).

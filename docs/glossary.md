@@ -11,6 +11,10 @@ Short, everyday explanations of the terms used in this project. Each line is wha
 | **BigQuery** | Google's data warehouse, which Hops already uses. |
 | **Data warehouse** | One large database built for analysis, where data from every system (app, billing, sales) sits side by side so it can be combined. |
 | **dbt** | A tool that turns raw data into clean, agreed tables using SQL files, and checks them with tests every time it runs. |
+| **Incremental model** | A dbt table that, on each run, processes only new rows (here: the last three days of events) instead of rebuilding everything. Used for events because they are the biggest data. |
+| **MetricFlow** | dbt's metrics engine. Each metric is written once in a YAML file; MetricFlow then writes the SQL for any breakdown asked for (by week, month, channel). The `mf` command runs it. |
+| **Semantic model** | MetricFlow's description of one table: its keys (entities), the columns you can group by (dimensions) and what can be added up (measures). |
+| **Exposure** | A dbt entry naming something outside dbt that reads its tables, here the AI agent, so the lineage graph shows what it depends on. |
 | **DuckDB** | A small database that runs on a laptop. The prototype uses it instead of BigQuery so anyone can run it for free. |
 | **BI tool** | A dashboard tool (for example Looker or Metabase) where people view charts. |
 | **CDC (change data capture)** | Copying a database by sending every change (new row, edit, delete) as it happens, so the copy stays in step. |

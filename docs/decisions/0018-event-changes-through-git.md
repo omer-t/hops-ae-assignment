@@ -28,6 +28,21 @@ The brief asks how we handle schema or event changes. Engineers ship new feature
 5. Staging selects columns by name, never `select *`, so a dropped column in billing or the CRM fails loudly. Marts carry dbt model contracts, so a breaking change fails CI instead of a dashboard.
 6. A metric definition changes by pull request, with a changelog line saying from when the numbers changed.
 
+## When an event's properties change
+
+An event like a page view carries properties (path, referrer, campaign tags), and they change over time. What RudderStack does on its own, per its warehouse schema docs: each property is a column; a new property becomes a new column at the next sync, and older rows have it empty; a column's type is fixed by the first value seen, and a later value that cannot be cast is set to empty and written to a `rudder_discards` table. RudderStack also writes one table per event type, besides the shared `tracks` table. So the raw tables evolve by themselves; the contract is what keeps our models from evolving by accident.
+
+| Change | What happens in raw | What we do |
+|---|---|---|
+| A property is added | New column, empty for older events | Add it to the tracking plan and to staging by name. Older events have no value: we never invent one. If the value can be derived for old rows (for example from the app database), a dated backfill does it; otherwise metrics using it start from the date in the tracking plan |
+| A property is renamed | A new column; the old one stops filling | Staging reads `coalesce(new, old)`, with the rename date in the tracking plan |
+| A property changes type | Bad values go to `rudder_discards` and arrive empty | A test on the discards table and on unexpected empties; fix at the source, then backfill |
+| A property is removed | The column stops filling | The volume and not-null checks flag it the next morning |
+
+**The contract:** the tracking plan says which properties each event has and their types (RudderStack checks incoming events against it). Staging selects named columns only, and dbt model contracts on the marts fix column names and types, so a breaking change fails in CI, not on a dashboard.
+
+**Backfill, when a model changes or a derived column is added:** because the event models are incremental ([0030](0030-incremental-event-models.md)), new logic applies only to new rows until the model is rebuilt. Rebuild that model and everything downstream with `dbt build --full-refresh -s model_name+`; if that is too large, rebuild a date range at a time by passing the range as a variable. Changed numbers are noted in the metric's changelog line (rule 6).
+
 ## Why
 
 - Reviewing at the source is the cheapest place to catch a mistake.
@@ -41,6 +56,9 @@ The brief asks how we handle schema or event changes. Engineers ship new feature
 - Some bad events reach raw tables while enforcement only flags them.
 
 ## Likely challenges and our answers
+
+- **"A new property is added to page views. How do you backfill it?"** Raw data before the change never had it, so there is nothing to backfill from the events themselves: older rows stay empty and the metric starts from the date in the tracking plan. If the value can be derived from another source, a dated backfill fills it. If instead our own model logic changed, a full refresh of that model and its children rebuilds history.
+- **"Does RudderStack break when the schema changes?"** No, it adds columns by itself and puts values it cannot cast into `rudder_discards`. The risk is silent: empty values. That is why staging names its columns and the discards table is checked.
 
 - **"Engineers will bypass the tracking plan."** Then their event shows up in the daily report and in no metric, so bypassing gains nothing.
 - **"`Signed Up` becomes `signup_completed` mid-quarter. What happens to the funnel?"** One alias row with the date; the funnel reads both names, and the volume check would have flagged the drop the next morning.

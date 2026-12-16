@@ -18,19 +18,19 @@ The lesser decisions, one short entry each. The main decisions have their own fu
 *Accepted.* **Choice:** DuckDB with dbt Core and dbt-duckdb; a Makefile runs everything (`make demo`).
 **Why:** free, local, no credentials, so anyone can run it in seconds; dbt is the production tool we propose, so this is the real design at small scale, and dbt gives tests, lineage and the descriptions the agent reads.
 **Give up:** proof that it runs on BigQuery. The SQL uses DuckDB functions in almost every model, so the port is real but small work (below).
-**On BigQuery** (described, not built):
+**On BigQuery** (the function port is described, not built; the incremental event models are built, [0030](0030-incremental-event-models.md)):
 - About ten function renames, roughly half a day: `count(*) filter (where x)` becomes `countif(x)`, `x::date` becomes `cast(x as date)`, `date_trunc('week', ts)` becomes `date_trunc(date(ts), isoweek)` (plain `week` starts on Sunday), `arg_min` becomes `min_by`, `split_part` becomes `split(...)[safe_offset(n)]`, and `generate_series`, `epoch()` and `exclude` become `generate_date_array`, `unix_seconds` and `except`. The answer-key tests prove the port gives the same numbers.
-- The RudderStack staging models become incremental tables: each run processes only new rows. They are partitioned by event date and clustered by user id, so BigQuery skips data it does not need. Each run reprocesses the last three days, so late events and duplicates inside that window are still handled. In the prototype they are views, because 13,000 rows cost nothing.
+- The RudderStack staging models and `fct_events` are incremental in the prototype already: each run reads rows received in the last three days and replaces rows by id. On BigQuery they are also partitioned by event date and clustered by user id (set in each model's config), so BigQuery skips data it does not need ([0030](0030-incremental-event-models.md)).
 - Why: BigQuery bills by data scanned. A full daily rebuild is still cheap after a year (about $60 a month), but it grows every month and gets slow. The cost estimate already assumes incremental builds ([estimates](../estimates.md#31-warehouse-bigquery)).
 - RudderStack's BigQuery loader keeps duplicates, and offers its own de-duplicated views over the last 60 days; our staging does the same de-duplication on the full history.
-**Challenge:** "DuckDB isn't production." Correct, and we do not propose it: Hops runs BigQuery. The dbt project is the deliverable; moving it is about ten function renames plus incremental event tables, not a redesign.
+**Challenge:** "DuckDB isn't production." Correct, and we do not propose it: Hops runs BigQuery. The dbt project is the deliverable; moving it is about ten function renames, not a redesign; the event models are already incremental.
 **If our assumptions are wrong:**
 - A cloud warehouse must be shown: add a BigQuery dbt target (BigQuery's free sandbox is enough) and port the functions listed above.
 - Hops shares a real RudderStack sample: same stack, run on the sample.
 
 ## 0006: Semantic layer is dbt metric models
 
-Moved to its own record: [0006: Grow the metrics layer in three stages](0006-metrics-layer-roadmap.md).
+Moved to its own record: [0006: Define the metrics once in MetricFlow](0006-metrics-layer-roadmap.md).
 
 ## 0011: Synthetic data with an answer key
 
@@ -100,16 +100,16 @@ Moved to its own record: [0022](0022-bigquery-native-access-controls.md).
 - Real Hops data is available: sample it, compare with a trusted report, keep the key for edge cases.
 - Teams usually have many members: add invited teammates, so team-level and user-level paid differ.
 
-## 0028: Recorded demo, live only if asked
+## 0028: Demo: saved output and a recorded agent run
 
-*Accepted.* **Choice:** play a 60 to 90 second recording of `make demo` and of Claude Code answering one question through the read-only connector, with its own file and command tools turned off, and talk over it. Run it live only if asked; the saved text output in `docs/presentation/demo-output.txt` is the last fallback. Setup, recording steps and script: [demo-setup.md](../presentation/demo-setup.md).
-**Why:** the brief asks for a prototype that answers the questions end to end and asks me to explain and defend it, not to type live. A recording keeps all the evidence and removes the live risks (environment, network, AI wording that varies), so the time goes to explaining why each check exists.
+*Accepted.* **Choice:** show the saved text output of `make demo` ([demo-output.txt](../presentation/demo-output.txt)): dbt's summary, the MetricFlow check, the golden questions with the models they read, and a MetricFlow slice. Then play a short recording of Claude Code answering one question with its own file and command tools off, where you can see it load the `hops-analytics` skill and call the read-only connector. Run anything live only if asked. Setup, recording steps and script: [demo-setup.md](../presentation/demo-setup.md).
+**Why:** for dbt, text is enough: every line is a check that passed, and a video of text scrolling adds nothing. For the agent, the point is that the skill is actually used, which only a run shows. Recording it removes the live risks (environment, network, AI wording that varies), so the time goes to explaining why each check exists.
 **Give up:** the "nothing up my sleeve" effect of a live run. We offer a live run on request, so they can still have it.
-**Challenge:** "How do we know the recording is real?" Offer to run `make demo` live; it is one command and gives the same result every time. They can also clone the repository and run it themselves in about 10 seconds.
+**Challenge:** "How do we know the output is real?" Offer to run `make demo` live; it is one command and gives the same result every time. They can also clone the repository and run it themselves in under a minute.
 **If our assumptions are wrong:**
 - A live run is expected, or the format is hands-on: run `make demo` live from the setup guide; ask the agent only if time allows.
 - I become comfortable in a terminal: run it all live; the recording becomes the fallback.
-- Interview is short: skip the demo and show the saved output on the backup slide.
+- Interview is short: skip the recording and show the saved output on the backup slide.
 
 ## 0029: Keep Amplitude's history
 

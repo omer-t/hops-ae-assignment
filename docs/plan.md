@@ -70,8 +70,8 @@ In plain words: RudderStack is the pipe that collects what people do in the app,
 
 In plain words: every number has one agreed definition, people and AI assistants read the same checked tables, and every answer says what it counted and how fresh the data is. Three rules make that work:
 
-1. **One definition per metric, in code.** WAU, the funnel and retention are each defined once, as a tested dbt metric table (stage 1 of the metrics roadmap, [0006](decisions/0006-metrics-layer-roadmap.md)). The BI tool and the agent both read that table. Nobody, human or agent, writes their own WAU query.
-2. **Agents read the metric tables first, the marts second.** Today the agent writes read-only SQL, and its skill sends it to the metric tables for official numbers. Questions the metrics do not cover run on the clean marts, and the answer must say it is off the official path ([0025](decisions/0025-reuse-existing-mcp-server.md)). A "query this metric" tool comes at stage 3 of the roadmap, once its triggers fire.
+1. **One definition per metric, in code.** WAU, the funnel and retention are each defined once in MetricFlow, dbt's metrics engine, which writes the SQL for any slice; tested metric tables hold the same numbers and every build checks they agree ([0006](decisions/0006-metrics-layer-roadmap.md)). The BI tool and the agent read the tables today. Nobody, human or agent, writes their own WAU query.
+2. **Agents read the metric tables first, the marts second.** Today the agent writes read-only SQL, and its skill sends it to the metric tables for official numbers. Questions the metrics do not cover run on the clean marts, and the answer must say it is off the official path ([0025](decisions/0025-reuse-existing-mcp-server.md)). A "query this metric" tool backed by MetricFlow is the next step.
 3. **Every answer shows its working.** The agent cites the metric definition, the filters, the date range and the data freshness. A tested set of [golden questions](../agent/golden_questions.yml) catches regressions.
 
 ## 5. Alternatives
@@ -130,7 +130,7 @@ The generator plants six problems, each with a test ([0026](decisions/other.md#0
 | Missing client event | Ad blockers drop about 10 percent of purchase events | paid comes from the billing table, not events; the gap is reported | yes |
 | Refunded first top-up | Purchase then refund | "paid" rule ([0020](decisions/0020-metrics-for-credit-pricing.md)) | yes |
 | Clock skew | Device clock off: `original_timestamp` wrong | corrected timestamp = `received_at - (sent_at - original_timestamp)`, RudderStack's own rule | described |
-| Late events | Event arrives days later | incremental model with a lookback window | described |
+| Late events | Event arrives days later | incremental model with a three-day lookback window ([0030](decisions/0030-incremental-event-models.md)) | built (rule); no late events planted |
 | Shared device | One `anonymous_id` identifies as two users | anonymous events go to the first user; flagged ([0007](decisions/0007-identity-stitching.md)) | described |
 | Bots | Page-view bursts with no identify | excluded by an events-per-minute rule, counted separately | described |
 | Event renamed | `Signed Up` becomes `signup_completed` | `event_aliases` seed ([0018](decisions/0018-event-changes-through-git.md)) | described |
@@ -156,7 +156,6 @@ Named so the omission is a choice, not a gap. Each can be added if a requirement
 
 - Streaming and Airflow or Dagster: no stated need ([0014](decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming)).
 - A custom UI: the BI tool and the agent cover it.
-- MetricFlow in the prototype: it is stage 2 of the metrics roadmap ([0006](decisions/0006-metrics-layer-roadmap.md)).
 - Reverse ETL, experimentation analysis, session replay: assumed unused (A4).
 - LLM-in-the-loop evals: the golden questions test the data and the SQL an agent should write, not a live agent.
 - Docker: `pip install -r requirements.txt` and `make demo` are enough.
@@ -184,7 +183,11 @@ Named so the omission is a choice, not a gap. Each can be added if a requirement
 | Many shared devices (B2C) | [0007](decisions/0007-identity-stitching.md) | Don't backfill anonymous events to users |
 | Hops already has a definition of active (question 3) | [0008](decisions/0008-definition-of-active.md) | Use theirs |
 | Mostly sales-led deals | [0020](decisions/0020-metrics-for-credit-pricing.md), [0010](decisions/0010-third-metric-retention-by-channel.md) | Paid from CRM closed-won; channel from CRM lead source |
-| More than about ten metrics, or many ad hoc slices | [0006](decisions/0006-metrics-layer-roadmap.md), [0025](decisions/0025-reuse-existing-mcp-server.md) | Stage 2 of the metrics roadmap: MetricFlow serves agents and dashboards |
+| Agents often misuse the tables | [0006](decisions/0006-metrics-layer-roadmap.md), [0025](decisions/0025-reuse-existing-mcp-server.md) | A "query this metric" tool backed by the MetricFlow definitions |
+| Hops pays for dbt's platform | [0006](decisions/0006-metrics-layer-roadmap.md) | Its hosted semantic layer and MCP server serve the same definitions |
+| Volume stays a few million events a month (A5) | [0030](decisions/0030-incremental-event-models.md) | Full rebuilds; drop the incremental config |
+| Events often arrive more than 3 days late | [0030](decisions/0030-incremental-event-models.md) | A 7-day lookback |
+| Hops wants every part in-house, servers included | [0002](decisions/0002-retire-amplitude-warehouse-centric.md) | Self-host RudderStack and the MCP container; keep BigQuery |
 | Hops already relies on Looker's metric definitions | [0006](decisions/0006-metrics-layer-roadmap.md) | Define metrics in Looker and point the agent at them |
 | Agent users need different access (support sees one customer, GTM sees all) | [0025](decisions/0025-reuse-existing-mcp-server.md) | One agent service account per role, with row access policies |
 | Hops standardises on an agent platform with its own connector | [0025](decisions/0025-reuse-existing-mcp-server.md) | Expose the same metrics there |
@@ -198,4 +201,4 @@ The [README](../README.md) carries this table, highlighted the same way.
 
 ---
 
-Prices for Amplitude, BigQuery and RudderStack are now in [estimates.md](estimates.md); ELT and BI tool prices are still unpriced. dbt-core 1.12.8 with dbt-duckdb 1.12.0 (pinned in `requirements.txt`) installs and builds cleanly, and CI runs `make test` on every pull request; MetricFlow is planned for stages 2 and 3, not used in the prototype (0006). Main risk: the whole design rests on assumption A4 (Experiment, replay and Audiences unused); if they are used, scope grows.
+Prices for Amplitude, BigQuery and RudderStack are now in [estimates.md](estimates.md); ELT and BI tool prices are still unpriced. dbt-core 1.12.8 with dbt-duckdb 1.12.0 and dbt-metricflow 0.16.0 (pinned in `requirements.txt`) installs and builds cleanly, and CI runs `make test` on every pull request; MetricFlow is planned for stages 2 and 3, not used in the prototype (0006). Main risk: the whole design rests on assumption A4 (Experiment, replay and Audiences unused); if they are used, scope grows.

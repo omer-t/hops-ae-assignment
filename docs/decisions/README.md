@@ -2,7 +2,7 @@
 
 Every non-trivial decision in this project gets a record here, so it can be explained and defended. Each one states the context, the options, the decision, why, what we give up, the challenges we expect, and an **"If our assumptions are wrong"** table with the best choice under other assumptions. The most important of those are summarised in [plan section 14](../plan.md#14-if-our-assumptions-are-wrong).
 
-**Twelve decisions have full records and are listed first, grouped by the part of the brief they answer. The five that carry the design are 0002, 0007, 0020, 0027 and 0025. The other nine are short entries in [other.md](other.md).** New decisions copy [0000-template.md](0000-template.md) and take the next number; a lesser one is added to `other.md` instead. Numbers are IDs: gaps are fine. When a decision changes, its record is edited in place so each one reads on its own; git keeps the history.
+**Thirteen decisions have full records and are listed first, grouped by the part of the brief they answer. The five that carry the design are 0002, 0007, 0020, 0027 and 0025. The other nine are short entries in [other.md](other.md).** New decisions copy [0000-template.md](0000-template.md) and take the next number; a lesser one is added to `other.md` instead. Numbers are IDs: gaps are fine. When a decision changes, its record is edited in place so each one reads on its own; git keeps the history.
 
 ## Main decisions
 
@@ -15,7 +15,8 @@ Every non-trivial decision in this project gets a record here, so it can be expl
 | Example metrics | [0020](0020-metrics-for-credit-pricing.md) | Metrics follow Hops' credit pricing and team accounts | Accepted |
 | Example metrics | [0010](0010-third-metric-retention-by-channel.md) | Third metric is week-4 retention and revenue by acquisition channel | Accepted |
 | Example metrics | [0027](0027-dbt-models-tested-against-answer-key.md) | The dbt models build one row per user, and plain dbt tests prove them against the answer key | Accepted |
-| Example metrics | [0006](0006-metrics-layer-roadmap.md) | Grow the metrics layer in two stages: tested metric tables now, a metrics engine (MetricFlow) at about ten metrics | Accepted |
+| Example metrics | [0006](0006-metrics-layer-roadmap.md) | Define the three metrics once in MetricFlow, checked on every build against tested metric tables | Accepted |
+| Example metrics | [0030](0030-incremental-event-models.md) | Event models are incremental, with a three-day lookback and re-stitching when a device signs in | Accepted |
 | Example metrics | [0025](0025-reuse-existing-mcp-server.md) | Reuse an existing MCP server; govern with a restricted database and a skill | Accepted |
 | Ongoing ownership | [0017](0017-data-quality-gates-and-few-alerts.md) | Data quality checks in every build, publish only when they pass, few alerts with one owner | Proposed |
 | Ongoing ownership | [0018](0018-event-changes-through-git.md) | Event and schema changes go through git: tracking plan, alias table, model contracts | Proposed |
@@ -32,7 +33,7 @@ Every non-trivial decision in this project gets a record here, so it can be expl
 | [0016](other.md#0016-honest-estimates) | Estimate from list prices and stated inputs; do not claim a saving we cannot show | Proposed |
 | [0021](other.md#0021-cdc-for-app-data) | App data arrives by CDC; updates and deletes are handled explicitly | Proposed |
 | [0026](other.md#0026-generator-shape-and-scope) | The generator simulates a clean world, derives the answer key from it, then plants a short list of problems | Accepted |
-| [0028](other.md#0028-recorded-demo-live-only-if-asked) | Demo is a recording of `make demo` and the agent, talked over; live only if asked | Accepted |
+| [0028](other.md#0028-demo-saved-output-and-a-recorded-agent-run) | Demo: `make demo`'s saved output, then a recording of the agent loading the skill; live only if asked | Accepted |
 | [0029](other.md#0029-keep-amplitudes-history) | Export Amplitude's history once into BigQuery before the contract ends | Proposed |
 
 **Status:** "Accepted" means the prototype is built on it. "Proposed" means it is our recommendation for Hops' production setup, described but not built, and open to their input.

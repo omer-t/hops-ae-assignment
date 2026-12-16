@@ -29,6 +29,25 @@ Build `int_identity_map` mapping each `anonymous_id` to one canonical `user_id`:
 4. Anonymous ids never identified stay anonymous: counted as visitors, never as users.
 5. `user_id` from the app database is canonical. We don't chain users together through anonymous ids.
 
+## Identity in real life: what goes wrong and what we do
+
+Matching people is one of the main things Amplitude does for Hops behind the scenes. Replacing it means owning these problems. The rules above are the base; this is the list of messy cases and the answer to each. *Built* means the prototype has data and a test for it.
+
+| What goes wrong | Effect | What we do | Status |
+|---|---|---|---|
+| Someone browses anonymously, signs up days later | Pre-signup visits and their channel are lost | Rule 2 credits the device's earlier rows to the user | Built (every page view's owner is tested) |
+| One person, several browsers or devices (phone, laptop, app) | Counted as several people before login | Each device maps to the user once it logs in; 53 users in the data have two | Built |
+| The device signs in weeks later, after earlier data was processed | Old anonymous events keep no user | The incremental `fct_events` reprocesses that device's events when it is first identified ([0030](0030-incremental-event-models.md)) | Built (`make incremental`) |
+| Cookies cleared, private window, Safari's seven-day cap on script cookies | A new anonymous id, so the link to earlier visits breaks | Nothing recovers the lost link; the next login joins the new id. Ask whether Hops uses RudderStack's server-side cookies, which last longer | Described |
+| Marketing site and app on different domains | Two anonymous ids for one visit | Share the cookie across subdomains, or pass the id in the link | Described; a question for Hops |
+| Two people on one browser; logout keeps the anonymous id | Second person's anonymous browsing could go to the first | Rule 3: the first user owns it, the device is flagged, users are never merged. Ask whether the app replaces the id at logout | Rule written; not in the test data |
+| One person, two accounts (work and personal), or an account merge | Counted as two users, or one user split | Two accounts stay two users by design. Merges need a merge table from the app | Described (question 7) |
+| `user_id` changes (email change, re-signup) | History splits | The app's `user_id` is canonical; ask whether it can change | Described (question 7) |
+| Bots and crawlers | Many anonymous ids that never sign in | Never users by rule 4; excluded from visitor counts by an events-per-minute rule | Described |
+| A device is identified after a channel was already reported | Last month's channel numbers shift | Cohorts are flagged until complete; a cohort's numbers are final only once complete | Built (completeness flag) |
+| A user is deleted (GDPR) | Their anonymous history must go too | The identity map finds every device of the user, so all their rows are removed ([0021](other.md#0021-cdc-for-app-data)) | Described |
+| Amplitude merged people differently | Our user counts differ from the old charts | The parallel run compares counts (check 3) and each gap must be explained by a rule | Described |
+
 ## Why
 
 - Each rule fits in a sentence, so we can defend it and test it with planted cases.
@@ -44,6 +63,7 @@ Account merges (one person with two `user_id`s) are not handled. They would need
 - **"Is `arg_min(user_id, seen_at)` right?"** Yes: it returns the user from the row with the earliest `seen_at`, so the first user ever seen on a device owns it (rule 3). It only decides anything when one device shows two users. Two users at the exact same moment would be a tie; adding `user_id` as a tie-breaker fixes it. BigQuery calls the same function `min_by`.
 - **"Isn't the anonymous id per session?"** Not in RudderStack: it lives in a browser cookie and survives across visits, and sessions have their own id. So it means one browser or one app install. One person can have several, and the identity map joins them once each has logged in.
 - **"How do you know it's right?"** The generator plants multi-device and pre-signup cases (53 users have two devices), and tests compare the stitched results with the answer key on all 844 devices. The shared-device rule is written and the device is flagged, but the test data has no shared device, so that rule is not exercised. In production, compare our user counts with Amplitude's during the parallel run (check 3).
+- **"Isn't identity the hardest part of replacing Amplitude?"** Yes, and it is why identity is our own SQL with written rules and tests, not a black box. The table above is the list of what goes wrong; the parallel run (check 3) is where real data proves it.
 - **"What about users who clear cookies?"** They get a new `anonymous_id`, which joins the same user at their next identify. Anonymous visits before that identify are attributed if the identify happens on that device.
 
 ## If our assumptions are wrong
