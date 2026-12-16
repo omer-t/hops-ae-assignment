@@ -12,4 +12,6 @@ The main slides follow the brief's four parts in order (requirements and scope, 
 | About 3 | Demo, slide 18: walk through the saved output of `make demo`, then play the short recording of the agent loading the skill and answering through the connector; run it live only if asked. Setup, recording and script: [demo-setup.md](demo-setup.md) |
 | 55 to 60 | Discussion, using the three backup slides when asked (cost, agents and the semantic layer, saved demo output); other topics are answered from the speaker notes and the decision records |
 
-[demo-output.txt](demo-output.txt) is the saved output of `make demo`, captured on 2026-12-16 (also backup 3). If the recording won't play, its golden questions already show the answers.
+[demo-output.txt](demo-output.txt) is the saved output of `make demo`, captured on 2026-12-16 (also slide 22). If the recording won't play, its golden questions already show the answers.
+
+[check_note_refs.py](check_note_refs.py) checks that every "slide N “headline”" pointer in the speaker notes still matches the slide order. It is run before each deck update and each PDF/PPTX export: `python3 docs/presentation/check_note_refs.py <deck project folder>`.
