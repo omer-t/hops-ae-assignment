@@ -1,0 +1,20 @@
+<section id="ownership" class="light" data-transition="fade">
+<p class="eyebrow">Ongoing ownership · Decisions 0017, 0018, 0022</p><h2>Keeping the numbers right after launch</h2><p class="plain">Who keeps it working, how we notice when something breaks, and how personal data stays protected.</p>
+<div class="row" style="margin-top:20px;"><div class="card" style="padding:24px;"><h3 style="font-size:32px;">Data quality</h3><p style="font-size:25px;">Every build checks that data is recent, ids are unique, business rules hold, totals match billing and event counts look normal. We build in a draft area and publish only if all checks pass.</p></div>
+<div class="card" style="padding:24px;"><h3 style="font-size:32px;">Schema and event changes</h3><p style="font-size:25px;">A written list of allowed events, kept in git (our code store). A renamed event is mapped to its old name. Unknown events stay out of the numbers and are reported daily.</p></div>
+<div class="card" style="padding:24px;"><h3 style="font-size:32px;">Sensitive data</h3><p style="font-size:25px;">We never collect message or document text. Personal data is removed early. BigQuery hides sensitive columns and limits who can read what. AI agents see only checked tables with no personal data.</p></div></div>
+<div style="margin-top:20px;"><table class="tight" style="line-height:1.25;"><tr><th style="width:32%;">Main failure risk</th><th style="width:40%;">How we detect it</th><th>First move</th></tr><tr><td>An app release drops or renames an event</td><td>Today’s count of each event against the usual count for the same weekday</td><td>Fix tracking, or add an alias</td></tr><tr><td>The RudderStack sync stalls</td><td>Data-age check: warn at 6 hours, fail at 24 hours</td><td>Re-run the sync; answers show how recent the data is</td></tr><tr><td>An AI agent gives a wrong answer</td><td>Test questions on every build; a log of every query the agent runs</td><td>Fix the root cause; add a test question</td></tr></table></div>
+<p class="foot">Retiring Amplitude · Hops analytics engineer assignment · 13</p>
+<aside>⏱ 1:30  ·  leave by 18:00
+
+▶ SAY “After launch: one person, about a day a week. Checks on every build stop bad data from being published; event changes are reviewed; personal data is removed early.”
+
+◆ BE HONEST: built = build tests and the AI copy made after they pass. Freshness, volume checks and access controls are described only.
+
+↪ IF ASKED → Backups 4 to 6.
+
+━━━━━━━━  Q&A  ━━━━━━━━
+
+Q · A test fails at 6 AM. What do people see?
+A · Yesterday’s numbers with an “as of” time; the failed build is never published.</aside>
+</section>

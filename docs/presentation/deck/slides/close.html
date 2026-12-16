@@ -1,0 +1,30 @@
+<section id="close" class="dark" data-transition="fade">
+<p class="eyebrow">Demo, then discussion</p><h2>Demo, 3 minutes: <span style="color:#F2B84B;">make demo</span></h2><p class="plain">One command that makes the data, builds every table, runs every check and asks the test questions.</p>
+<pre>$ make demo
+  generate data, dbt build (80 results, 54 tests), write the agent database,
+  run the five golden questions
+PASS retention_by_channel   PASS paying_teams_not_from_events
+All golden questions match the answer key.</pre>
+<div class="row"><div class="card"><h3>Not built, by choice</h3><p>Wrong device clocks, late events, bots, renamed events, deleted records, CRM and enterprise deals, access controls, monitoring, testing a live AI model. Each is described in the repo.</p></div>
+<div class="card"><h3>Questions for Hops</h3><p>What does Amplitude cost today? Which Amplitude features are used? Is there a definition of active? How much revenue is sales-led?</p></div></div>
+<p class="foot">Retiring Amplitude · Hops analytics engineer assignment · 16</p>
+<aside>⏱ 3 min  ·  leave by 23:30
+
+▶ SAY “Here’s the prototype running from nothing. I recorded it so we can spend the time on the decisions; happy to run it live if you’d like.”
+
+◆ DO: play the recording. Pause on PASS=80, on “5 allowed tables and no PII”, and on 61 versus 57. Then the agent: the execute_query (MCP) line and its answer, 61.
+
+↪ IF THEY ASK FOR LIVE: type make demo (setup guide, section 3).
+
+↪ IF THE VIDEO WON’T PLAY → Backup 7.
+
+↪ IF ASKED what’s next: a free-credit abuse metric; it reuses the identity map.
+
+━━━━━━━━  Q&A  ━━━━━━━━
+
+Q · What did you leave out?
+A · Late events, bots, wrong device clocks, deletes, renamed events. On purpose, to stay explainable. Each is one cleaning rule plus a test, described in the repo.
+
+Q · DuckDB isn’t production.
+A · Right, and we don’t propose it: Hops runs BigQuery. The dbt project is the deliverable, and the database underneath can be swapped.</aside>
+</section>

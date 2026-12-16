@@ -1,0 +1,10 @@
+<section id="b-quality" class="light" data-transition="fade">
+<p class="eyebrow">Backup 6 · Decision 0017</p><h2>Data quality and monitoring</h2><div class="row"><div class="card"><h3>Five checks in every build</h3><p>Data is recent, columns are as expected, business rules hold, totals match billing, event counts look normal. We build in a draft area and publish only if every check passes, so readers keep the last good data with an “as of” time.</p></div>
+<div class="card"><h3>Volume check</h3><p>Compare today’s count of each event with the usual count for the same weekday over the last four weeks. Warn at 25% off, fail at 40% off.</p></div></div>
+<div class="row"><div class="card"><h3>Few alerts, one owner</h3><p>Warnings and errors go to one channel with a named owner. Stale with a timestamp is recoverable; wrong but plausible is not.</p></div>
+<div class="card" style="border-color:#F2B84B;border-width:4px;"><h3>Likely challenge</h3><p>“40% misses a 20% drop.” For one day, yes. The 25% warning, a weekly view and the exact match against billing catch it.</p></div></div>
+<p class="foot">Retiring Amplitude · Hops analytics engineer assignment · 23</p>
+<aside>⚑ USE WHEN asked about monitoring.
+
+↪ IF ASKED “Why a draft area?” dbt writes a table before testing it, so a failed test alone would leave a bad table visible.</aside>
+</section>
