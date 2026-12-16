@@ -6,7 +6,7 @@
 
 ## Context
 
-The brief asks how we match anonymous and signed-in users. Channel attribution depends on it: it needs a person's anonymous pre-signup visits. For WAU it is a safeguard for events that arrive without a user id; in the test data every product event already carries one, so removing the matching changes WAU by nothing and breaks the channel of 1,214 users.
+The brief asks how we match anonymous and signed-in users. Channel attribution depends on it: it needs a person's anonymous pre-signup visits. For WAU it is a safeguard for events that arrive without a user id; in the test data every product event already carries one, so removing the matching changes WAU by nothing and gives 835 of 1,019 users the wrong channel (607 team creators and all 228 invited signups).
 
 An `anonymous_id` is one browser or app install: RudderStack keeps it in a cookie (`rl_anonymous_id`) across visits, and sessions have their own id. It changes with another browser, a private window or cleared cookies, and logging out keeps it unless the app replaces it. "Device" below is short for it.
 

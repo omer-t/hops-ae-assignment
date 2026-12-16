@@ -24,7 +24,7 @@ Layers: staging (rename, type, deduplicate, drop PII) → intermediate (`int_ide
 ## Why
 
 - The key has one row per user, so the mart that matches it has one row per user too: when a test fails, `select * from` the test shows the users and the columns that differ.
-- Each planted problem has a test that fails if its rule is removed. We checked by breaking each rule: removing deduplication fails the duplicates test, dropping the refund rule or the test-team flag fails the user and metric tests, and ignoring the identity map fails the user and channel tests (1,214 rows).
+- Each planted problem has a test that fails if its rule is removed. We checked by breaking each rule: removing deduplication fails the duplicates test, dropping the refund rule or the test-team flag fails the user and metric tests, and ignoring the identity map fails the user and channel tests (1,670 rows).
 - `except` both ways is a sentence to explain and needs nothing installed.
 - `as_of` makes the build reproducible: cohort completeness and week-4 eligibility do not change with the day you run it. In production it is the build time.
 

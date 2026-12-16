@@ -28,7 +28,7 @@ The RudderStack staging models and `fct_events` are incremental dbt models. A ru
 - Volume sits in events, so that is where incremental pays. Small tables stay simple full rebuilds.
 - The lookback is the honest answer to late and duplicate data: three days covers retries and phones that were offline, at the cost of reprocessing three days.
 - Re-stitching on identify is the identity problem meeting incrementality: without it, pre-signup events keep a null user forever. One extra condition handles it.
-- `make incremental` loads all but the last two weeks, then the rest incrementally, and every answer-key test must still pass. So the incremental logic is tested, not just described. On the way, 48 anonymous page views from before the split belong to devices identified after it.
+- `make incremental` loads all but the last two weeks, then the rest incrementally, and every answer-key test must still pass. So the incremental logic is tested, not just described. On the way, 46 anonymous page views (48 rows with duplicates) from before the split belong to devices identified after it.
 
 ## What we give up
 
