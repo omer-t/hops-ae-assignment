@@ -6,7 +6,9 @@
 
 ## Context
 
-The brief asks how we match anonymous and signed-in users. Every metric depends on it: WAU counts people, the funnel follows people, channel attribution needs a person's anonymous pre-signup visits.
+The brief asks how we match anonymous and signed-in users. Channel attribution depends on it: it needs a person's anonymous pre-signup visits. For WAU it is a safeguard for events that arrive without a user id; in the test data every product event already carries one, so removing the matching changes WAU by nothing and breaks the channel of 1,214 users.
+
+An `anonymous_id` is one browser or app install: RudderStack keeps it in a cookie (`rl_anonymous_id`) across visits, and sessions have their own id. It changes with another browser, a private window or cleared cookies, and logging out keeps it unless the app replaces it. "Device" below is short for it.
 
 ## Options considered
 
@@ -38,8 +40,10 @@ Account merges (one person with two `user_id`s) are not handled. They would need
 
 ## Likely challenges and our answers
 
-- **"What if someone uses a shared laptop at a library?"** Rule 3 splits the device's events by who was identified when, and flags it. We don't merge the two users.
-- **"How do you know it's right?"** The generator plants multi-device, shared-device and pre-signup cases, and tests compare the stitched results with the answer key. In production, compare our user counts with Amplitude's during the parallel run (check 3).
+- **"What if someone uses a shared laptop at a library?"** Rule 3 gives the device's anonymous rows to the first user and flags it; rows sent while signed in keep their own user. We don't merge the two users.
+- **"Is `arg_min(user_id, seen_at)` right?"** Yes: it returns the user from the row with the earliest `seen_at`, so the first user ever seen on a device owns it (rule 3). It only decides anything when one device shows two users. Two users at the exact same moment would be a tie; adding `user_id` as a tie-breaker fixes it. BigQuery calls the same function `min_by`.
+- **"Isn't the anonymous id per session?"** Not in RudderStack: it lives in a browser cookie and survives across visits, and sessions have their own id. So it means one browser or one app install. One person can have several, and the identity map joins them once each has logged in.
+- **"How do you know it's right?"** The generator plants multi-device and pre-signup cases (53 users have two devices), and tests compare the stitched results with the answer key on all 844 devices. The shared-device rule is written and the device is flagged, but the test data has no shared device, so that rule is not exercised. In production, compare our user counts with Amplitude's during the parallel run (check 3).
 - **"What about users who clear cookies?"** They get a new `anonymous_id`, which joins the same user at their next identify. Anonymous visits before that identify are attributed if the identify happens on that device.
 
 ## If our assumptions are wrong

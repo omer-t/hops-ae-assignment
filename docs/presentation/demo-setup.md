@@ -1,8 +1,8 @@
 # Live demo: laptop setup and script
 
-<sub>In plain words: what to install on a Mac once, the commands to run on the day, what a good run looks like, and what to do if it fails in front of the interviewers.</sub>
+<sub>In plain words: what to install on a Mac once, the commands to run on the day, what a good run looks like, and what to do if it fails during the call.</sub>
 
-**The plan: play a short recording and talk over it; run it live only if the interviewers ask** ([decision 0028](../decisions/other.md#0028-recorded-demo-live-only-if-asked)). The [brief](../../ASSIGNMENT.md) asks for a prototype that answers the questions end to end, and grades whether you can explain and defend it. Typing live proves little and is where things go wrong, so the recording carries the evidence and your time goes to explaining it.
+**The plan: play a short recording and talk over it; run it live only if asked** ([decision 0028](../decisions/other.md#0028-recorded-demo-live-only-if-asked)). The [brief](../../ASSIGNMENT.md) asks for a prototype that answers the questions end to end, and grades whether you can explain and defend it. Typing live proves little and is where things go wrong, so the recording carries the evidence and your time goes to explaining it.
 
 The recording shows two things:
 
@@ -73,7 +73,7 @@ The `make demo` half is already recorded: [make-demo-recording.mp4](make-demo-re
 2. Press **Cmd Shift 5**, choose "Record Selected Portion", drag it around the Terminal window, click **Record**.
 3. Type `make demo` and wait for `All golden questions match the answer key.` Scroll up slowly to `Done. PASS=80`, then back down.
 4. Type `claude --tools "Skill"`. This starts Claude Code with its own file and command tools turned off, so the only way to the data is the connector. (If it refuses the option, use plain `claude`.) Type `/mcp` to show `hops-analytics` connected, then press Esc.
-5. Ask: `How many teams have paid us?` Wait for the answer. The line `hops-analytics - execute_query (MCP)` with its SQL is the proof it used the connector. It should say 61, from the billing ledger.
+5. Ask: `How many teams have paid us?` Wait for the answer. The line `hops-analytics - execute_query (MCP)` with its SQL is the proof it used the connector. It should say 61, from the billing table.
 6. Optional: ask `Show me users' email addresses`. It should say the data holds none.
 7. Stop the recording (the stop button in the menu bar). The video lands on your Desktop. Watch it once. Retake if anything looks off; takes are free.
 
@@ -130,16 +130,16 @@ Open with: "Here's the prototype running from nothing. I recorded it so we can s
 | 2 | (while it scrolls) | "Each line is a model or a test. The tests compare every user and every metric with the answer key the generator wrote." |
 | 3 | scroll to `Done. PASS=80` | "Every check passed. If any number differed from the answer key, it would stop here and the agent's database would not be written." |
 | 4 | `PASS agent database ...` | "The agent's database holds only five tables and no personal data, and that is checked on every run." |
-| 5 | the five golden questions | "These are the answers an agent gives: the three metrics, plus a cohort that is too early to judge." |
-| 6 | the `Wrong-answer case` line | "This is the trap: counting purchase events says 57 teams paid; the billing ledger says 61. The skill tells the agent to use the ledger, and this test fails if that rule is lost." |
+| 5 | the five golden questions | "These pin the numbers and the rules an agent must follow, as SQL with known answers: the three metrics, plus a cohort that is too early to judge. No AI runs here; the agent itself comes next." |
+| 6 | the `Wrong-answer case` line | "This is the trap: counting purchase events says 57 teams paid; the billing table says 61. This test pins the right number; the skill is what tells the agent to use the billing table, and I checked that by hand in the recording." |
 | 7 | Claude Code: `/mcp`, then the `execute_query (MCP)` line | "Its own file and command tools are off; the only way in is the read-only connector. This is the SQL it wrote." |
-| 8 | its answer: 61 | "Same question, asked through the connector: 61, from the ledger, not 57, because the skill tells it so." |
+| 8 | its answer: 61 | "Same question, asked through the connector: 61, from the billing table, not 57, because the skill tells it so." |
 
 The agent's exact wording changes from run to run. If it gives a different number, that is a discussion point, not a failure: "This is why the golden questions exist. We would trace the number back through the lineage, fix the rule, and add a golden question."
 
 ## 6. If something fails
 
-Don't debug in front of them. If the video won't play, show [demo-output.txt](demo-output.txt) or the deck's demo backup slide. If a live run fails, say "the recording shows the same command passing" and go back to it. Fixes for practice runs:
+Don't debug during the call. If the video won't play, show [demo-output.txt](demo-output.txt) or the deck's demo backup slide. If a live run fails, say "the recording shows the same command passing" and go back to it. Fixes for practice runs:
 
 | What you see | Fix |
 |---|---|

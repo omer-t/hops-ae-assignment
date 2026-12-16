@@ -1,13 +1,13 @@
 # Other decisions
 
-The lesser decisions, one short entry each. The "learn first" decisions have their own full records (see the [index](README.md)); these are read on demand. Their numbers are IDs and stay as they were, so gaps in the numbering are fine. Each entry gives the choice, why, what we give up, the challenge to expect, and what we would choose if an assumption is wrong. Assumption ids (A1 to A7) and question numbers refer to the [plan](../plan.md).
+The lesser decisions, one short entry each. The main decisions have their own full records (see the [index](README.md)); these are read on demand. Their numbers are IDs and stay as they were, so gaps in the numbering are fine. Each entry gives the choice, why, what we give up, the challenge to expect, and what we would choose if an assumption is wrong. Assumption ids (A1 to A7) and question numbers refer to the [plan](../plan.md).
 
 ## 0003: Keep RudderStack
 
 *Proposed.* **Choice:** turn on RudderStack's warehouse destination (raw `tracks`, `identifies`, `pages`), keep its tracking plans as the event contract in git, do identity in dbt rather than RudderStack Profiles, and drop the Amplitude destination only at cutover.
-**Why:** the brief says keep it; the destination is a setting, not a build; its public schema lets our synthetic data match exactly; identity is the riskiest logic, so we own it in testable SQL ([0007](0007-identity-stitching.md)).
+**Why:** RudderStack already collects the events and is not what the brief asks to retire; the destination is a setting, not a build; its public schema lets our synthetic data match exactly; identity is the riskiest logic, so we own it in testable SQL ([0007](0007-identity-stitching.md)).
 **Give up:** real-time data (hourly to daily freshness) and whatever Profiles would give for free.
-**Challenge:** "Why not Profiles?" We cannot test it against an answer key or explain every rule; if Hops already pays for it, compare its graph with ours as a validation check.
+**Challenge:** "Why not drop RudderStack too?" It is the part that works: the app already sends to it, and replacing it means re-instrumenting every client for no gain in the three goals. If its price ever becomes the problem, replacing it is a separate project. "Why not Profiles?" We cannot test it against an answer key or explain every rule; if Hops already pays for it, compare its graph with ours as a validation check.
 **If our assumptions are wrong:**
 - A real-time need (question 4): RudderStack to a stream plus the warehouse destination.
 - Hops already uses Profiles across tools: use it, and test it against our identity rules in the parallel run.
@@ -17,10 +17,15 @@ The lesser decisions, one short entry each. The "learn first" decisions have the
 
 *Accepted.* **Choice:** DuckDB with dbt Core and dbt-duckdb; a Makefile runs everything (`make demo`).
 **Why:** free, local, no credentials, so anyone can run it in seconds; dbt is the production tool we propose, so this is the real design at small scale, and dbt gives tests, lineage and the descriptions the agent reads.
-**Give up:** proof that it runs on BigQuery. A few SQL functions differ (mostly dates), so the port is a short list.
-**Challenge:** "DuckDB isn't production." Correct, and we do not propose it: Hops runs BigQuery. The dbt project is the deliverable and the engine is swappable.
+**Give up:** proof that it runs on BigQuery. The SQL uses DuckDB functions in almost every model, so the port is real but small work (below).
+**On BigQuery** (described, not built):
+- About ten function renames, roughly half a day: `count(*) filter (where x)` becomes `countif(x)`, `x::date` becomes `cast(x as date)`, `date_trunc('week', ts)` becomes `date_trunc(date(ts), isoweek)` (plain `week` starts on Sunday), `arg_min` becomes `min_by`, `split_part` becomes `split(...)[safe_offset(n)]`, and `generate_series`, `epoch()` and `exclude` become `generate_date_array`, `unix_seconds` and `except`. The answer-key tests prove the port gives the same numbers.
+- The RudderStack staging models become incremental tables: each run processes only new rows. They are partitioned by event date and clustered by user id, so BigQuery skips data it does not need. Each run reprocesses the last three days, so late events and duplicates inside that window are still handled. In the prototype they are views, because 13,000 rows cost nothing.
+- Why: BigQuery bills by data scanned. A full daily rebuild is still cheap after a year (about $60 a month), but it grows every month and gets slow. The cost estimate already assumes incremental builds ([estimates](../estimates.md#31-warehouse-bigquery)).
+- RudderStack's BigQuery loader keeps duplicates, and offers its own de-duplicated views over the last 60 days; our staging does the same de-duplication on the full history.
+**Challenge:** "DuckDB isn't production." Correct, and we do not propose it: Hops runs BigQuery. The dbt project is the deliverable; moving it is about ten function renames plus incremental event tables, not a redesign.
 **If our assumptions are wrong:**
-- Interviewers want to see a cloud warehouse: add a BigQuery or Snowflake dbt target; models unchanged.
+- A cloud warehouse must be shown: add a BigQuery dbt target (BigQuery's free sandbox is enough) and port the functions listed above.
 - Hops shares a real RudderStack sample: same stack, run on the sample.
 
 ## 0006: Semantic layer is dbt metric models
@@ -35,7 +40,7 @@ Moved to its own record: [0006: Grow the metrics layer in three stages](0006-met
 **Challenge:** "You wrote both the data and the models, of course they agree." The key comes from the clean world and the models see only the noisy tables; but it cannot catch a misread business rule, which is why the written definitions and the parallel run exist.
 **If our assumptions are wrong:**
 - A real Hops sample is available: validate on it, keep the generator for edge cases.
-- Interviewers care more about speed: same method, fewer planted cases.
+- Speed matters more than coverage: same method, fewer planted cases.
 
 ## 0014: Scheduled dbt builds, no orchestrator or streaming
 
@@ -50,10 +55,10 @@ Moved to its own record: [0006: Grow the metrics layer in three stages](0006-met
 
 ## 0016: Honest estimates
 
-*Proposed.* **Choice:** estimate bottom-up from stated inputs (users, events, bytes), public list prices and people cost, with a table of what flips the answer ([estimates.md](../estimates.md)). Count only the extra people time the move causes (Hops already runs BigQuery and dbt and is hiring this role), which gives: break-even in year 1, then about $20k a year saved against Amplitude Plus list price, more on a bigger contract. Cost is one of three reasons, beside joins and agents.
-**Why:** an interviewer will change an input and a model with visible inputs survives that. People cost dwarfs warehouse cost (about $0.3k a year), so it must be in; but only the extra time counts, because the role exists anyway. A saving shown from the cheapest public price is a floor that holds up when an interviewer pushes on it.
+*Proposed.* **Choice:** estimate bottom-up from stated inputs (users, events, bytes), public list prices and people cost, with a table of what flips the answer ([estimates.md](../estimates.md)). Count only the extra people time the move causes (Hops already runs BigQuery and dbt and is hiring this role), which gives, at the assumed 30M events a month: break-even in year 1, then about $20k a year saved against Amplitude Plus list price, more on a bigger contract. The saving follows event volume, because Amplitude's price does: break-even is near 10M events a month ([estimates section 5](../estimates.md#5-does-it-save-money)). Cost is one of three reasons, beside joins and agents.
+**Why:** a reader will change an input and a model with visible inputs survives that. People cost dwarfs warehouse cost (about $0.3k a year), so it must be in; but only the extra time counts, because the role exists anyway. A saving shown from the cheapest public price is a floor that holds up when someone pushes on it.
 **Give up:** a precise saving, because Hops' real contract is unknown; and list prices come from cached pages, so Hops' real prices differ.
-**Challenge:** "Where is the saving?" About $20k a year from year 2 at Plus list price, the cheapest plan that fits; more on Growth or Enterprise. It turns negative only below about $8k a year plus the BI tool ([estimates section 5](../estimates.md#5-does-it-save-money)). "Isn't your time a cost?" Yes, the extra 0.1 FTE is counted; the rest of the role exists anyway. Question 6 asks for the contract.
+**Challenge:** "Where is the saving?" At 30M events a month, about $20k a year from year 2 at Plus list price; near zero at 10M; negative at 3M (the volume table in estimates section 5), the cheapest plan that fits; more on Growth or Enterprise. It turns negative only below about $8k a year plus the BI tool ([estimates section 5](../estimates.md#5-does-it-save-money)). "Isn't your time a cost?" Yes, the extra 0.1 FTE is counted; the rest of the role exists anyway. Question 6 asks for the contract.
 **If our assumptions are wrong:**
 - Amplitude on Growth or Enterprise (above about $60k a year): the build pays back within months.
 - No existing data work to share the role with, so the move takes the full 0.2 FTE: about break-even; lead with joins and agents.
@@ -70,7 +75,7 @@ Moved to its own record: [0018](0018-event-changes-through-git.md).
 
 ## 0021: CDC for app data
 
-*Proposed.* **Choice:** replicate the app database (users, teams, credit ledger) to BigQuery with Datastream or whatever Hops already uses. Staging builds current state from change rows; a dbt snapshot keeps history for slow-changing fields; hard deletes are honoured, so a deleted user leaves the marts and their events are detached from PII through the identity graph.
+*Proposed.* **Choice:** replicate the app database (users, teams, credit ledger) to BigQuery with Datastream or whatever Hops already uses. Datastream runs in append-only mode, which keeps every change as a row, because churn and deletions need history. Staging builds current state from change rows; a dbt snapshot keeps history for slow-changing fields; hard deletes are honoured, so a deleted user leaves the marts and their events are detached from PII through the identity graph.
 **Why:** reuse the GCP-native tool; deletes are where metrics silently drift, so we decide the rule (published weekly aggregates are kept, the person's rows go) instead of discovering it.
 **Give up:** some staging complexity for current state and deletes. Not built in the prototype ([0024](0024-scope-build-core-describe-rest.md)).
 **Challenge:** "A user is deleted; does last month's WAU change?" Published aggregates stay as they were; a full rebuild would drop that user, which we say in the metric's caveats.
@@ -86,22 +91,33 @@ Moved to its own record: [0022](0022-bigquery-native-access-controls.md).
 ## 0026: Generator shape and scope
 
 *Accepted; refines [0011](#0011-synthetic-data-with-an-answer-key).* **Choice:** one short module (`generator/generate.py`, about 400 lines) simulates a clean world, derives the answer key from it, then wraps the rows in RudderStack envelopes and plants six problems: duplicate delivery, anonymous browsing then identify, one user on two devices, internal and test users, a dropped `credits_purchased` event (about 10 percent), and a refunded first top-up. Billing is a credit ledger ([0020](0020-metrics-for-credit-pricing.md)); one user per team; USD only. The key is `expected/user_truth.csv`, one row per user, so a failing test can be diffed by user, and a pytest recomputes WAU and the paid count from the noisy tables with independent SQL. Shared definitions live in `generator/reference/*.csv`, read by dbt as seeds, so the key and the models cannot drift on what "meaningful" or "paid search" mean.
-**Why:** each planted problem is a sentence in the interview and a test in the repo; thirteen would dilute that. The ledger gives a realistic funnel without a billing simulator.
+**Why:** each planted problem is one sentence to explain and one test in the repo; thirteen would dilute that. The ledger gives a realistic funnel without a billing simulator.
 **Give up:** clock skew, late events, bots, renames, shared devices, email casing, CDC changes, non-USD and enterprise deals are described, not shown. Volumes are small (791 signups), so many week-and-channel cells are under 20 and flagged.
 **Challenge:** "You left out the cases that hurt most." On purpose, to stay explainable; clock skew and late events are one staging rule each, listed in the plan, and adding either is under 20 lines plus a test.
 **If our assumptions are wrong:**
-- Interviewers want robustness over speed: add clock skew, late events and a rename (about 60 lines, three tests).
+- Robustness matters more than speed: add clock skew, late events and a rename (about 60 lines, three tests).
 - Most revenue is sales-led: add `crm.deals` and a CRM lead-source fallback for channel.
 - Real Hops data is available: sample it, compare with a trusted report, keep the key for edge cases.
 - Teams usually have many members: add invited teammates, so team-level and user-level paid differ.
 
 ## 0028: Recorded demo, live only if asked
 
-*Accepted.* **Choice:** play a 60 to 90 second recording of `make demo` and of Claude Code answering one question through the read-only connector, with its own file and command tools turned off, and talk over it. Run it live only if the interviewers ask; the saved text output in `docs/presentation/demo-output.txt` is the last fallback. Setup, recording steps and script: [demo-setup.md](../presentation/demo-setup.md).
-**Why:** the brief asks for a prototype that answers the questions end to end and grades whether the candidate can explain and defend it, not live typing. A recording keeps all the evidence and removes the live risks (environment, network, AI wording that varies), so the time goes to explaining why each check exists.
+*Accepted.* **Choice:** play a 60 to 90 second recording of `make demo` and of Claude Code answering one question through the read-only connector, with its own file and command tools turned off, and talk over it. Run it live only if asked; the saved text output in `docs/presentation/demo-output.txt` is the last fallback. Setup, recording steps and script: [demo-setup.md](../presentation/demo-setup.md).
+**Why:** the brief asks for a prototype that answers the questions end to end and asks me to explain and defend it, not to type live. A recording keeps all the evidence and removes the live risks (environment, network, AI wording that varies), so the time goes to explaining why each check exists.
 **Give up:** the "nothing up my sleeve" effect of a live run. We offer a live run on request, so they can still have it.
 **Challenge:** "How do we know the recording is real?" Offer to run `make demo` live; it is one command and gives the same result every time. They can also clone the repository and run it themselves in about 10 seconds.
 **If our assumptions are wrong:**
-- Interviewers expect a live run, or the format is hands-on: run `make demo` live from the setup guide; ask the agent only if time allows.
-- The candidate is comfortable in a terminal: run it all live; the recording becomes the fallback.
+- A live run is expected, or the format is hands-on: run `make demo` live from the setup guide; ask the agent only if time allows.
+- I become comfortable in a terminal: run it all live; the recording becomes the fallback.
 - Interview is short: skip the demo and show the saved output on the backup slide.
+
+## 0029: Keep Amplitude's history
+
+*Proposed (described, not built).* **Choice:** before the Amplitude contract ends, download all raw events once with Amplitude's Export API (the service that hands back raw event files), load them into their own BigQuery dataset (`raw_amplitude`), map old event names to the event catalog, and compare the overlap weeks with the RudderStack data during the parallel run.
+**Why:** the first question from a product manager is whether last year's retention chart survives. Years of history are worth more than the export costs, and they cannot be fetched once the contract ends.
+**Give up:** a perfect join of old and new: Amplitude's own user merges and event names differ from ours, so old weeks are kept as their own source and labelled, not silently mixed in.
+**Challenge:** "Do we lose history?" No: it is exported once and kept in BigQuery. Metrics before the cutover read from it, after it from RudderStack, and the parallel-run weeks show how far the two differ.
+**If our assumptions are wrong:**
+- Nobody uses history older than a year: export the last year only.
+- RudderStack has been loading a warehouse for years already: use that history and skip the export.
+- The contract forbids bulk export or the volume is very large: export only the events the metrics need.

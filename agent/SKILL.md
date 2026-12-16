@@ -20,7 +20,7 @@ Definitions, so you can state them:
 
 - **Active**: at least one meaningful action (message sent, doc edited, agent run, skill run, teammate invited) in an ISO week, Monday to Sunday, UTC. Logins and page views are not activity.
 - **Key action**: the first agent run or skill run within 14 days of signup.
-- **Paid**: the user's team bought a credit top-up, not refunded in full within 14 days, within 30 days of signup. It comes from the billing ledger.
+- **Paid**: the user's team bought a credit top-up, not refunded in full within 14 days, within 30 days of signup. It comes from the billing table of credit top-ups, never from events.
 - **Retained in week 4**: active 22 to 28 days after signup.
 - **Channel**: the first page view across all the user's devices: paid search, partner, organic, or direct.
 - **Usage revenue**: credits consumed times the price paid for them, free credits at $0. **Bookings**: top-up cash net of refunds.

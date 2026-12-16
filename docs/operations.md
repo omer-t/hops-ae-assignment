@@ -37,7 +37,7 @@ Two kinds: events from the product (instrumentation) and tables from other syste
 **Downstream models**
 
 - Marts have dbt **model contracts** (column names, types, constraints). A breaking change fails CI instead of breaking a dashboard or an agent quietly.
-- Metric definitions change by pull request, reviewed by the metric owner. The catalog (`metrics.yml`) carries a version and a changelog line, and the agent returns the version it used.
+- Metric definitions change by pull request, reviewed by the metric owner. In production the catalog (`_metrics.yml`) would carry a version and a changelog line, and the agent would return the version it used.
 - **Source tables from billing or CRM:** staging models select columns explicitly, never `select *`, so an added column is harmless and a dropped one fails loudly in staging.
 - Backfills: when a definition changes, the metric tables are rebuilt in full (they are small), and the changelog says from when the numbers changed.
 
@@ -77,7 +77,7 @@ Likelihood and impact are our judgement for a team of one. "Detect" is what fire
 | 7 | Metric definition drift: BI and agent give different answers | Medium | Loss of trust | Both read the same metric tables; golden-question tests; no metric logic in BI | Move the logic into dbt; delete the BI copy |
 | 8 | Agent answers from wrong ad hoc SQL | Medium | Bad decisions | Skill tells the agent to prefer metric tables; share of queries outside metric tables in the audit log; golden questions on the governed path | Add the question as a governed metric if it recurs |
 | 9 | PII leaks into events or a mart | Low to medium | Compliance incident | PII scan test; role grants reviewed quarterly | Purge, rotate, notify per policy; fix tracking plan |
-| 10 | Runaway query cost (agent or BI) | Medium | Surprise bill | Per-project bytes cap (BigQuery) or resource monitor (Snowflake); daily spend alert at 3× average | Cap, kill query, tighten tool limits |
+| 10 | Runaway query cost (agent or BI) | Medium | Surprise bill | Per-project bytes cap in BigQuery; daily spend alert at 3× average | Cap, kill query, tighten tool limits |
 | 11 | dbt build fails and nobody notices | Medium | Everyone reads yesterday's data | CI failure notification; "data as of" time in every answer; freshness on marts | Fix and re-run; the as-of time stops silent staleness |
 | 12 | Key person leaves, knowledge lost | Medium | Nobody can run it | Decision log, this document, runbooks in git; a second person completes a deploy once a quarter | Handover from the repo alone |
 | 13 | Tests become noise and are ignored | Medium | Real failures missed | Alert review in the monthly check; delete or tune checks that fire without action | Prune checks |

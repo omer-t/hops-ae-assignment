@@ -24,7 +24,7 @@ Short, everyday explanations of the terms used in this project. Each line is wha
 | **Tracking plan** | The agreed list of events: their names and what each one carries. |
 | **Raw / staging / intermediate / marts / metrics** | The steps from messy to finished: raw is as it arrived; staging is cleaned (duplicates removed, personal data dropped); intermediate holds working steps; marts are tidy tables, one row per user or per event; metrics are the finished numbers. |
 | **Identity stitching** | Working out that several devices (a phone, a laptop) belong to one person, so they are counted once. |
-| **anonymous_id / user_id** | The id a device gets before someone signs in, and the id of the signed-in person. |
+| **anonymous_id / user_id** | The id a browser or app install gets before someone signs in (kept in a cookie across visits, not per session), and the id of the signed-in person. |
 | **First touch** | The first page a person ever visited, which tells us how they found Hops (search, partner, ad). |
 | **Seed** | A small reference list kept in the project as a file, such as "which events count as activity". |
 

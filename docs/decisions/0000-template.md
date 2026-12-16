@@ -26,7 +26,7 @@ The honest cost of this choice.
 
 ## Likely challenges and our answers
 
-- **"Challenge as an interviewer would put it?"** Answer.
+- **"Challenge as a reviewer would put it?"** Answer.
 
 ## If our assumptions are wrong
 

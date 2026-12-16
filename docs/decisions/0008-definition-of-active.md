@@ -32,7 +32,7 @@ Direct comparability with Amplitude's default active-user count. The parallel ru
 
 ## Likely challenges and our answers
 
-- **"Why UTC?"** It's a single macro to change. For a company whose users are mostly in one region, local time is better; we'd ask (assumption A7).
+- **"Why UTC?"** It's one small change in three models (in production I would wrap it in a macro, a reusable snippet of SQL). For a company whose users are mostly in one region, local time is better; we'd ask (assumption A7).
 - **"A new feature launches and its events aren't in the list."** The daily new-event-name report ([operations.md](../operations.md#2-schema-and-event-changes)) flags it, and adding a line to the seed is the fix.
 
 ## If our assumptions are wrong
