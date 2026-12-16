@@ -156,7 +156,7 @@ Named so the omission is a choice, not a gap. Each can be added if a requirement
 
 - Streaming and Airflow or Dagster: no stated need ([0014](decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming)).
 - A custom UI: the BI tool and the agent cover it.
-- MetricFlow or Cube in the prototype ([0006](decisions/other.md#0006-semantic-layer-is-dbt-metric-models)).
+- MetricFlow in the prototype: it is stages 2 and 3 of the metrics roadmap ([0006](decisions/0006-metrics-layer-roadmap.md)).
 - Reverse ETL, experimentation analysis, session replay: assumed unused (A4).
 - LLM-in-the-loop evals: the golden questions test the data and the SQL an agent should write, not a live agent.
 - Docker: `pip install -r requirements.txt` and `make demo` are enough.
@@ -184,7 +184,8 @@ Named so the omission is a choice, not a gap. Each can be added if a requirement
 | Many shared devices (B2C) | [0007](decisions/0007-identity-stitching.md) | Don't backfill anonymous events to users |
 | Hops already has a definition of active (question 3) | [0008](decisions/0008-definition-of-active.md) | Use theirs |
 | Mostly sales-led deals | [0020](decisions/0020-metrics-for-credit-pricing.md), [0010](decisions/0010-third-metric-retention-by-channel.md) | Paid from CRM closed-won; channel from CRM lead source |
-| More than about ten metrics, or many ad hoc slices | [0006](decisions/other.md#0006-semantic-layer-is-dbt-metric-models), [0025](decisions/0025-reuse-existing-mcp-server.md) | MetricFlow, or a typed metric tool for agents |
+| More than about ten metrics, or many ad hoc slices | [0006](decisions/0006-metrics-layer-roadmap.md), [0025](decisions/0025-reuse-existing-mcp-server.md) | Stage 3 of the metrics roadmap: MetricFlow serves agents and dashboards |
+| Hops already relies on Looker's metric definitions | [0006](decisions/0006-metrics-layer-roadmap.md) | Define metrics in Looker and point the agent at them |
 | Agent users need different access (support sees one customer, GTM sees all) | [0025](decisions/0025-reuse-existing-mcp-server.md) | One agent service account per role, with row access policies |
 | Hops standardises on an agent platform with its own connector | [0025](decisions/0025-reuse-existing-mcp-server.md) | Expose the same metrics there |
 | Interviewers expect a broad, production-like build | [0024](decisions/0024-scope-build-core-describe-rest.md) | Add CDC deletes, then CRM, then monitoring, in that order |
@@ -197,4 +198,4 @@ The [README](../README.md) carries this table, highlighted the same way.
 
 ---
 
-Prices for Amplitude, BigQuery and RudderStack are now in [estimates.md](estimates.md); ELT and BI tool prices are still unpriced. dbt-core 1.12 with dbt-duckdb 1.11 installs and builds cleanly; MetricFlow is not used (0006). Main risk: the whole design rests on assumption A4 (Experiment, replay and Audiences unused); if they are used, scope grows.
+Prices for Amplitude, BigQuery and RudderStack are now in [estimates.md](estimates.md); ELT and BI tool prices are still unpriced. dbt-core 1.12 with dbt-duckdb 1.11 installs and builds cleanly; MetricFlow is planned for stages 2 and 3, not used in the prototype (0006). Main risk: the whole design rests on assumption A4 (Experiment, replay and Audiences unused); if they are used, scope grows.

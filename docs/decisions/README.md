@@ -2,7 +2,7 @@
 
 Every non-trivial decision in this project gets a record here, so we can explain and defend it in the interview. Each one states the context, the options, the decision, why, what we give up, the challenges we expect, and an **"If our assumptions are wrong"** table with the best choice under other assumptions. The most important of those are summarised in [plan section 14](../plan.md#14-if-our-assumptions-are-wrong).
 
-**Eleven decisions are the ones the interview is most likely to probe; they have full records and are listed first, grouped by the part of the brief they answer. The other eight are short entries in [other.md](other.md).** New decisions copy [0000-template.md](0000-template.md) and take the next number; a lesser one is added to `other.md` instead. Numbers are IDs: gaps are fine. When a decision changes, its record is edited in place so each one reads on its own; git keeps the history.
+**Twelve decisions are the ones the interview is most likely to probe; they have full records and are listed first, grouped by the part of the brief they answer. The other eight are short entries in [other.md](other.md).** New decisions copy [0000-template.md](0000-template.md) and take the next number; a lesser one is added to `other.md` instead. Numbers are IDs: gaps are fine. When a decision changes, its record is edited in place so each one reads on its own; git keeps the history.
 
 ## Learn first
 
@@ -15,6 +15,7 @@ Every non-trivial decision in this project gets a record here, so we can explain
 | Example metrics | [0020](0020-metrics-for-credit-pricing.md) | Metrics follow Hops' credit pricing and team accounts | Accepted |
 | Example metrics | [0010](0010-third-metric-retention-by-channel.md) | Third metric is week-4 retention and revenue by acquisition channel | Accepted |
 | Example metrics | [0027](0027-dbt-models-tested-against-answer-key.md) | The dbt models build one row per user, and plain dbt tests prove them against the answer key | Accepted |
+| Example metrics | [0006](0006-metrics-layer-roadmap.md) | Grow the metrics layer in three stages: tested metric tables now, MetricFlow definitions at launch, MetricFlow serving queries once triggers fire | Accepted |
 | Example metrics | [0025](0025-reuse-existing-mcp-server.md) | Reuse an existing MCP server; govern with a restricted database and a skill | Accepted |
 | Ongoing ownership | [0017](0017-data-quality-gates-and-few-alerts.md) | Data quality checks in every build, publish only when they pass, few alerts with one owner | Proposed |
 | Ongoing ownership | [0018](0018-event-changes-through-git.md) | Event and schema changes go through git: tracking plan, alias table, model contracts | Proposed |
@@ -26,7 +27,6 @@ Every non-trivial decision in this project gets a record here, so we can explain
 |---|---|---|
 | [0003](other.md#0003-keep-rudderstack) | Keep RudderStack for collection and route it to the warehouse | Proposed |
 | [0005](other.md#0005-prototype-on-duckdb-and-dbt) | Build the prototype on DuckDB and dbt | Accepted |
-| [0006](other.md#0006-semantic-layer-is-dbt-metric-models) | Semantic layer in the prototype is dbt metric models plus a catalog | Proposed |
 | [0011](other.md#0011-synthetic-data-with-an-answer-key) | Synthetic data with planted messy cases and an answer key | Proposed |
 | [0014](other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming) | Scheduled dbt builds in CI; no orchestrator, no streaming | Proposed |
 | [0016](other.md#0016-honest-estimates) | Estimate from list prices and stated inputs; do not claim a saving we cannot show | Proposed |
