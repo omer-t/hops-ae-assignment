@@ -241,7 +241,7 @@ In the prototype, the build tests and the agent's publish-on-pass database are b
 | Hops already has a definition of active | [0008](docs/decisions/0008-definition-of-active.md) | Use theirs |
 | Many shared devices | [0007](docs/decisions/0007-identity-stitching.md) | Don't credit anonymous events to the later user |
 | Free-credit abuse is the bigger problem | [0010](docs/decisions/0010-third-metric-retention-by-channel.md) | Third metric becomes free-credit abuse rate |
-| More than about ten metrics, or agents often misuse the tables | [0006](docs/decisions/other.md#0006-semantic-layer-is-dbt-metric-models), [0025](docs/decisions/0025-reuse-existing-mcp-server.md) | MetricFlow (dbt's tool for defining a metric once and asking for any slice of it), or a "query this metric" tool for agents |
+| **More than about ten metrics, or agents often misuse the tables** | [0006](docs/decisions/0006-metrics-layer-roadmap.md), [0025](docs/decisions/0025-reuse-existing-mcp-server.md) | Move to stage 3 of the metrics roadmap: MetricFlow (dbt's tool for defining a metric once and asking for any slice of it) serves agents and dashboards. Already in Looker: define metrics there |
 | Agent users need different access (support versus GTM) | [0025](docs/decisions/0025-reuse-existing-mcp-server.md) | One agent service account per role, with row access policies |
 | Amplitude costs above about $60k a year, or below about $8k | [0016](docs/decisions/other.md#0016-honest-estimates) | Above: payback within months. Below: argue on joins and agents, and cut scope |
 | A real-time product need | [0014](docs/decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming) | A stream for that one use case, batch for the rest |

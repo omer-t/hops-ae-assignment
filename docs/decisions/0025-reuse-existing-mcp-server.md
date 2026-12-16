@@ -51,13 +51,13 @@ And for what the agent's database holds:
 - **"Walk us through a wrong answer."** The planted case above: someone asks how many teams paid, the agent counts purchase events and says 57. We trace it: the definition and the model are right (61, reconciled to billing), the data is incomplete by design (client events get blocked), so the root cause is the agent choosing an event over the paid column. The fix is rule 2 in the skill and the golden question, which now fails if the gap ever disappears or changes.
 - **"The agent can write any SQL. How is that governed?"** It can only see pre-computed metric tables and two non-PII marts, read-only, with file access off. The definitions live in the metric tables, so it can slice them but not redefine them. The skill and golden questions catch misuse of the marts, and the answer must say when it left the metric tables.
 - **"Why not only the metric tables?"** Then the agent can't answer the follow-up questions people use Amplitude for, and we would be testing a guard against a mistake it cannot make. Two marts with no PII is the smallest useful step.
-- **"Why not your own tool with fixed parameters?"** It adds code to maintain for little gain at this size. If agents keep writing wrong SQL, that is the trigger to add a semantic layer (MetricFlow, 0006).
+- **"Why not your own tool with fixed parameters?"** It adds code to maintain for little gain at this size. Repeated wrong SQL from agents is one of the triggers for stage 3 of the metrics roadmap ([0006](0006-metrics-layer-roadmap.md)), where MetricFlow serves a "query this metric" tool.
 - **"How do you know the server is really read-only?"** We tried: a `create table`, `read_csv` on another file, `attach` of the raw database and turning the setting back on all fail with permission errors.
 
 ## If our assumptions are wrong
 
 | Alternative assumption | Best choice then | Why |
 |---|---|---|
-| Agents often misuse the marts or the metric tables | MetricFlow or a typed `query_metric` tool | Constrain what they can ask |
+| Agents often misuse the marts or the metric tables | Stage 3 of [0006](0006-metrics-layer-roadmap.md): MetricFlow behind a `query_metric` tool | Constrain what they can ask |
 | Agent users need different access (support sees one customer, GTM sees all) | One service account per role, with BigQuery row access policies; the server passes through the asking user's identity | Access follows the person, not the agent |
 | Hops' agents can't use MCP | Expose the same tables through a Hops integration | Transport changes, governance doesn't |

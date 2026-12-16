@@ -25,14 +25,7 @@ The lesser decisions, one short entry each. The "learn first" decisions have the
 
 ## 0006: Semantic layer is dbt metric models
 
-*Proposed.* **Choice:** each metric is a dbt model at a fixed grain with its breakdowns, described in the model descriptions; MetricFlow or Cube is the named production upgrade (a `shortcut:` comment says so).
-**Why:** it gives the property that matters, one tested definition read by people and agents, with the least machinery, and every number traces to readable SQL. The marts and definitions carry over to MetricFlow.
-**Give up:** arbitrary slicing. A slice nobody pre-built falls back to `run_sql`, which the skill labels ungoverned.
-**Challenge:** "This isn't a real semantic layer." It is the smallest one, with a named trigger to move: people need slices we did not pre-build, or metric tables start to multiply.
-**If our assumptions are wrong:**
-- More than about ten metrics, or frequent new breakdowns: dbt Semantic Layer (MetricFlow).
-- Metrics served to an application with caching: Cube.
-- Hops' BI tool already has a semantic layer people use (for example Looker): define metrics there and expose them to agents through it.
+Moved to its own record: [0006: Grow the metrics layer in three stages](0006-metrics-layer-roadmap.md).
 
 ## 0011: Synthetic data with an answer key
 
