@@ -1,0 +1,23 @@
+<section id="trust" class="tint" data-transition="fade">
+<p class="eyebrow">How we know the numbers are right</p><h2>Start from known true answers, then add realistic errors</h2><div class="row" style="align-items:stretch;margin-top:24px;">
+<div class="card"><h3>1 · Truth</h3><p>We generate 791 synthetic users and save the true answers in <span class="mono">expected/</span>.</p></div>
+<div class="card"><h3>2 · Errors</h3><p>Then we add typical problems: duplicate events, visits before signup, a second device for some users, internal staff, lost purchase events, refunds.</p></div>
+<div class="card"><h3>3 · Models</h3><p>Our models (built with dbt) must fix each problem with a clear rule.</p></div>
+<div class="card" style="border-color:#0E7C7B;border-width:4px;"><h3>4 · Compare</h3><p>Tests compare every user and every metric with the true answers. If we remove a rule, a test fails.</p></div></div>
+<div class="row" style="margin-top:24px;"><div class="card" style="padding:24px 32px;"><p><b>Planted example:</b> 98 credit purchases happened, but only 89 purchase events arrived, because ad blockers hid some. Counting events gives the wrong answer.</p></div>
+<div class="card" style="padding:24px 32px;"><p><b>In production</b> we compare the numbers with billing and the app database, and run Amplitude side by side for four weeks.</p></div></div>
+<p class="foot">Retiring Amplitude · Hops analytics engineer assignment · 11</p>
+<aside>⏱ 1:30  ·  leave by 14:30
+
+▶ SAY “How do I know the numbers are right? Like an exam with an answer key: synthetic users with known answers, the usual mess added, and tests that every user and metric comes out right. Remove a rule and a test fails.”
+
+▶ SAY “With real data, the key becomes billing, the app database and four weeks side by side with Amplitude.”
+
+━━━━━━━━  Q&A  ━━━━━━━━
+
+Q · You wrote both the data and the tests. Of course they pass.
+A · The answer key comes from the clean data, the models see only the messy copy, and tests fail when a rule breaks. They can’t catch a business rule we both got wrong; that’s what the side-by-side run with Amplitude is for.
+
+Q · What about real data, with no answer key?
+A · The general tests stay. The answer-key tests become checks against billing and the app database, plus week-over-week volume checks.</aside>
+</section>

@@ -1,0 +1,22 @@
+<section id="summary" class="light" data-transition="fade">
+<p class="eyebrow">The proposal</p><h2>Keep the events, store them in one place, define each number once</h2><div class="row" style="margin-top:28px;">
+<div class="card"><h3>What</h3><ul style="font-size:28px;color:#4A5568;margin-top:8px;"><li>Keep RudderStack collecting app events</li><li>Send them to BigQuery, Hops’ data warehouse</li><li>Billing and CRM data land there too</li><li>dbt builds and tests every table</li></ul></div>
+<div class="card"><h3>Reliable answers</h3><ul style="font-size:28px;color:#4A5568;margin-top:8px;"><li>People use dashboards</li><li>AI agents use a read-only plug (MCP server)</li><li>Agents see only checked tables, no personal data</li><li>A skill tells agents how to answer</li></ul></div>
+<div class="card"><h3>Evidence</h3><ul style="font-size:28px;color:#4A5568;margin-top:8px;"><li>Working prototype on made-up data</li><li>Three metrics, end to end</li><li>54 automatic tests against known true answers</li><li>One command runs it all in seconds</li></ul></div></div>
+<div class="row" style="margin-top:24px;"><div class="card" style="border-color:#B9480F;padding:24px 32px;"><p><b style="color:#B9480F;">Three reasons to move:</b> lower cost, product data joined with billing and CRM data, and AI agents that answer from checked numbers.</p></div></div>
+<p class="foot">Retiring Amplitude · Hops analytics engineer assignment · 2</p>
+<aside>⏱ 1 min  ·  leave by 1:30
+
+▶ SAY “We keep collecting events the same way, but store them in Hops’ own BigQuery, next to billing and CRM data. Each number is defined once; people and AI agents read the same checked numbers.”
+
+▶ SAY “Cost is one of three reasons. The saving depends on your Amplitude contract: my first question.”
+
+↪ IF ASKED for cost numbers → Backup 1. Don’t quote a saving unprompted.
+
+↪ IF ASKED: billing data arrives as a live copy of the app database (CDC); CRM data is customers and deals; a skill is a short instruction sheet the agent reads first; make demo is the one command.
+
+━━━━━━━━  Q&A  ━━━━━━━━
+
+Q · Where is the saving?
+A · About $20k a year from year 2 at Amplitude’s cheapest public price; more on a bigger plan. → Backup 1</aside>
+</section>

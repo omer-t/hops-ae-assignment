@@ -1,0 +1,11 @@
+<section id="b-agents" class="light" data-transition="fade">
+<p class="eyebrow">Backup 3 · Decisions 0025, 0006</p><h2>Agents: the skill and the semantic layer</h2>
+<div class="row" style="margin-top:28px;"><div class="card" style="padding:28px;"><h3 style="font-size:34px;">The skill</h3><p style="font-size:26px;"><span class="mono">agent/SKILL.md</span>: which table answers which question, the definitions to quote, 6 rules, how to answer, and what to do when an answer is wrong. Tested by 5 golden questions on every build.</p><p class="plain">A skill is an instruction sheet the AI agent reads before answering.</p></div>
+<div class="card" style="padding:28px;"><h3 style="font-size:34px;">The semantic layer</h3><p style="font-size:26px;">Each metric is a tested dbt table with fixed breakdowns, and its definition is written beside it. People and agents read the same tables, so nobody recomputes a metric.</p><p class="plain">Pre-made, checked answer tables, plus their written definitions.</p></div></div>
+<div class="row" style="margin-top:24px;"><div class="card" style="padding:28px;"><p style="font-size:26px;"><b>What we give up:</b> slices nobody pre-built. For those the agent queries the clean tables underneath (one row per user or event), and its answer must say it left the checked metrics.</p></div>
+<div class="card" style="border-color:#F2B84B;border-width:4px;padding:28px;"><p style="font-size:26px;"><b>When we would upgrade:</b> more than about ten metrics, frequent new breakdowns, or agents often writing wrong SQL. Then a metrics layer that defines each metric once and serves any slice (e.g. dbt’s MetricFlow, or Looker’s if Hops uses Looker) and a “query this metric” tool.</p></div></div>
+<p class="foot">Retiring Amplitude · Hops analytics engineer assignment · 20</p>
+<aside>⚑ USE WHEN told “this isn’t a real semantic layer”.
+
+▶ SAY “It’s the smallest one that gives one tested definition everyone reads. Past about ten metrics, or frequent wrong SQL from the AI, we move to a metrics layer, such as dbt’s MetricFlow; the tables carry over.”</aside>
+</section>

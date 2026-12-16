@@ -2,6 +2,8 @@
 
 Slide deck (16 main slides, 9 backup): https://claude.ai/artifact/6pfbcpFDQE5DDm7wCGYejt
 
+Offline backup (PDF, HTML, speaker notes and source files): [deck/](deck/README.md).
+
 The main slides follow the brief's four parts in order (requirements and scope, alternatives, example metrics, ongoing ownership). The deck is built from the [README](../../README.md); every slide has speaker notes and points to its decision record. The numbers on the metric slides are the prototype's real output (`metrics.*` tables, equal to `expected/`).
 
 ## Plan for 90 minutes

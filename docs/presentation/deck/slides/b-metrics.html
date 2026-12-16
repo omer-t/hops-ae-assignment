@@ -1,0 +1,8 @@
+<section id="b-metrics" class="light" data-transition="fade">
+<p class="eyebrow">Backup 2 · Metric card</p><h2>What each metric is for, and its limits</h2><div style="margin-top:28px;"><table class="tight"><tr><th style="width:14%;">Metric</th><th style="width:24%;">Question and decision</th><th style="width:34%;">Special cases handled</th><th>Limits to say out loud</th></tr><tr><td><b>WAU</b></td><td>Is the product used each week? Product health</td><td>Logins don’t count (118 strict, 137 if they do); our staff removed; devices matched to people</td><td>Hops may define active differently; weeks in UTC</td></tr><tr><td><b>Funnel</b></td><td>Do signups reach AI and pay? Onboarding and pricing</td><td>Incomplete weeks flagged; refunds excluded; paid read from the billing table; payers without a key action still counted</td><td>Paid is decided per team and credited to its first user; the synthetic data has only one-member teams, so we tested the rule but not real multi-user teams</td></tr><tr><td><b>Retention by channel</b></td><td>Which channels bring users who stay and spend? Marketing budget</td><td>First visit across devices; weeks with few users flagged; add up counts, then divide</td><td>The first visit gets all the credit, which favours channels that create awareness; the ranking is planted in the synthetic data</td></tr></table></div>
+<p class="note" style="margin-top:20px;">Checked by diffing every user and every metric with the generator’s answer key; in production, reconciliation to billing and the app database plus a parallel run with Amplitude.</p>
+<p class="foot">Retiring Amplitude · Hops analytics engineer assignment · 19</p>
+<aside>⚑ USE WHEN asked how a metric could mislead.
+
+◆ Read the “Limits” column aloud.</aside>
+</section>
