@@ -8,8 +8,13 @@ models:
       - name: event_id
         data_tests: [unique, not_null]
       - name: event_name
+        description: >
+          An event name missing from the event catalog warns instead of failing the build (decision 0018):
+          the event is kept, counts toward no metric, and the warning lists it until it is added to the catalog.
         data_tests:
-          - relationships: {arguments: {to: ref('event_catalog'), field: event_text}}
+          - relationships:
+              arguments: {to: ref('event_catalog'), field: event_text}
+              config: {severity: warn}
   - name: stg_rudderstack__pages
     description: Page views, one row per message id. user_id is null before sign-in.
     columns:

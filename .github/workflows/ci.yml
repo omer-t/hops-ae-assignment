@@ -1,0 +1,19 @@
+# CI: on every pull request and push to main, run the whole prototype from nothing:
+# generate the data, dbt build with every test, write the agent database, golden questions.
+# In production the same job, on a schedule against BigQuery, is the daily build (decision 0014).
+name: make test
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: make test

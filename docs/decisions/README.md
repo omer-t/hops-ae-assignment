@@ -27,11 +27,11 @@ Every non-trivial decision in this project gets a record here, so we can explain
 |---|---|---|
 | [0003](other.md#0003-keep-rudderstack) | Keep RudderStack for collection and route it to the warehouse | Proposed |
 | [0005](other.md#0005-prototype-on-duckdb-and-dbt) | Build the prototype on DuckDB and dbt | Accepted |
-| [0011](other.md#0011-synthetic-data-with-an-answer-key) | Synthetic data with planted messy cases and an answer key | Proposed |
+| [0011](other.md#0011-synthetic-data-with-an-answer-key) | Synthetic data with planted messy cases and an answer key | Accepted |
 | [0014](other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming) | Scheduled dbt builds in CI; no orchestrator, no streaming | Proposed |
 | [0016](other.md#0016-honest-estimates) | Estimate from list prices and stated inputs; do not claim a saving we cannot show | Proposed |
 | [0021](other.md#0021-cdc-for-app-data) | App data arrives by CDC; updates and deletes are handled explicitly | Proposed |
 | [0026](other.md#0026-generator-shape-and-scope) | The generator simulates a clean world, derives the answer key from it, then plants a short list of problems | Accepted |
 | [0028](other.md#0028-recorded-demo-live-only-if-asked) | Demo is a recording of `make demo` and the agent, talked over; live only if asked | Accepted |
 
-"Proposed" means it is in the plan and not yet confirmed by the person; it becomes "Accepted" once confirmed or once the prototype is built on it.
+**Status:** "Accepted" means the prototype is built on it. "Proposed" means it is our recommendation for Hops' production setup, described but not built, and open to their input.

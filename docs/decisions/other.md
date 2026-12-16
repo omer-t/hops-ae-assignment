@@ -29,7 +29,7 @@ Moved to its own record: [0006: Grow the metrics layer in three stages](0006-met
 
 ## 0011: Synthetic data with an answer key
 
-*Proposed; refined by [0026](#0026-generator-shape-and-scope).* **Choice:** a seeded Python generator writes RudderStack-shaped tables with planted problems and the true metric values, computed from the clean truth before noise. dbt tests compare model output to that key.
+*Accepted (built); refined by [0026](#0026-generator-shape-and-scope).* **Choice:** a seeded Python generator writes RudderStack-shaped tables with planted problems and the true metric values, computed from the clean truth before noise. dbt tests compare model output to that key.
 **Why:** it turns "how do you know it is right?" into a passing test, and the RudderStack schema means our staging models are the ones we would use in production. Each planted case maps to one rule and one test.
 **Give up:** surprises we did not think of. The key proves only the cases we planted; real validation is the Amplitude parallel run (plan section 9).
 **Challenge:** "You wrote both the data and the models, of course they agree." The key comes from the clean world and the models see only the noisy tables; but it cannot catch a misread business rule, which is why the written definitions and the parallel run exist.
@@ -40,7 +40,7 @@ Moved to its own record: [0006: Grow the metrics layer in three stages](0006-met
 ## 0014: Scheduled dbt builds, no orchestrator or streaming
 
 *Proposed.* **Choice:** `dbt build` hourly or daily on a schedule (GitHub Actions or dbt Cloud). Add an orchestrator when several dependent pipelines exist; add streaming only for a real-time requirement.
-**Why:** one scheduled job needs no orchestrator, and hourly freshness is enough for weekly metrics, funnels and retention.
+**Why:** one scheduled job needs no orchestrator, and hourly freshness is enough for weekly metrics, funnels and retention. The prototype already runs the same build in GitHub Actions on every pull request ([ci.yml](../../.github/workflows/ci.yml)); production adds a schedule and the BigQuery target.
 **Give up:** real-time dashboards and alerts on product events.
 **Challenge:** "A PM wants launch numbers live." Hourly builds give same-day numbers; for live launch monitoring, RudderStack can also feed a lightweight real-time tool for that one need.
 **If our assumptions are wrong:**

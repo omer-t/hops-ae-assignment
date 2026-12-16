@@ -70,9 +70,9 @@ In plain words: RudderStack is the pipe that collects what people do in the app,
 
 In plain words: every number has one agreed definition, people and AI assistants read the same checked tables, and every answer says what it counted and how fresh the data is. Three rules make that work:
 
-1. **One definition per metric, in code.** WAU, the funnel and retention are defined once in dbt and the semantic layer. The BI tool and the agent both read that definition. Nobody, human or agent, writes their own WAU query.
-2. **Agents query metrics first, raw SQL second.** The agent's primary tool returns a governed metric for given dimensions and dates. A read-only SQL tool exists for questions the metrics do not cover, restricted to modeled tables, and the answer must say it is off the governed path.
-3. **Every answer shows its working.** The agent cites the metric definition, the filters, the date range and the data freshness. A tested set of golden questions (section 7.5) catches regressions.
+1. **One definition per metric, in code.** WAU, the funnel and retention are each defined once, as a tested dbt metric table (stage 1 of the metrics roadmap, [0006](decisions/0006-metrics-layer-roadmap.md)). The BI tool and the agent both read that table. Nobody, human or agent, writes their own WAU query.
+2. **Agents read the metric tables first, the marts second.** Today the agent writes read-only SQL, and its skill sends it to the metric tables for official numbers. Questions the metrics do not cover run on the clean marts, and the answer must say it is off the official path ([0025](decisions/0025-reuse-existing-mcp-server.md)). A "query this metric" tool comes at stage 3 of the roadmap, once its triggers fire.
+3. **Every answer shows its working.** The agent cites the metric definition, the filters, the date range and the data freshness. A tested set of [golden questions](../agent/golden_questions.yml) catches regressions.
 
 ## 5. Alternatives
 
@@ -198,4 +198,4 @@ The [README](../README.md) carries this table, highlighted the same way.
 
 ---
 
-Prices for Amplitude, BigQuery and RudderStack are now in [estimates.md](estimates.md); ELT and BI tool prices are still unpriced. dbt-core 1.12 with dbt-duckdb 1.11 installs and builds cleanly; MetricFlow is planned for stages 2 and 3, not used in the prototype (0006). Main risk: the whole design rests on assumption A4 (Experiment, replay and Audiences unused); if they are used, scope grows.
+Prices for Amplitude, BigQuery and RudderStack are now in [estimates.md](estimates.md); ELT and BI tool prices are still unpriced. dbt-core 1.12.8 with dbt-duckdb 1.12.0 (pinned in `requirements.txt`) installs and builds cleanly, and CI runs `make test` on every pull request; MetricFlow is planned for stages 2 and 3, not used in the prototype (0006). Main risk: the whole design rests on assumption A4 (Experiment, replay and Audiences unused); if they are used, scope grows.

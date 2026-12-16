@@ -1,6 +1,6 @@
 # 0018: Event and schema changes go through git: tracking plan, alias table, model contracts
 
-- **Status:** Proposed (described; the prototype has no renames)
+- **Status:** Proposed (described; the prototype has no renames. Built: an unknown event warns instead of failing the build and counts toward no metric)
 - **Date:** 2026-12-14
 - **See:** [operations.md section 2](../operations.md#2-schema-and-event-changes), [0021](other.md#0021-cdc-for-app-data) for app-database changes
 
@@ -24,7 +24,7 @@ The brief asks how we handle schema or event changes. Engineers ship new feature
 1. The tracking plan (event names, properties, types, owner, whether it counts as activity) lives in git. A new or changed event is a pull request.
 2. RudderStack checks events against the plan and flags violations without dropping them at first.
 3. Renames go through an `event_aliases` seed (old name, new name, date), so a metric reads both names as one.
-4. Unknown events land in raw tables but stay out of metrics until added to the event catalog; a daily report lists them.
+4. Unknown events land in raw tables but stay out of metrics until added to the event catalog; a daily report lists them. In the prototype, a dbt test on `event_name` warns (it does not fail the build) and `fct_events` gives an unknown event no metric flag.
 5. Staging selects columns by name, never `select *`, so a dropped column in billing or the CRM fails loudly. Marts carry dbt model contracts, so a breaking change fails CI instead of a dashboard.
 6. A metric definition changes by pull request, with a changelog line saying from when the numbers changed.
 
