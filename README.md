@@ -44,7 +44,7 @@ We compared the usual ways to replace or work around Amplitude. Each tool is nam
 | Switch to Mixpanel or PostHog Cloud | Product analytics tools like Amplitude, run as a service. Mixpanel is its closest rival; PostHog also lets you query with SQL and adds session replay | Still a separate copy of the data, so the join problem remains |
 | Self-host PostHog or ClickHouse | Run the analytics tool on our own servers. ClickHouse is a very fast open-source database for event data (PostHog runs on it) | Cheapest only at billions of events a month, and someone must run servers, upgrades, backups and on-call |
 | A warehouse-native analytics app (Mitzu, Kubit) | Apps that draw Amplitude-style funnels and retention charts directly on our own warehouse, without copying the data | Another licence, and it still needs the warehouse and models first. **Named add-on: added if the PM trial shows PMs still need drag-and-drop funnels** |
-| **Chosen: BigQuery + dbt + dashboards + agents** | Hops' own data warehouse, with dbt to turn raw data into checked tables | PMs' point-and-click charts move to AI assistants and dashboards; a warehouse-native app is added if a PM trial shows the need. A new metric goes through review (a pull request), which we count as a benefit, not a loss |
+| **Chosen: BigQuery + dbt + dashboards + agents** | Hops' own data warehouse, with dbt to turn raw data into checked tables | Build work up front (6 to 8 weeks), then ongoing upkeep for one owner; small BigQuery costs (about $20 a month); PMs' point-and-click charts move to AI assistants and dashboards, and a warehouse-native app is added if a PM trial shows the need. A new metric goes through review (a pull request), which we count as a benefit, not a loss |
 
 **Managed or self-hosted, and who runs it.** Every part is a managed service (someone else runs the servers):
 
@@ -55,7 +55,7 @@ We compared the usual ways to replace or work around Amplitude. Each tool is nam
 - **A hosted dashboard tool**: whatever Hops already uses; otherwise Looker Studio, Google's free dashboard tool built for BigQuery.
 - **Google's MCP tools for BigQuery**, Google's ready-made connectors that let AI assistants query BigQuery.
 
-The only thing we might run ourselves is one small MCP container (a self-run copy of Google's connector) that stores no data. One analytics engineer owns it all, about a day a week once migrated, half of it work the role does anyway, with no servers to patch. The part-by-part table is in [0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md) and [plan section 5](docs/plan.md#5-alternatives).
+The only thing we might run ourselves is one small MCP container (a self-run copy of Google's connector) that stores no data. One analytics engineer owns it all, up to a day a week once migrated (a rough estimate), half of it work the role does anyway, with no servers to patch. The part-by-part table is in [0002](docs/decisions/0002-retire-amplitude-warehouse-centric.md) and [plan section 5](docs/plan.md#5-alternatives).
 
 ## Architecture
 
@@ -204,7 +204,7 @@ To ask questions yourself, open [Claude Code](https://claude.com/claude-code), A
 
 ## Ongoing ownership
 
-*In plain words: one person looks after it about a day a week; automatic checks raise the alarm before anyone sees a wrong number, changes to tracking are reviewed first, and personal data is locked down.*
+*In plain words: one person looks after it, up to a day a week by a rough estimate; automatic checks raise the alarm before anyone sees a wrong number, changes to tracking are reviewed first, and personal data is locked down.*
 
 | Topic | What we do | Decision |
 |---|---|---|
