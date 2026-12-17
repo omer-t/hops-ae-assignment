@@ -24,7 +24,7 @@ Per signup cohort and channel: team-creator signups, share active in days 22 to 
 ## Why
 
 - It uses every data source and every hard part of the design in one number, so it is the best demo of the architecture.
-- It answers "which channels bring users who stay and pay?", which GTM can act on.
+- It answers "which channels bring users who stay and spend?", which GTM can act on.
 - First touch is the simplest attribution model that is easy to explain.
 
 ## What we give up
@@ -33,7 +33,7 @@ Multi-touch attribution. First touch over-credits awareness channels.
 
 ## Likely challenges and our answers
 
-- **"Why first touch?"** It's simple and explainable, and the question is about acquisition. Last touch or multi-touch are alternative models on the same data; we'd show the counts falling to each fallback so people see how much rests on the rule.
+- **"Why first touch?"** For the prototype: it's simple, easy to test, and the question is about acquisition. The right attribution model for Hops is a discussion of its own. Last touch or multi-touch are alternative models on the same data; we'd show the counts falling to each fallback so people see how much rests on the rule.
 - **"Why days 22 to 28?"** It's the fourth week after signup, using the same definition of active as WAU, so the two metrics agree.
 
 ## If our assumptions are wrong

@@ -44,6 +44,7 @@ The three metrics are defined once in MetricFlow ([_semantic.yml](../../dbt/mode
 - Each metric exists twice, as SQL and as YAML, until the tables are retired. The check keeps them equal.
 - One more dependency (`dbt-metricflow`, pinned) and one more concept to learn: semantic models, entities, dimensions, measures.
 - The agent does not query MetricFlow yet; it reads the tables.
+- The check compares MetricFlow only at the grain the three tables hold (by week; retention by week and channel). Any other slice, for example by month and channel, has no table to be compared with: it is trusted because it comes from the same checked definitions.
 - `retention_w4_rate` counts every signup whose week 4 has passed, a slightly larger group than the "complete cohorts" in the golden question (25.5% against 25.4% for partner). The counts by cohort week are identical; only the choice of cohorts differs.
 
 ## Likely challenges and our answers
@@ -52,6 +53,7 @@ The three metrics are defined once in MetricFlow ([_semantic.yml](../../dbt/mode
 - **"Why not put the 14-day and day-22-to-28 rules in MetricFlow?"** They are per-user facts with dates. Written once in SQL in `dim_users`, they are readable and tested; MetricFlow then only counts. Fewer places for a rule to hide.
 - **"Show me a slice nobody built."** `mf query --metrics active_users --group-by metric_time__month,user__channel`: it is the last thing `make demo` prints.
 - **"How does an agent use it?"** Today through the tables. Next, a "query this metric" tool backed by MetricFlow, so the agent picks a metric and breakdown instead of writing SQL; dbt's own MCP server offers this for its paid platform.
+- **"How would you build that tool, and why isn't it built?"** Three small pieces: a short script that wraps `mf query` and accepts only the metric and breakdown names in the definitions file; a few lines in the agent's skill (official numbers come from the tool, its own SQL is for follow-ups and is labelled unofficial); and golden questions that go through the tool. It is left out by choice: the prototype builds only what the three metrics need ([0024](0024-scope-build-core-describe-rest.md)), the agent runs on an existing server with no custom code ([0025](0025-reuse-existing-mcp-server.md)), and MetricFlow first had to be proven equal to the tested tables, which the check now does.
 - **"MetricFlow needs dbt's paid platform."** Not any more: it is open source and runs here on dbt Core. The paid platform adds the hosted service.
 - **"Have you used it in production?"** No. It runs in this prototype and is checked against tested tables on every build, which is how I would introduce it at Hops too.
 
