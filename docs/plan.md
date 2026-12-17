@@ -43,10 +43,11 @@ Asked in the hand-in, ordered by how much the answer could change the design.
 3. What is "active" for Hops' product, and what is the key action? We will propose definitions, but these are product decisions.
 4. Who asks analytics questions today, how often, and how fresh do answers need to be? Daily freshness is far cheaper than real time.
 5. What sensitive data flows through events today (emails in properties, free text)? Any regulatory needs (GDPR, SOC 2, HIPAA)?
-6. When does the Amplitude contract renew? That sets the migration deadline.
+6. What does Amplitude cost today, how many events a month do you send, and when does the contract renew? The first two decide the cost case ([estimates](estimates.md)); the renewal date sets the migration deadline.
 7. How is identity handled in the app: does `user_id` exist before email verification, can users merge or change email, are there shared devices?
 8. Which agent surface do GTM, product and engineering already use (Claude, Slack, an internal tool)?
 9. How big are your teams? The share of teams with several people decides whether a team-level model should come first.
+10. How much of revenue is sales-led enterprise contracts rather than self-serve top-ups? If most, paid and revenue come from CRM deals ([0020](decisions/0020-metrics-for-credit-pricing.md)).
 
 ## 4. Requirements and scope: what each tool does today
 
@@ -203,7 +204,7 @@ Named so the omission is a choice, not a gap. Each can be added if a requirement
 | No tracking plan culture, or one central instrumentation team | [0018](decisions/0018-event-changes-through-git.md) | No tracking plan: rely on the unknown-event report. Central team: block unplanned events |
 | Card payments are recorded in a payment provider (for example Stripe), not the app database (A2) | [0021](decisions/other.md#0021-cdc-for-app-data) | Load the provider's data with a managed connector; the two `stg_billing__` models read from it; marts and metrics do not change. Compare it with the credit ledger |
 
-The [README](../README.md) carries this table, highlighted the same way.
+The [README](../README.md) carries the rows most likely to change the design, highlighted the same way.
 
 ---
 

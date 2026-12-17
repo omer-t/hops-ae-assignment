@@ -33,6 +33,7 @@ Layers: staging (rename, type, deduplicate, drop PII) → intermediate (`int_ide
 - The answer-key tests only exist because the data is synthetic. In production they become reconciliation tests (paid users against billing, signups against the app table) and the parallel run against Amplitude (plan section 9).
 - Event times use RudderStack's `timestamp`, which corrects device clocks but adds network transit time (seconds). The key action time is checked with a 5 second tolerance; day and week boundaries are unaffected.
 - Deduplication does not change any metric here (they count distinct users), so only the duplicates test catches its removal. It matters for event counts and credit sums.
+- Taking device matching out of the event table (`fct_events`) fails no test, because every product event in this data already carries a user id. The channel tests catch it where it matters (the first page view is anonymous), and on real data the parallel run covers it.
 
 ## Likely challenges and our answers
 

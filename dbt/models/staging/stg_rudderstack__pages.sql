@@ -1,7 +1,7 @@
 -- One row per page view, deduplicated on the message id like tracks.
 -- page_view_id is RudderStack's message id: the unique id of one page view, not of a page.
 -- user_id is null before signup: those views are tied to a user by the identity map.
--- Incremental (decision 0005): a run reads only rows received in the last 3 days before the
+-- Incremental (decision 0030): a run reads only rows received in the last 3 days before the
 -- newest loaded row, and replaces rows with the same id, so a retried duplicate never doubles.
 -- On BigQuery (only there) the partition and cluster settings let a query skip days and users it does not need.
 {{ config(

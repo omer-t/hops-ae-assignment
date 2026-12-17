@@ -4,7 +4,7 @@
 -- nor a key action, and is treated like a lifecycle event so broad_wau ignores it too. The staging test
 -- on event_name warns about it until it is added to the catalog.
 --
--- Incremental (decision 0005). A run rebuilds two kinds of rows, replacing them by event_id:
+-- Incremental (decision 0030). A run rebuilds two kinds of rows, replacing them by event_id:
 -- events received in the lookback window, and older anonymous events whose device was first
 -- identified in that window, because their user only became known now. Without the second part,
 -- pre-signup events would keep a null user forever.

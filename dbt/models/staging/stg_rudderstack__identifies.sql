@@ -1,6 +1,6 @@
 -- One row per identify call: the moment a device (anonymous_id) is tied to a signed-in user.
 -- Email and names are dropped here: nothing downstream needs them (decision 0022).
--- Incremental (decision 0005): a run reads only rows received in the last 3 days before the
+-- Incremental (decision 0030): a run reads only rows received in the last 3 days before the
 -- newest loaded row, and replaces rows with the same id, so a retried duplicate never doubles.
 -- On BigQuery (only there) the partition and cluster settings let a query skip days and users it does not need.
 {{ config(
