@@ -100,16 +100,15 @@ Moved to its own record: [0022](0022-bigquery-native-access-controls.md).
 - Real Hops data is available: sample it, compare with a trusted report, keep the key for edge cases.
 - Most Hops teams have many members, or revenue is sales-led: build a team-level model (`dim_teams`, a team funnel) instead of adding more members to user-level tables ([0027](0027-dbt-models-tested-against-answer-key.md)).
 
-## 0028: Proof it runs: saved output, optional agent step
+## 0028: Proof it runs: saved output and saved agent answers, nothing live
 
-*Accepted.* **Choice:** the saved text output of `make demo` ([demo-output.txt](../presentation/demo-output.txt)) is shown on a slide in the talk as proof that the prototype runs: dbt's summary, the MetricFlow check, the golden questions with the models they read, and a MetricFlow slice. It is not called a demo, because nothing runs live. Seeing the agent answer is a separate, optional step, decided before the interview: live, recorded or skipped. The talk does not depend on it, because the agent slide already shows the answer the agent must give. Setup and script: [demo-setup.md](../presentation/demo-setup.md).
-**Why:** for dbt, text is enough: every line is a check that passed, and a live run or a video of text scrolling adds nothing. For the agent, only a run shows the skill being used, but a live AI run brings risks (environment, network, wording that varies), so it is a choice made in advance, not something the talk relies on.
-**Give up:** the "nothing up my sleeve" effect of a live run. We offer one on request, so they can still have it.
-**Challenge:** "How do we know the output is real?" Offer to run `make demo` live; it is one command and gives the same result every time. They can also clone the repository and run it themselves in under a minute.
+*Accepted.* **Choice:** nothing runs during the interview. The saved output of `make demo` ([demo-output.txt](../presentation/demo-output.txt)) and the agent's saved answers to four plain questions ([agent-answers.txt](../presentation/agent-answers.txt)) are each shown on a slide, followed by the one answer that was wrong at first and how it was fixed. Setup for anyone who wants to run it: [demo-setup.md](../presentation/demo-setup.md).
+**Why:** for dbt, every line of text is a check that passed, so a live run adds nothing. For the agent, wording varies between runs, so one live answer proves less than it seems. The time goes to the decisions the brief asks me to defend.
+**Give up:** the effect of a live run. Instead, GitHub Actions runs `make test` on every change, in public, and anyone can clone the repository and run `make demo` in under a minute.
+**Challenge:** "How do we know the output is real?" The public GitHub Actions runs show the same command passing on every change, and it gives the same result every time; clone and run it. "Why no live agent?" One live answer is one sample of wording that varies; the saved answers, including the one that was wrong, show more.
 **If our assumptions are wrong:**
-- The format is hands-on: run `make demo` live from the setup guide; ask the agent if time allows.
-- I become comfortable in a terminal: run the agent live, with the recording as fallback.
-- The interview is short: skip the agent step.
+- The interviewers ask to see it run: one command from the setup guide, then one agent question.
+- The interview is short: the saved output gets one sentence; the agent story keeps its two minutes.
 
 ## 0029: Keep Amplitude's history
 

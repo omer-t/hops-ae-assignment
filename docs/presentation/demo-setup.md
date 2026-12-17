@@ -2,7 +2,7 @@
 
 <sub>In plain words: what to install on a Mac once, the commands to run on the day, what a good run looks like, and what to do if it fails during the call.</sub>
 
-**The plan: the saved output of `make demo` is shown on slide 20 as proof it runs. Seeing the agent answer is optional: live, recorded or none, decided before the interview** ([decision 0028](../decisions/other.md#0028-proof-it-runs-saved-output-optional-agent-step)). The [brief](../../ASSIGNMENT.md) asks for a prototype that answers the questions end to end, and asks me to explain and defend it. Typing live proves little and is where things go wrong.
+**The plan: the saved output of `make demo` is shown on slide 20 as proof it runs. Seeing the agent answer is optional: live, recorded or none, decided before the interview** ([decision 0028](../decisions/other.md#0028-proof-it-runs-saved-output-and-saved-agent-answers-nothing-live)). The [brief](../../ASSIGNMENT.md) asks for a prototype that answers the questions end to end, and asks me to explain and defend it. Typing live proves little and is where things go wrong.
 
 There are two parts; only the first is always shown:
 
