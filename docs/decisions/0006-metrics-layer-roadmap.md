@@ -28,7 +28,6 @@ The three metrics are defined once in MetricFlow ([_semantic.yml](../../dbt/mode
 - **Rules with dates stay in SQL.** "Key action within 14 days", "active on days 22 to 28", "paid within 30 days, not refunded" are per-user facts computed once in `dim_users`. MetricFlow counts and divides them. This keeps the hardest logic in readable, tested SQL and the metric definitions short.
 - **The metric tables stay**, tested against the answer key. `make metricflow` asks MetricFlow for each metric by week (and channel) and fails if any row differs from the tables: 16 weeks for WAU and the funnel, 64 week-and-channel cells for retention.
 - **Any other slice comes from the definitions**: `make demo` ends with active users by month and channel, a breakdown nobody built a table for.
-- **A slice no table holds must still add up.** The same check asks MetricFlow for active users split by channel, and by kind of signup, and fails unless the parts add back up to the tested weekly totals, every week. Each user has one channel and one kind of signup, so a join that drops or doubles users would break the sum.
 - **Agents** still read the metric tables through the MCP server (0025). Next step: give the agent a "query this metric" tool backed by MetricFlow, so it asks for a metric and a breakdown instead of writing SQL.
 
 **Official and unofficial questions.** Official numbers come from the metric definitions. A new question is still allowed: the agent writes SQL on the clean, tested marts (never raw data), and the answer says it left the official metrics. A question asked often is promoted to an official metric, with a definition and a check.
@@ -37,7 +36,7 @@ The three metrics are defined once in MetricFlow ([_semantic.yml](../../dbt/mode
 
 - It removes hard-coding where it matters: a new breakdown is a query, not a table.
 - Keeping the tables makes MetricFlow provable. "How do you know MetricFlow is right?" has an answer that runs on every build.
-- Small: one YAML file, a daily calendar model MetricFlow needs, and a 70-line check.
+- Small: one YAML file, a daily calendar model MetricFlow needs, and a 50-line check.
 - Rules with dates are where MetricFlow gets awkward; computing them per user in SQL and counting them in MetricFlow plays to each tool's strength.
 
 ## What we give up
@@ -45,13 +44,12 @@ The three metrics are defined once in MetricFlow ([_semantic.yml](../../dbt/mode
 - Each metric exists twice, as SQL and as YAML, until the tables are retired. The check keeps them equal.
 - One more dependency (`dbt-metricflow`, pinned) and one more concept to learn: semantic models, entities, dimensions, measures.
 - The agent does not query MetricFlow yet; it reads the tables.
-- A slice no table holds, for example by month and channel, cannot be compared row by row. The check covers it in two indirect ways: the definitions are proven at the grain the tables hold (by week; retention by week and channel), and a split by a user attribute must add back up to the tested weekly totals. A different time grain, such as month, rests on the checked definition alone.
+- The check compares MetricFlow only at the grain the three tables hold (by week; retention by week and channel). Any other slice, for example by month and channel, has no table to be compared with: it is trusted because it comes from the same checked definitions.
 - `retention_w4_rate` counts every signup whose week 4 has passed, a slightly larger group than the "complete cohorts" in the golden question (25.5% against 25.4% for partner). The counts by cohort week are identical; only the choice of cohorts differs.
 
 ## Likely challenges and our answers
 
 - **"Why keep the hand-built tables?"** They are the tested answer: the answer-key tests run on them, and they prove MetricFlow. Once the team trusts the definitions, the tables can retire, apart from any kept for speed.
-- **"A new breakdown has no table. How do you know it is right?"** Two ways. The definitions it uses are proven row by row against the tested tables. And the check asks for active users split by channel, and by kind of signup, and the parts must add back up to the tested weekly totals; a join that dropped or doubled users would fail there. A different time grain, such as month, is not checked directly.
 - **"Why not put the 14-day and day-22-to-28 rules in MetricFlow?"** They are per-user facts with dates. Written once in SQL in `dim_users`, they are readable and tested; MetricFlow then only counts. Fewer places for a rule to hide.
 - **"Show me a slice nobody built."** `mf query --metrics active_users --group-by metric_time__month,user__channel`: it is the last thing `make demo` prints.
 - **"How does an agent use it?"** Today through the tables. Next, a "query this metric" tool backed by MetricFlow, so the agent picks a metric and breakdown instead of writing SQL; dbt's own MCP server offers this for its paid platform.
