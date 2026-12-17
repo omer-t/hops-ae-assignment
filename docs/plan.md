@@ -150,8 +150,8 @@ Run these against real data before signing up for anything or cancelling Amplitu
 2. **Raw data audit**: turn on the RudderStack warehouse destination for two weeks. Pass: event volume within 2 percent of what Amplitude received, schema as expected.
 3. **Identity check**: compare our stitched user count with Amplitude's for the same period. Pass: within a few percent, and every gap explained by a rule.
 4. **Parallel run**: four weeks of WAU, funnel and retention from both systems side by side. Pass: within 2 to 5 percent, differences explained. The same overlap weeks validate the Amplitude history exported before the contract ends ([0029](decisions/other.md#0029-keep-amplitudes-history)).
-5. **Cost check**: one month of real warehouse spend for loading and building, extrapolated. Pass: total below the Amplitude cost by a margin worth the migration work.
-6. **Agent check**: the golden questions answered correctly by an agent, plus five real questions from GTM, product and engineering staff. Pass: they trust the answers.
+5. **Cost check**: monitor warehouse spend for loading and building on an ongoing basis, with a budget alert. Pass: it stays below the Amplitude cost by a margin worth the migration work.
+6. **Agent check**: the golden questions answered correctly by an agent, plus five real questions from GTM, product and engineering staff. Pass: they trust the answers. This check never ends: answers can drift when the AI model, the data or the skill changes, so the saved questions are asked again after every change, and each wrong answer becomes a skill refinement and a new saved question.
 7. **PM check**: the two or three PMs who use Amplitude most try the BI tool for a week. Pass: they can do their routine work, or we know which warehouse-native app to add.
 
 ## 11. What we deliberately skip
