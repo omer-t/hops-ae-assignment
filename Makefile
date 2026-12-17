@@ -22,7 +22,7 @@ agent: build  ## data/agent.duckdb: only the tables agents may read, written aft
 	rm -f data/agent.duckdb
 	$(BIN)python3 -c "import duckdb; duckdb.connect().execute(open('agent/export.sql').read())"
 
-metricflow: build  ## the three metrics defined in MetricFlow must equal the tested metric tables, row by row, and a split by channel must add back up
+metricflow: build  ## the three metrics defined in MetricFlow must equal the tested metric tables, row by row
 	cd dbt && PATH="$(BIN):$$PATH" DBT_PROFILES_DIR=. $(BIN)python3 check_metricflow.py  # it calls mf
 
 test: incremental agent metricflow  ## generator tests, the incremental check, the dbt build with its tests, MetricFlow, then the golden questions

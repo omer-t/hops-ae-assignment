@@ -161,7 +161,7 @@ Yellow boxes are the event path, what Amplitude did: take in events, merge a per
 
 For the interactive version, dbt has a built-in viewer: `dbt docs generate` then `dbt docs serve` (run inside `dbt/`) opens a clickable lineage graph in the browser, with the column descriptions and tests. It is the same graph, drawn by dbt itself, so it never goes stale; the diagram above is a copy for reading on GitHub. dbt's graph also shows the AI agent as a consumer (an exposure, [exposures.yml](dbt/models/exposures.yml)), so you can see every model it depends on.
 
-**The metrics in MetricFlow** ([_semantic.yml](dbt/models/semantic/_semantic.yml), [0006](docs/decisions/0006-metrics-layer-roadmap.md)): each metric is defined once in YAML, on `fct_events` and `dim_users`, and MetricFlow writes the SQL for any breakdown. Per-user rules with dates in them (key action within 14 days, active on days 22 to 28) stay in SQL in `dim_users`; MetricFlow counts and divides them. Every build checks that MetricFlow gives exactly the numbers of the three tested metric tables, and that active users split by channel add back up to the tested weekly totals.
+**The metrics in MetricFlow** ([_semantic.yml](dbt/models/semantic/_semantic.yml), [0006](docs/decisions/0006-metrics-layer-roadmap.md)): each metric is defined once in YAML, on `fct_events` and `dim_users`, and MetricFlow writes the SQL for any breakdown. Per-user rules with dates in them (key action within 14 days, active on days 22 to 28) stay in SQL in `dim_users`; MetricFlow counts and divides them. Every build checks that MetricFlow gives exactly the numbers of the three tested metric tables.
 
 ## Run it
 
