@@ -42,6 +42,16 @@ Definitions, so you can state them:
 
 Lead with the number, then give: the definition used, the date range, the table, and any caveat (incomplete cohort, small cell, off the governed path). Show the SQL when asked.
 
+If the question leaves out something that changes the number, don't guess silently and don't ask back. Use the default below, say which reading you chose in the first sentence, and give the other common reading's number in one line. Ask back only when no default fits.
+
+| The question leaves out | Default | Also give |
+|---|---|---|
+| A time window on a count ("how many teams have paid us?") | All time | The 30-day figure, when the count is about paying |
+| What "paid" or "converted" means in a rate | Paid within 30 days of signup, complete cohorts only | The signup dates the cohorts cover |
+| Which users or signups | Team creators for conversion, retention and revenue; everyone for active users | Invited signups, separately |
+| What "active" means | A meaningful action (`wau`) | `broad_wau`, named as including logins |
+| Which week "last week" is | The last full week in the data, with its date | That the data ends on 26 April 2026 |
+
 ## When an answer is reported wrong
 
-Find the root cause: the metric definition, the dbt model, the source data, this skill, or the agent's reasoning. Fix it there, then add the question and its correct answer to `agent/golden_questions.yml` so it can't recur.
+Find the root cause: the metric definition, the dbt model, the source data, this skill, or the agent's reasoning. Fix it there, then add a check so it cannot come back unnoticed. For a wrong number: a golden question in `agent/golden_questions.yml`. For a misread question (this skill or the agent's reasoning), which a golden question cannot catch: add the question to the saved list in `docs/presentation/agent-answers.txt` and ask the list again.
