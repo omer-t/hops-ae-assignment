@@ -136,7 +136,7 @@ The generator plants six problems, each with a test ([0026](decisions/other.md#0
 | Clock skew | Device clock off: `original_timestamp` wrong | corrected timestamp = `received_at - (sent_at - original_timestamp)`, RudderStack's own rule | described |
 | Late events | Event arrives days later | incremental model with a three-day lookback window ([0030](decisions/0030-incremental-event-models.md)) | built (rule); no late events planted |
 | Shared device | One `anonymous_id` identifies as two users | anonymous events go to the first user; flagged ([0007](decisions/0007-identity-stitching.md)) | described |
-| Bots | Page-view bursts with no identify | excluded by an events-per-minute rule, counted separately | described |
+| Bots | Page-view bursts with no identify; some sign up for free credits | anonymous ones never become users; bots that sign up are flagged in `dim_users` and left out, like internal accounts | described |
 | Event renamed | `Signed Up` becomes `signup_completed` | `event_aliases` seed ([0018](decisions/0018-event-changes-through-git.md)) | described |
 | Email casing and whitespace | `Ana@X.com ` vs `ana@x.com` | normalised before joining the CRM | described |
 | Credit edge cases | Expiry, non-USD, top-ups used over months | ledger rules and a currency seed ([0020](decisions/0020-metrics-for-credit-pricing.md)) | described |
