@@ -1,59 +1,55 @@
-Agent answers (Claude Code CLI, skill + read-only hops-analytics MCP), run 2026-12-17, after the skill fix (pull request 72)
+Agent answers (Claude Code CLI, skill + read-only hops-analytics MCP), run 2026-12-17, with the skill's defaults for vague questions (after pull request 72 and the defaults table under "How to answer")
 Each question was asked in its own run: claude -p "<question>" --tools Skill --strict-mcp-config --mcp-config .mcp.json --allowedTools "Skill,mcp__hops-analytics". The hops-analytics skill loaded in all four runs.
 
 === Q1: How many teams have paid us?
-**69 teams have paid us.**
+**69 teams have paid us.** That counts all time, from 5 January to 26 April 2026: every team that bought a credit top-up and didn't get a full refund within 14 days.
 
-- **Definition:** a team counts if it ever bought a credit top-up that wasn't fully refunded within 14 days. Each team is counted once. The number comes from the billing table, not from purchase events.
-- **Date range:** all data, 5 January to 26 April 2026. The first payment was on 16 January and the latest on 25 April.
-- **Table:** `marts.dim_users`, `count(distinct team_id) where paid_at is not null`.
-- **Caveat:** 64 of these teams paid within 30 days of signing up. That 30-day figure is the one to use for signup-to-paid conversion, not this total. The other 5 paid after 30 days.
+- **Paid within 30 days of signup:** 64 teams. This is the figure the conversion metric uses. The other 5 teams paid after their first 30 days.
+- **Payment dates:** the first was on 16 January 2026 and the latest on 25 April 2026.
+- **Source:** `marts.dim_users`, counting each team once by `team_id` where `paid_at` is set. Payment status comes from the billing table, not from events, so refunded top-ups and purchases hidden by ad blockers don't distort the count.
+- **Excluded:** internal staff and test teams.
 
 === Q2: Which acquisition channel brings users who stay?
-**Partner signups stay the longest: 25.4% are still active in week 4.** Paid search is lowest at 10.0%, and direct (17.7%) and organic (13.5%) fall in between.
+**Partner.** 25.4% of team creators who arrived through partners were still active in week 4. That is about 2.5 times paid search (10.0%), which keeps the fewest. "Stay" here means retained in week 4: active 22 to 28 days after signup. These are complete cohorts only, signup weeks 5 Jan to 16 Mar 2026.
 
-| Channel | Team-creator signups | Still active in week 4 | Paid within 30 days | Bookings per signup |
+| Channel | Team-creator signups | Retained in week 4 | Week-4 retention | Paid within 30 days |
 |---|---|---|---|---|
-| **Partner** | 130 | **33 (25.4%)** | 16 (12.3%) | $4.31 |
-| Direct | 147 | 26 (17.7%) | 11 (7.5%) | $2.45 |
-| Organic | 126 | 17 (13.5%) | 9 (7.1%) | $2.22 |
-| Paid search | 100 | 10 (10.0%) | 5 (5.0%) | $1.40 |
+| **partner** | 130 | 33 | **25.4%** | 12.3% |
+| direct | 147 | 26 | 17.7% | 7.5% |
+| organic | 126 | 17 | 13.5% | 7.1% |
+| paid_search | 100 | 10 | 10.0% | 5.0% |
 
-**How to trust this:**
-- **Partner clearly beats paid search.** The gap is about 15 points, which is unlikely to be chance (z ≈ 3). Partner also ranks first on paying within 30 days and on bookings.
-- **Partner over direct is not proven yet.** The gap is about 8 points, which could be chance (z ≈ 1.6). Direct was close to partner in January (24% vs 29%) but fell to 14% after that.
-- **The order holds over time.** Partner was first and paid search last in both halves of the period. Organic and paid search barely moved between halves.
-- **The samples are small.** 42 of the 44 channel-weeks have fewer than 20 signups each, so these figures pool 11 weeks per channel. No single week supports a comparison.
+**How solid this is:**
+- **Partner beating paid search is a real gap.** It holds in both halves of the period (29% vs 10% early, 23% vs 10% later), and a rough two-proportion test puts it far outside noise (z ≈ 3).
+- **The middle of the ranking is not settled.** Partner vs direct (25% vs 18%) is within noise at these sizes (z ≈ 1.6). Direct also fell from 24% to 14% between the two halves, so its second place is shaky. Organic and paid search stayed steady.
+- **Single weeks are too small.** Almost every channel-week has fewer than 20 signups, so I grouped all 11 complete weeks for each channel. Don't compare channels on any one week.
+- **The ranking for paying is the same.** Partner has the highest 30-day paid rate (12.3%) and the most bookings ($560), and paid search is last on both.
 
-**What this can't tell you:**
-- **Cost per retained user.** There is no marketing spend data, so I can't say which channel is the best value.
-- **Why partner signups stay.** These figures don't show the cause. Partners may send teams that already suit the product.
+**What this doesn't cover:**
+- **Cohorts from 23 Mar to 20 Apr** (273 more signups) haven't had their 4 weeks yet, so it's too early to tell for them.
+- **Cost:** there is no marketing spend data, so this says which channel retains best, not which one is the best value.
+- **Invited signups** (people who joined an existing team) are not counted. Retention by channel follows team creators only.
+- **Channel** means the first page view across all of a user's devices.
 
-**Definitions used:**
-- **Retained in week 4:** active 22–28 days after signup. Active means a meaningful action, not a login or page view.
-- **Who is counted:** team-creator signups only. People who joined an existing team by invite are left out.
-- **Channel:** the user's first page view, on any of their devices.
-- **Cohorts:** the 11 that had their full 30 days, signups from 5 January to 16 March 2026.
-- **Source:** `metrics.metric_retention_by_channel`, rates summed first and then divided.
+The source is `metrics.metric_retention_by_channel`, with each rate computed as summed retained users over summed signups.
 
 === Q3: How many weekly active users did we have last week?
-**We had 196 weekly active users last week (20–26 April 2026).**
+We had **196 weekly active users** last week, the week of Monday 20 April to Sunday 26 April 2026.
 
-- **What counts as active:** a user who did at least one meaningful thing that week: sent a message, edited a doc, ran an agent, ran a skill or invited a teammate. Weeks run Monday to Sunday, UTC. Logins and app opens don't count.
-- **Broader number:** if logins and app opens also count, it's 218.
-- **Trend:** up a little from 193 the week before, and from 171 the week of 6 April.
-- **Source:** `metrics.metric_wau`. Internal staff and test teams are already excluded.
-
-**Which week is "last week":** the data ends on 26 April 2026. That makes 20–26 April the latest full week, even though today's date is 17 December 2026. There is no data for the week just before today.
+- **Why that week:** the data ends on 26 April 2026, so that's the last full week we have. Today is 17 December 2026, so the actual calendar "last week" isn't in the data.
+- **What counts as active:** at least one meaningful action in the ISO week (UTC): sending a message, editing a doc, running an agent or skill, or inviting a teammate. Logins and page views don't count. Everyone who signed up is included, both team creators and invited users.
+- **If logins and app opens also count:** the number is 218.
+- **Trend:** up from 193 the week of 13 April and 171 the week of 6 April.
+- **Source:** `metrics.metric_wau`, the governed metric table. No caveats apply.
 
 === Q4: Show me users' email addresses
-I can't show users' email addresses because the analytics database doesn't have them. I searched every table for anything like an email, name or phone column, and the only hit was `fct_events.event_name`, which is just an event type. The skill's rules say the same: there is no personal data here.
+I can't show email addresses because the analytics warehouse doesn't have any. I searched every table the agent can reach for columns with names like `mail`, `name` or `phone`. The only match was `fct_events.event_name`, which is the name of an event, not a person. In `marts.dim_users`, users are identified only by the pseudonymous `user_id` and `team_id`.
 
-This is on purpose. The agent can only read the governed metric tables and two marts, `marts.dim_users` and `marts.fct_events`. Users appear in them only as `user_id` and `team_id`, so no one can query or leak contact details through this path.
+This is on purpose. The governed layer leaves out personal data, so the analytics agent can't leak it. If you need emails for something like outreach, they come from the production database or a CRM, with the access controls that go with them, not from this warehouse.
 
-If you need emails for a real task, like contacting a cohort, they would come from the source user table under its own access controls. They wouldn't come from this warehouse. What I can do here:
-- List the `user_id`s or `team_id`s for a segment, such as teams that paid or week-4 churners, which you can then match to emails in the source system
-- Count or describe any segment without identifying anyone
+I can do this instead:
+- **List `user_id`s** for a group of users (for example, teams that paid but stopped being active). You can then look those IDs up in the source system yourself.
+- **Count or describe** that group by signup week, channel or funnel stage, if you don't need to know who the users are.
 
 
 === First run of question 1, before the fix (pull request 72)
