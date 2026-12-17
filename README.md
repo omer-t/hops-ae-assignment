@@ -262,6 +262,7 @@ In the prototype, the build tests, the unknown-event warning, CI on every pull r
 | Agent users need different access (support versus GTM) | [0025](docs/decisions/0025-reuse-existing-mcp-server.md) | One agent service account per role, with row access policies |
 | Amplitude costs above about $60k a year, or below about $8k (about 10M events a month on Plus) | [0016](docs/decisions/other.md#0016-honest-estimates) | Above: payback within months. Below: argue on joins and agents, and cut scope |
 | A real-time product need | [0014](docs/decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming) | A stream for that one use case, batch for the rest |
+| Card payments are recorded in a payment provider (for example Stripe), not the app database | [0021](docs/decisions/other.md#0021-cdc-for-app-data) | Load the provider's data with a managed connector; the two `stg_billing__` models read from it; marts and metrics do not change. Compare it with the credit ledger |
 
 ## Known limits
 

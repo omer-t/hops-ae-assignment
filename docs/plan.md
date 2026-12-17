@@ -26,7 +26,7 @@ Where public information is missing, we pick a shape that is common and say so. 
 | # | Assumption | If wrong |
 |---|---|---|
 | A1 | **Known:** B2B collaborative AI workspace. Users belong to teams; a team shares a prepaid credit balance (5,000 free credits, then top-ups). Chat and docs are free, AI work uses credits. Enterprise deals are sales-led. | Metrics follow this model ([0020](decisions/0020-metrics-for-credit-pricing.md)). |
-| A2 | Billing is a credit ledger (grants, purchases, consumption, expiries, refunds) in the app database, replicated by CDC. CRM is either Hops' own (Hops runs its CRM on Hops) or an external tool. | Only the ingestion path changes ([0021](decisions/other.md#0021-cdc-for-app-data)). |
+| A2 | Billing is a credit ledger (grants, purchases, consumption, expiries, refunds) in the app database, replicated by CDC, because the app must check a team's balance before every AI action. CRM is either Hops' own (Hops runs its CRM on Hops) or an external tool. | Only the ingestion path changes ([0021](decisions/other.md#0021-cdc-for-app-data)). For example, if card payments are recorded in a payment provider such as Stripe, that is one more source and the billing staging models read from it. |
 | A3 | RudderStack already sends events to Amplitude and can send to a warehouse destination. | If RudderStack is client-only with no warehouse destination, add one; it is a config change, not a build. |
 | A4 | Amplitude is used for charts, funnels, retention, cohorts and user lookup. Not for Experiment, session replay or Audiences syncs. | If Experiment or Audiences are used, they need their own replacement (section 4). This is the first question to ask. |
 | A5 | Scale: about 50k monthly active users, about 30M events a month (derivation in [estimates.md](estimates.md#1-volume-assumption-a5)). | Above roughly 1B events a month, warehouse choice and partitioning matter more; the design still holds. |
@@ -201,6 +201,7 @@ Named so the omission is a choice, not a gap. Each can be added if a requirement
 | Amplitude contract above about $60k a year, or below about $8k (about 10M events a month on Plus) | [0016](decisions/other.md#0016-honest-estimates) | Above: payback within months. Below: argue on joins and agents, and cut scope |
 | Many sources, several teams, or an on-call rota | [0017](decisions/0017-data-quality-gates-and-few-alerts.md) | Observability tool, per-owner alert routing, out-of-hours paging |
 | No tracking plan culture, or one central instrumentation team | [0018](decisions/0018-event-changes-through-git.md) | No tracking plan: rely on the unknown-event report. Central team: block unplanned events |
+| Card payments are recorded in a payment provider (for example Stripe), not the app database (A2) | [0021](decisions/other.md#0021-cdc-for-app-data) | Load the provider's data with a managed connector; the two `stg_billing__` models read from it; marts and metrics do not change. Compare it with the credit ledger |
 
 The [README](../README.md) carries this table, highlighted the same way.
 

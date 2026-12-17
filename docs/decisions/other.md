@@ -83,6 +83,7 @@ Moved to its own record: [0018](0018-event-changes-through-git.md).
 - Hops already replicates with Fivetran or custom code: use it with the same modelling rules.
 - Small database, no history needed: daily snapshots plus a deleted-ids feed.
 - Published numbers must be exactly reproducible: freeze metric tables per period.
+- Card payments are recorded in a payment provider (for example Stripe), not the app database: load it with a managed connector (a service that copies another system's data into the warehouse on a schedule); the two `stg_billing__` models read from it and nothing downstream changes; compare it with the credit ledger.
 
 ## 0022: BigQuery native access controls
 
