@@ -104,6 +104,8 @@ Done. PASS=82 WARN=0 ERROR=0 SKIP=0 NO-OP=1 ...
 PASS MetricFlow active_users, broad_active_users by metric_time__week equals metric_wau (16 rows)
 PASS MetricFlow team_creator_signups, invited_signups, key_action_14d_users, paid_30d_users by metric_time__week equals metric_signup_funnel (16 rows)
 PASS MetricFlow team_creator_signups, retained_w4_users, ... by metric_time__week and user__channel equals metric_retention_by_channel (64 rows)
+PASS MetricFlow active_users, broad_active_users split by user__channel add back up to metric_wau, week by week (16 weeks)
+PASS MetricFlow active_users, broad_active_users split by user__is_team_creator add back up to metric_wau, week by week (16 weeks)
 
 PASS agent database holds only 5 allowed tables and no PII columns
 
