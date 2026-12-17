@@ -52,6 +52,23 @@ I can do this instead:
 - **Count or describe** that group by signup week, channel or funnel stage, if you don't need to know who the users are.
 
 
+=== Extra question, not named in the skill: What is our conversion rate?
+Same run, same command and skill as the four questions above. The skill loaded. The SQL of this run was not saved.
+
+Our conversion rate is **8.2%**: 41 of 503 new teams paid within 30 days of signup. I counted "converted" as paid within 30 days and used only cohorts that have had their full 30 days.
+
+- **Definition:** a team-creator signup whose team bought a credit top-up within 30 days of signup, and the top-up wasn't refunded in full within 14 days. Paid status comes from billing, not from events.
+- **Date range:** signup weeks from 5 January to 16 March 2026 (the 11 cohorts that have had their 30 days).
+- **Calculation:** I added up the payers and the signups across all weeks and then divided. I didn't average the weekly rates.
+- **Table:** `metrics.metric_signup_funnel`
+
+**Another way to count it:** if a team counts once it has ever paid, with no 30-day limit, the same 503 teams give 46 paying teams, or **9.1%** (from `marts.dim_users`, which is outside the governed metric tables).
+
+**Caveats:**
+- **Recent cohorts:** for signup weeks from 23 March to 20 April 2026, it's too early to tell. So far 23 of 273 teams have paid (8.4%), but those teams haven't had their 30 days yet, so the figure will still change.
+- **Invited signups** are left out of the rate because paying is counted per team. There were 111 in the complete cohorts and 117 in the recent ones.
+
+
 === First run of question 1, before the fix (pull request 72)
 Run at 08:52 UTC on 2026-12-17, with the skill as it was then: it defined "paid" only as paid within 30 days of signup (the conversion flag).
 The hops-analytics skill loaded first. The agent then listed the columns of metrics.metric_signup_funnel and marts.dim_users, and ran two queries.
