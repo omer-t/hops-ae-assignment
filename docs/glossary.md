@@ -27,6 +27,8 @@ Short, everyday explanations of the terms used in this project. Each line is wha
 | **Event** | One recorded action by a user, such as "sent a message" or "ran an agent". |
 | **Tracking plan** | The agreed list of events: their names and what each one carries. |
 | **Raw / staging / intermediate / marts / metrics** | The steps from messy to finished: raw is as it arrived; staging is cleaned (duplicates removed, personal data dropped); intermediate holds working steps; marts are tidy tables, one row per user or per event; metrics are the finished numbers. |
+| **Grain** | What one row of a table stands for: one event, one user, or one week. |
+| **Star schema** | A common table layout: one big table of things that happened (here `fct_events`, one row per event) joined to a smaller table that describes who did them (here `dim_users`, one row per user). |
 | **Identity stitching** | Working out that several devices (a phone, a laptop) belong to one person, so they are counted once. |
 | **anonymous_id / user_id** | The id a browser or app install gets before someone signs in (kept in a cookie across visits, not per session), and the id of the signed-in person. |
 | **First touch** | The first page a person ever visited, which tells us how they found Hops (search, partner, ad). |
