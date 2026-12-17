@@ -9,7 +9,7 @@
 
 Order of work: setup (section 1), then ask the agent yourself once (section 2), so the story on slide 17 is first-hand.
 
-## 1. One-time setup## 1. One-time setup (about 15 minutes, do it days before)
+## 1. One-time setup (about 15 minutes, do it days before)
 
 Open **Terminal** (Spotlight, type "Terminal"). Paste each block and press Enter.
 
