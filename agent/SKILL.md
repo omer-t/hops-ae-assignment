@@ -21,7 +21,8 @@ Definitions, so you can state them:
 - **Active**: at least one meaningful action (message sent, doc edited, agent run, skill run, teammate invited) in an ISO week, Monday to Sunday, UTC. Logins and page views are not activity.
 - **Signup**: a new account, of two kinds. A **team-creator signup** starts a new team; an **invited signup** joins an existing team. Both count as active users. The funnel, conversion, retention by channel and revenue follow team-creator signups, because paying is a team fact.
 - **Key action**: the first agent run or skill run within 14 days of signup.
-- **Paid**: a team fact, counted once, for the team's creator. The team bought a credit top-up, not refunded in full within 14 days, within 30 days of signup. It comes from the billing table of credit top-ups, never from events.
+- **Paid**: a team fact, counted once, for the team's creator. The team bought a credit top-up, not refunded in full within 14 days, within 30 days of signup (`is_paid_30d`, for conversion). It comes from the billing table of credit top-ups, never from events.
+- **Paying teams** ("how many teams have paid us?", no time window): teams that ever bought a top-up not refunded in full within 14 days: `count(distinct team_id)` from `marts.dim_users` where `paid_at is not null`. Use the 30-day flag only when the question is about conversion.
 - **Retained in week 4**: active 22 to 28 days after signup.
 - **Channel**: the first page view across all the user's devices: paid search, partner, organic, or direct.
 - **Usage revenue**: credits consumed times the price paid for them, free credits at $0. **Bookings**: top-up cash net of refunds.
