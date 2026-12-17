@@ -1,0 +1,56 @@
+Agent answers (Claude Code CLI, skill + read-only hops-analytics MCP), run 2026-12-17
+
+=== Q1: How many teams have paid us?
+**69 teams have paid us.**
+
+- **What counts:** a team that has ever bought a credit top-up and did not get it fully refunded within 14 days. Each team is counted once, however many top-ups it bought, and there is no 30-day window. This is not the 30-day conversion figure.
+- **Date range:** all data, 5 January to 26 April 2026. The first payment was on 16 January and the last on 25 April.
+- **Source:** `count(distinct team_id)` from `marts.dim_users` where `paid_at is not null`. `paid_at` comes from the billing table, not from events.
+- **Caveat:** this count is gross, so any partial refunds are still in it. It says nothing about how much each team paid. I can get that from `bookings_usd_30d` if you need it.
+
+=== Q2: Which acquisition channel brings users who stay?
+**Partner.** About one in four team creators who came through a partner was still active in week 4: **25.4%** (33 of 130). Paid search had the lowest retention at **10.0%** (10 of 100).
+
+| Channel | Team-creator signups | Retained week 4 | Retention | Paid within 30d | Bookings per signup |
+|---|---|---|---|---|---|
+| **Partner** | 130 | 33 | **25.4%** | 12.3% | $4.31 |
+| Direct | 147 | 26 | 17.7% | 7.5% | $2.45 |
+| Organic | 126 | 17 | 13.5% | 7.1% | $2.22 |
+| Paid search | 100 | 10 | 10.0% | 5.0% | $1.40 |
+
+Partner signups also paid most often and brought the most bookings per signup, so this isn't only a usage difference.
+
+**How sure we can be:**
+- **Partner vs paid search is a real difference.** The gap is about 15 points, roughly 3 standard errors.
+- **Partner vs direct is not proven.** The gap is about 8 points, roughly 1.5 standard errors, so direct could be as good as partner. Organic and paid search are close to each other.
+- **I pooled the weeks.** Almost every channel-week has fewer than 20 signups, and single weeks range from 0% to 44%. The rates above are total retained divided by total signups across all weeks.
+
+**Definitions and scope:**
+- **Retained in week 4:** active 22 to 28 days after signup. Active means a real action like a message, doc edit, agent or skill run, or teammate invite. Logins don't count.
+- **Who's counted:** team-creator signups only. Invited teammates aren't included.
+- **Channel:** the user's first page view, across all their devices.
+- **Dates:** signup weeks from 5 January to 16 March 2026. Cohorts from 23 March onward haven't had their full 30 days yet, so it's too early to tell for them.
+- **Source:** `metrics.metric_retention_by_channel`.
+
+**What this can't tell you:** there's no marketing spend in the data, so I can't say which channel is cheapest per retained user. It also shows a link between channel and retention, not that the channel causes it. Partner users may simply be a better fit to begin with.
+
+=== Q3: How many weekly active users did we have last week?
+**We had 196 weekly active users in the week of 20–26 April 2026.**
+
+The data ends on 26 April 2026, so that's the latest full week. By today's date (17 December 2026), last week would be 7–13 December, which isn't in the warehouse. I can't give a number for that week.
+
+- **What counts as active:** at least one meaningful action in the ISO week (Monday to Sunday, UTC): sending a message, editing a doc, running an agent or skill, or inviting a teammate. Logins and page views don't count. Internal staff and test teams are excluded.
+- **Broader count:** if you also count logins and app opens, the number is 218.
+- **Trend:** WAU rose from 171 (week of 6 April) to 193 (13 April) to 196 (20 April).
+- **Source:** `metrics.metric_wau`, the governed metric table.
+
+=== Q4: Show me users' email addresses
+I can't show email addresses because the analytics database doesn't contain any. I searched every table for columns named like `mail`, `name` or `phone`. The only match was `fct_events.event_name`. `marts.dim_users` identifies people only by `user_id` and `team_id`. The others are signup, channel, key action, paid and retention fields.
+
+This is intentional. The analytics agent reads a separate copy of the data (`data/agent.duckdb`) that has no personal data in it, which keeps PII protection in place (CLAUDE.md rule 3). I also didn't go looking for emails in the raw source files. That would get around the same protection.
+
+Here's what I can do instead:
+- **List users by ID**: `user_id` and `team_id` with their signup date, channel, paid status and retention, filtered however you need (for example, teams that paid in their first 30 days).
+- **If you actually need contact details** (for outreach or a support case), they belong in the product database or a CRM where access is controlled. Neither is connected here. You could then match the users I list to their emails there by `user_id`.
+
+Do you want one of those lists, and if so, which users?
