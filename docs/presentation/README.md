@@ -2,7 +2,7 @@
 
 Slide deck (21 slides in the talk, 5 answer slides, 26 in all): [deck.pdf](deck.pdf). The same deck with speaker notes: [deck.pptx](deck.pptx). Both are exported from the working copy of the deck, which is edited in Claude.
 
-The main slides follow the brief's four parts in order (requirements and scope, alternatives, example metrics, ongoing ownership). The deck is built from the [README](../../README.md); every slide has speaker notes and points to its decision record. The numbers on the metric slides are the prototype's real output (`metrics.*` tables, equal to `expected/`).
+The main slides follow the brief's four parts in order (requirements and scope, alternatives, example metrics, ongoing ownership). The deck is built from the [README](../../README.md); every slide has speaker notes, made to be read in real time. Each note holds only a time cue (⏱, and ⏲ for a checkpoint), ▶ lines to read aloud, and, under a Q&A separator, ↪ likely questions with • short answers that need no other document. The numbers on the metric slides are the prototype's real output (`metrics.*` tables, equal to `expected/`).
 
 ## Plan for 90 minutes
 
