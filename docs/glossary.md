@@ -43,8 +43,8 @@ Short, everyday explanations of the terms used in this project. Each line is wha
 | **Cohort** | A group of people who signed up in the same week, followed over time. |
 | **Complete cohort** | A cohort that has had its full 30 days to pay, so its numbers won't change any more. |
 | **Week-4 retention** | The share of people still active 22 to 28 days after they signed up. |
-| **Bookings** | Cash received from credit top-ups. |
-| **Usage revenue** | The value of credits actually used, at the price paid for them. Free credits are worth $0. |
+| **Bookings** | Cash received from credit top-ups, minus refunds. The slides call it credit purchases. |
+| **Usage revenue** | The value of credits actually used, at the price paid for them. Free credits are worth $0. The slides call it revenue from credits used. |
 | **MRR and churn** | Monthly recurring revenue, and customers who stop. On prepaid credits both need a definition (decision 0020). |
 | **Small cell** | A group too small (under 20 people) to compare fairly. |
 

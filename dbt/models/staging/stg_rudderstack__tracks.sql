@@ -2,7 +2,7 @@
 -- (planted problem 1), so we keep the first arrival of each id.
 -- event_at is RudderStack's `timestamp` = received_at - (sent_at - original_timestamp): it corrects
 -- a wrong device clock at the cost of adding the network transit time (seconds).
--- Incremental (decision 0005): a run reads only rows received in the last 3 days before the
+-- Incremental (decision 0030): a run reads only rows received in the last 3 days before the
 -- newest loaded row, and replaces rows with the same id, so a retried duplicate never doubles.
 -- On BigQuery (only there) the partition and cluster settings let a query skip days and users it does not need.
 {{ config(
