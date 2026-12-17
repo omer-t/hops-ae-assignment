@@ -15,7 +15,7 @@ The main slides follow the brief's four parts in order (requirements and scope, 
 
 [demo-output.txt](demo-output.txt) is the saved output of `make demo`, captured on 2026-12-16 (shown on slide 15).
 
-[agent-answers.txt](agent-answers.txt) is the agent's full answers to four test questions, asked on 2026-12-17 through Claude Code with its own file and command tools off, so only the skill and the read-only connector were in use (shortened on slide 16). The first answer to question 1 was 64; slide 17 tells that story.
+[agent-answers.txt](agent-answers.txt) is the agent's full answers to four test questions, asked on 2026-12-17 through Claude Code with its own file and command tools off, so only the skill and the read-only connector were in use (shortened on slide 16). The first answer to question 1 led with 64 and kept 69 in a caveat; slide 17 tells that story, and the full first answer is at the end of the file.
 
 ## Before the interview
 
