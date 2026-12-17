@@ -7,7 +7,7 @@
 There are two parts; only the first is always shown:
 
 1. **`make demo`, shown as its saved text output** ([demo-output.txt](demo-output.txt), shown on slide 20). One command builds everything from nothing: synthetic data, dbt with all its tests, MetricFlow checked against the metric tables, the agent's read-only database, the six golden questions, and a MetricFlow slice nobody built a table for. No internet, no AI, no account. Same result every time. Text is enough here: every line is a check that passed.
-2. **The agent answering (optional: live, recorded or none)**: Claude Code with its own file and command tools turned off. On screen you see it **load the `hops-analytics` skill**, then call the read-only MCP connector with the SQL it wrote. That shows the skill being used, which the golden questions alone cannot.
+2. **The agent answering (optional: live, recorded or none)**: Claude Code with its own file and command tools turned off. On screen you see it **load the `hops-analytics` skill**, then call the read-only MCP connector with the SQL it wrote. That shows the skill being used, which the golden questions alone cannot. A saved run of four questions is in [agent-answers.txt](agent-answers.txt) (slide 27), so the answers can be shown even if no agent runs on the day.
 
 Order of work: setup (section 1), record the agent (section 2), rehearse with the script (section 5). Sections 3 and 4 are only for a live run.
 
