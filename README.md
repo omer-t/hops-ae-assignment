@@ -165,7 +165,7 @@ For the interactive version, dbt has a built-in viewer: `dbt docs generate` then
 
 ## Run it
 
-Step-by-step Mac setup and the interview demo script: [docs/presentation/demo-setup.md](docs/presentation/demo-setup.md). Needs Python 3.10+ and `make`. The agent part also needs [uv](https://docs.astral.sh/uv/), a Python tool installer that downloads and starts the connector.
+Step-by-step Mac setup, and what a good run looks like: [docs/presentation/demo-setup.md](docs/presentation/demo-setup.md). Needs Python 3.10+ and `make`. The agent part also needs [uv](https://docs.astral.sh/uv/), a Python tool installer that downloads and starts the connector.
 
 ```sh
 pip install -r requirements.txt
@@ -177,7 +177,7 @@ cd dbt && DBT_PROFILES_DIR=. mf query --metrics active_users --group-by metric_t
 
 Tool versions are pinned in `requirements.txt`. GitHub Actions (GitHub's built-in way to run scripts) runs `make test` on every pull request ([workflow](.github/workflows/ci.yml)), so a change that breaks a number or a test can't be merged unnoticed. In production the same job runs on a schedule against BigQuery ([0014](docs/decisions/other.md#0014-scheduled-dbt-builds-no-orchestrator-or-streaming)).
 
-To ask questions yourself, open [Claude Code](https://claude.com/claude-code), Anthropic's AI assistant for the terminal, in this folder after `make demo`. In the demo it plays the agent that a GTM or product person would ask. It picks up the read-only MCP server from [`.mcp.json`](.mcp.json) and the skill [`agent/SKILL.md`](agent/SKILL.md) (linked from `.claude/skills/`). Try "Which acquisition channel brings users who stay?" Any other MCP client can use the same server command.
+To ask questions yourself, open [Claude Code](https://claude.com/claude-code), Anthropic's AI assistant for the terminal, in this folder after `make demo`. It plays the agent that a GTM or product person would ask. It picks up the read-only MCP server from [`.mcp.json`](.mcp.json) and the skill [`agent/SKILL.md`](agent/SKILL.md) (linked from `.claude/skills/`). Try "Which acquisition channel brings users who stay?" Any other MCP client can use the same server command.
 
 ## The three metrics
 
@@ -201,7 +201,7 @@ To ask questions yourself, open [Claude Code](https://claude.com/claude-code), A
 
 **How we know the numbers are right:** the generator simulates a clean world, writes the true answers, then adds the mess (duplicates, anonymous browsing, two devices, internal users, dropped purchase events, refunds). dbt tests diff every user and every metric with that key in both directions, and each planted problem has a test that fails if its rule is removed ([0027](docs/decisions/0027-dbt-models-tested-against-answer-key.md)). On real data these become reconciliations against billing and the app database plus the Amplitude parallel run ([plan section 9](docs/plan.md#9-checks-before-committing-to-the-design)).
 
-**How agents get reliable answers:** the agent sees only tested tables, read-only. The skill says which table answers what and how to state caveats. Six [golden questions](agent/golden_questions.yml) pin the numbers and the rules as SQL with known answers, on every build, and each prints the dbt model it reads, so an answer can be followed back through the lineage. No AI runs in those tests: the agent itself was checked by hand in one recorded run, and testing a live AI on every build is [check 6](docs/plan.md#9-checks-before-committing-to-the-design). One is a planted wrong answer: counting `credits_purchased` events says 64 teams paid; the billing table says 69, because ad blockers drop some events and refunded top-ups still fire one. A second: mixing invited signups into the conversion base gives 10.3% instead of 8.2%, because invited signups inflate the base and their team's payment is counted again.
+**How agents get reliable answers:** the agent sees only tested tables, read-only. The skill says which table answers what and how to state caveats. Six [golden questions](agent/golden_questions.yml) pin the numbers and the rules as SQL with known answers, on every build, and each prints the dbt model it reads, so an answer can be followed back through the lineage. No AI runs in those tests. The agent itself was tested by asking it four plain questions through Claude Code, with its own file and command tools off ([answers](docs/presentation/agent-answers.txt)). Three were right the first time. "How many teams have paid us?" came back as 64, the teams that paid within 30 days of signup, because the skill defined "paid" only that way. One added line in the skill fixed it ([pull request 72](https://github.com/omer-t/hops-ae-assignment/pull/72)); the answer is now 69. The golden questions could not catch this, because they test the tables, not how the agent reads a question. Testing a live AI on every build is [check 6](docs/plan.md#9-checks-before-committing-to-the-design). One golden question is a planted wrong answer (the same 64 by chance, a different cause): counting `credits_purchased` events says 64 teams paid; the billing table says 69, because ad blockers drop some events and refunded top-ups still fire one. A second: mixing invited signups into the conversion base gives 10.3% instead of 8.2%, because invited signups inflate the base and their team's payment is counted again.
 
 ## Ongoing ownership
 
