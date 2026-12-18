@@ -223,7 +223,7 @@ To ask questions yourself, open [Claude Code](https://claude.com/claude-code), A
 | The RudderStack sync stalls | Freshness check: warn at 6 hours, error at 24 |
 | Ad blockers drop client events | Signup events reconciled with the app's users table; paid always from billing |
 | An identity bug merges or splits people | Stitched users compared with app users |
-| An agent gives a wrong answer | Golden questions pin the right numbers on every build; the agent's query log; a live agent test is check 6 |
+| An agent gives a wrong answer | Golden questions pin the right numbers on every build; the agent's query log; a live agent test is check 7 |
 
 In the prototype, the build tests, the unknown-event warning, CI on every pull request and the agent's publish-on-pass database are built; the rest is described.
 

@@ -67,7 +67,7 @@ Short, everyday explanations of the terms used in this project. Each line is wha
 | Term | In plain words |
 |---|---|
 | **Agent** | An AI assistant that can look things up and answer questions on its own. |
-| **MCP server** | A standard plug that lets an AI assistant read a database. Ours can only read, and only the checked tables. |
+| **MCP server** | A standard plug that lets an AI assistant read a database. Ours can only read, and only the certified tables: tested, and with no personal data. |
 | **Skill** | A short instruction sheet for the assistant: which table answers which question, and the rules to follow. |
 | **Golden question** | A question with a known correct answer, re-checked on every build, so we notice if answers go wrong. |
 

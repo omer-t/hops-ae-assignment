@@ -38,7 +38,7 @@ Self-hosting any part would save licence fees only at a scale Hops does not have
 
 RudderStack loads events into a managed warehouse next to billing, CRM and app data. dbt models and tests them. Metrics are defined once and read by both a BI tool and an MCP server for agents. A warehouse-native analytics app is an optional add-on after cutover, only if PMs need it.
 
-> **What PMs use instead of Amplitude.** Dashboards on the same tested metric tables, and AI assistants for quick questions. Before Amplitude is cancelled, the PMs who use it most try this for a week (plan section 9, check 7). If they still need drag-and-drop funnels, we add a **warehouse-native analytics app** (such as Mitzu or Kubit): Amplitude-style charts drawn directly on BigQuery, with no second copy of the data. This is a named add-on, not an afterthought.
+> **What PMs use instead of Amplitude.** Dashboards on the same tested metric tables, and AI assistants for quick questions. Before Amplitude is cancelled, the PMs who use it most try this for a week (plan section 9, check 2). If they still need drag-and-drop funnels, we add a **warehouse-native analytics app** (such as Mitzu or Kubit): Amplitude-style charts drawn directly on BigQuery, with no second copy of the data. This is a named add-on, not an afterthought.
 
 ## Why
 
@@ -58,8 +58,8 @@ RudderStack loads events into a managed warehouse next to billing, CRM and app d
 
 ## Likely challenges and our answers
 
-- **"PMs will hate losing Amplitude."** That is why check 7 in plan section 9 is a PM trial before cancelling, and why a warehouse-native app is a named add-on. We would rather add a UI on top of one source of truth than keep a second source of truth.
-- **"Isn't the warehouse more expensive than you think?"** At about 30 GB a month raw, storage is small and compute is driven by our own builds. Check 5 monitors real spend with a budget alert.
+- **"PMs will hate losing Amplitude."** That is why check 2 in plan section 9 is a PM trial before cancelling, and why a warehouse-native app is a named add-on. We would rather add a UI on top of one source of truth than keep a second source of truth.
+- **"Isn't the warehouse more expensive than you think?"** At about 30 GB a month raw, storage is small and compute is driven by our own builds. Check 6 monitors real spend with a budget alert.
 - **"Why not self-host to save money?"** At about 30M events a month the warehouse costs about $20 a month ([estimates](../estimates.md)); the expensive line is people. Self-hosting adds servers, upgrades, backups and on-call for a team of one or two. It pays only at billions of events a month, and then we would hire a platform engineer to run it.
 - **"Why not just PostHog?"** It solves the cost but not the join: billing and CRM data would still live elsewhere. If session replay turns out to be needed, PostHog is a good candidate for that one job.
 

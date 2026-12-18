@@ -20,7 +20,7 @@ Rules that keep this usable:
 - **Alerts must be actionable.** Each alert text says which check, which source, the value and the usual cause. A check that fires more than twice without action is tuned or deleted.
 - **Prototype scope:** layer 2 runs in `make demo`, and the answer-key diffs stand in for layer 4's reconciliations. Freshness (layer 1), the business-rule tests (layer 3), the volume check, write-audit-publish and Slack delivery are documented, not built (name what we skip).
 
-Metric-level checks for the three prototype metrics are in the [README](../README.md#the-three-metrics); the parallel run against Amplitude (plan section 9, check 4) is the first big test of all of them.
+Metric-level checks for the three prototype metrics are in the [README](../README.md#the-three-metrics); the parallel run against Amplitude (plan section 9, check 5) is the first big test of all of them.
 
 ## 2. Schema and event changes
 

@@ -148,12 +148,16 @@ The generator plants six problems, each with a test ([0026](decisions/other.md#0
 Run these against real data before signing up for anything or cancelling Amplitude:
 
 1. **Usage audit**: list the Amplitude charts and features actually used in the last 90 days. Pass: every used capability has a home in section 4.
-2. **Raw data audit**: turn on the RudderStack warehouse destination for two weeks. Pass: event volume within 2 percent of what Amplitude received, schema as expected.
-3. **Identity check**: compare our stitched user count with Amplitude's for the same period. Pass: within a few percent, and every gap explained by a rule.
-4. **Parallel run**: four weeks of WAU, funnel and retention from both systems side by side. Pass: within 2 to 5 percent, differences explained. The same overlap weeks validate the Amplitude history exported before the contract ends ([0029](decisions/other.md#0029-keep-amplitudes-history)).
-5. **Cost check**: monitor warehouse spend for loading and building on an ongoing basis, with a budget alert. Pass: it stays below the Amplitude cost by a margin worth the migration work.
-6. **Agent check**: the golden questions answered correctly by an agent, plus five real questions from GTM, product and engineering staff. Pass: they trust the answers. This check never ends: answers can drift when the AI model, the data or the skill changes, so the saved questions are asked again after every change, and each wrong answer becomes a skill refinement and a new saved question.
-7. **PM check**: the two or three PMs who use Amplitude most try the BI tool for a week. Pass: they can do their routine work, or we know which warehouse-native app to add.
+2. **PM check**: the two or three PMs who use Amplitude most try the BI tool for a week. Pass: they can do their routine work, or we know which warehouse-native app to add.
+3. **Raw data audit**: turn on the RudderStack warehouse destination for two weeks. Pass: event volume within 2 percent of what Amplitude received, schema as expected.
+4. **Identity check**: compare our stitched user count with Amplitude's for the same period. Pass: within 5 percent, and every gap explained by a rule.
+5. **Parallel run**: four weeks of WAU, funnel and retention from both systems side by side. Pass: within 5 percent, differences explained. The same overlap weeks validate the Amplitude history exported before the contract ends ([0029](decisions/other.md#0029-keep-amplitudes-history)).
+6. **Cost check**: monitor warehouse spend for loading and building on an ongoing basis, with a budget alert. Pass: it stays below the Amplitude cost by a margin worth the migration work.
+7. **Agent check**: the golden questions answered correctly by an agent, plus five real questions from GTM, product and engineering staff. Pass: they trust the answers. This check never ends: answers can drift when the AI model, the data or the skill changes, so the saved questions are asked again after every change, and each wrong answer becomes a skill refinement and a new saved question.
+
+The checks are grouped by purpose: people first (1 and 2), then the numbers against Amplitude (3 to 5), then the two that keep running after the switch (6 and 7). In time, the usage audit starts first and the PM trial runs once the dashboards exist.
+
+The 2 and 5 percent pass marks are starting proposals, not calculations. Raw events get the tighter mark because both systems receive the same events; users and metrics get more room because each system matches devices to people in its own way. The final marks are agreed with Hops before the run, so nobody argues about the result afterwards.
 
 ## 11. What we deliberately skip
 
