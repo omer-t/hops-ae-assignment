@@ -41,7 +41,7 @@ And for what the agent's database holds:
 
 ## What we give up
 
-- No LLM-in-the-loop evaluation in the prototype: the golden questions test the data and the SQL an agent should write, not whether a given agent writes it. Section 9 check 6 (an agent answers them, plus real staff questions) covers that before committing.
+- No LLM-in-the-loop evaluation in the prototype: the golden questions test the data and the SQL an agent should write, not whether a given agent writes it. Section 9 check 7 (an agent answers them, plus real staff questions) covers that before committing.
 - A `query_metric` tool with typed parameters. The agent writes SQL, guided by the skill.
 - The skill's dates ("now is 27 April 2026") are fixed because the data is synthetic. In production the agent reads the build time.
 - `agent.duckdb` is a full copy. At production size it is a dataset with IAM, not a copy.

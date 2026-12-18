@@ -2,12 +2,12 @@
 
 <sub>In plain words: what to install on a Mac once, how to ask the agent the four test questions yourself, what a good run looks like, and what to do if they ask to see it run.</sub>
 
-**The plan: nothing runs live in the interview** ([decision 0028](../decisions/other.md#0028-proof-it-runs-saved-output-and-saved-agent-answers-nothing-live)). Slide 15 shows the saved output of `make demo` ([demo-output.txt](demo-output.txt)), slide 16 how the agent works, with its saved answers to four plain questions, shortened (full text in [agent-answers.txt](agent-answers.txt)), and slide 17 the one answer that was wrong at first. What to say is in each slide's speaker notes.
+**The plan: nothing runs live in the interview** ([decision 0028](../decisions/other.md#0028-proof-it-runs-saved-output-and-saved-agent-answers-nothing-live)). Slide 14 shows the saved output of `make demo` ([demo-output.txt](demo-output.txt)), slide 15 how the agent works, with its saved answers to four plain questions, shortened (full text in [agent-answers.txt](agent-answers.txt)), and slide 16 the one answer that was wrong at first. What to say is in each slide's speaker notes.
 
 - **`make demo`** is one command that builds everything from nothing: synthetic data, dbt with all its tests, MetricFlow (dbt's metrics engine) checked against the metric tables, the agent's read-only database, the six golden questions, and a MetricFlow slice nobody built a table for. No internet, no AI, no account. Same result every time.
 - **The agent** is Claude Code (Anthropic's AI assistant for the terminal) with its own file and command tools turned off, so it can only use the `hops-analytics` skill (its instruction sheet) and the read-only MCP connector (the plug that lets it query `data/agent.duckdb`).
 
-Order of work: setup (section 1), then ask the agent yourself once (section 2), so the story on slide 17 is first-hand.
+Order of work: setup (section 1), then ask the agent yourself once (section 2), so the story on slide 16 is first-hand.
 
 ## 1. One-time setup (about 15 minutes, do it days before)
 
@@ -65,7 +65,7 @@ claude
 
 ## 2. Ask the agent yourself (5 minutes, optional)
 
-This makes the story on slide 17 first-hand: you will have asked the questions and seen the answers from the current skill.
+This makes the story on slide 16 first-hand: you will have asked the questions and seen the answers from the current skill.
 
 1. In Terminal: `cd ~/code/hops-ae-assignment`, `source .venv/bin/activate`, `make demo` (so `data/agent.duckdb` exists).
 2. Type `claude --tools "Skill"`. This starts Claude Code with its own file and command tools turned off, so the only way to the data is the connector. (If it refuses the option, use plain `claude`.) Type `/mcp` to see `hops-analytics` connected, then press Esc.
@@ -90,7 +90,7 @@ source .venv/bin/activate
 make demo
 ```
 
-It takes about 20 seconds and should end as in section 4. Make the Terminal font big (**Cmd +**). If anything fails, don't debug: go back to slide 15, which shows the same command passing.
+It takes about 20 seconds and should end as in section 4. Make the Terminal font big (**Cmd +**). If anything fails, don't debug: go back to slide 14, which shows the same command passing.
 
 ## 4. What a good run looks like
 

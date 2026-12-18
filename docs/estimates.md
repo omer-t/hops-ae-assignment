@@ -62,7 +62,7 @@ Not priced: Hops already runs BigQuery ([context](context.md)).
 | Raw tables, staging, freshness | 2 | RudderStack warehouse destination plus staging models |
 | Identity graph and marts | 2 | The part most likely to overrun |
 | Metrics, catalog, agent server, golden questions | 1 to 2 | Prototype already proves the shape |
-| Parallel run against Amplitude, then cutover | 2 | Section 9 of the plan, check 4 |
+| Parallel run against Amplitude, then cutover | 2 | Section 9 of the plan, check 5 |
 | **Build and migration** | **6 to 8** | One analytics engineer |
 | **Steady state** | **up to 1 day a week** (20%), a rough estimate; section 5 shows what 2 days a week would do | Tracking plan reviews, test failures, new metrics, access requests |
 
